@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Integer, Numeric, DateTime, ForeignKey
+from sqlalchemy import Column, String, Integer, Numeric, DateTime, ForeignKey, Text
 from app.core.database import Base
 
 
@@ -72,3 +72,38 @@ class WhatsAppReminder(Base):
     time = Column(String(20), nullable=True, default="14:00")
     status = Column(String(30), nullable=False, default="pendente")  # pendente, confirmado
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class Quote(Base):
+    __tablename__ = "quotes"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    code = Column(String(30), nullable=False, default="ORC-001")
+    customer_name = Column(String(160), nullable=False)
+    customer_phone = Column(String(40), nullable=True)
+    title = Column(String(200), nullable=False)
+    items_json = Column(Text, nullable=False, default="[]")
+    discount = Column(Numeric(12, 2), nullable=False, default=0)
+    total_amount = Column(Numeric(12, 2), nullable=False, default=0)
+    valid_until = Column(String(20), nullable=True)
+    status = Column(String(30), nullable=False, default="enviado")  # rascunho, enviado, aprovado, recusado
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class InventoryItem(Base):
+    __tablename__ = "inventory_items"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(180), nullable=False)
+    sku = Column(String(60), nullable=True)
+    category = Column(String(120), nullable=False, default="Insumos")
+    unit = Column(String(20), nullable=False, default="un")
+    quantity = Column(Integer, nullable=False, default=0)
+    min_quantity = Column(Integer, nullable=False, default=5)
+    unit_cost = Column(Numeric(12, 2), nullable=False, default=0)
+    supplier_name = Column(String(160), nullable=True)
+    status = Column(String(30), nullable=False, default="ativo")
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

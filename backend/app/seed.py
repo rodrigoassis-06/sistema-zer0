@@ -21,6 +21,8 @@ from app.models.operations import (
     QueueItem,
     MonthlyGoal,
     WhatsAppReminder,
+    Quote,
+    InventoryItem,
 )
 
 def seed_database():
@@ -238,6 +240,54 @@ def seed_database():
                 WhatsAppReminder(tenant_id=tenant.id, customer="Carlos Eduardo Silva", phone="11987654321", service="Consultoria / Atendimento Geral", date_label="Hoje", time="14:00", status="pendente"),
                 WhatsAppReminder(tenant_id=tenant.id, customer="Mariana Souza Lima", phone="11912345678", service="Procedimento Especializado", date_label="Hoje", time="16:00", status="pendente"),
                 WhatsAppReminder(tenant_id=tenant.id, customer="Roberto Santos", phone="11966543210", service="Retorno Agendado", date_label="Amanhã", time="10:00", status="confirmado"),
+            ])
+            db.flush()
+
+        # 8. Orçamentos e Estoque
+        if db.query(Quote).filter(Quote.tenant_id == tenant.id).count() == 0:
+            import json as _json
+            today = date.today()
+            db.add_all([
+                Quote(
+                    tenant_id=tenant.id,
+                    code="ORC-001",
+                    customer_name="Carlos Eduardo Silva",
+                    customer_phone="(11) 98765-4321",
+                    title="Pacote Mensal de Consultoria & Acompanhamento",
+                    items_json=_json.dumps([
+                        {"description": "Consultoria / Atendimento Geral (4 sessões)", "qty": 4, "unit_price": 150.0},
+                        {"description": "Relatório Técnico Personalizado", "qty": 1, "unit_price": 250.0},
+                    ], ensure_ascii=False),
+                    discount=Decimal("50.00"),
+                    total_amount=Decimal("800.00"),
+                    valid_until=(today + timedelta(days=15)).isoformat(),
+                    status="enviado",
+                    notes="Pagamento via PIX ou cartão em até 2x sem juros.",
+                ),
+                Quote(
+                    tenant_id=tenant.id,
+                    code="ORC-002",
+                    customer_name="Mariana Souza Lima",
+                    customer_phone="(11) 91234-5678",
+                    title="Procedimento Especializado Completo",
+                    items_json=_json.dumps([
+                        {"description": "Procedimento Especializado", "qty": 2, "unit_price": 250.0},
+                    ], ensure_ascii=False),
+                    discount=Decimal("0.00"),
+                    total_amount=Decimal("500.00"),
+                    valid_until=(today + timedelta(days=10)).isoformat(),
+                    status="aprovado",
+                    notes="Agendamento confirmado conforme disponibilidade.",
+                ),
+            ])
+            db.flush()
+
+        if db.query(InventoryItem).filter(InventoryItem.tenant_id == tenant.id).count() == 0:
+            db.add_all([
+                InventoryItem(tenant_id=tenant.id, name="Kit Descartável Padrão", sku="INS-001", category="Descartáveis", unit="cx", quantity=3, min_quantity=5, unit_cost=Decimal("42.50"), supplier_name="Suprimentos Pro"),
+                InventoryItem(tenant_id=tenant.id, name="Papel Sulfite A4 (Resma)", sku="ESC-002", category="Escritório", unit="pct", quantity=2, min_quantity=4, unit_cost=Decimal("28.90"), supplier_name="Distribuidora Central"),
+                InventoryItem(tenant_id=tenant.id, name="Álcool 70% Higienizador 1L", sku="HIG-003", category="Higiene", unit="un", quantity=14, min_quantity=5, unit_cost=Decimal("14.00"), supplier_name="Suprimentos Pro"),
+                InventoryItem(tenant_id=tenant.id, name="Embalagem Personalizada M", sku="EMB-004", category="Embalagens", unit="pct", quantity=18, min_quantity=6, unit_cost=Decimal("35.00"), supplier_name="Embalagens Express"),
             ])
             db.flush()
 

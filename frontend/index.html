@@ -160,11 +160,13 @@
       color: #6E6B65 !important;
     }
 
-    /* Botões utilitários de topo (Tela Cheia, Sino, Tema) no modo claro */
+    /* Botões utilitários de topo (Busca, Tela Cheia, Sino, Tema) no modo claro */
     body.theme-light #btn-notifications,
     body.theme-light #btn-theme-toggle,
     body.theme-light #btn-fullscreen-start,
-    body.theme-light #btn-fullscreen-app {
+    body.theme-light #btn-fullscreen-app,
+    body.theme-light #btn-global-search-start,
+    body.theme-light #btn-global-search-app {
       background-color: #FFFFFF !important;
       border: 1px solid #E5E2DA !important;
       color: #3A3A3A !important;
@@ -173,7 +175,9 @@
     body.theme-light #btn-notifications:hover,
     body.theme-light #btn-theme-toggle:hover,
     body.theme-light #btn-fullscreen-start:hover,
-    body.theme-light #btn-fullscreen-app:hover {
+    body.theme-light #btn-fullscreen-app:hover,
+    body.theme-light #btn-global-search-start:hover,
+    body.theme-light #btn-global-search-app:hover {
       background-color: #ECEAE3 !important;
       color: #1F1E1D !important;
     }
@@ -299,13 +303,85 @@
     body.theme-light .tile.bg-\[\#1A1D24\] .border-white\/15 {
       border-color: #E5E2DA !important;
     }
-    /* Mini-cards da Escala de profissionais no modo claro (100% visíveis!) */
+    /* Mini-cards da Escala de profissionais no modo claro (Card Equipe e Fila em Carvão Editorial #3A3A3A) */
+    body.theme-light #tile-team,
+    body.theme-light #tile-queue {
+      background-color: #3A3A3A !important;
+      border: 1px solid #2F2F2F !important;
+      box-shadow: 0 2px 8px rgba(43, 42, 41, 0.12) !important;
+    }
+    body.theme-light #tile-team:hover,
+    body.theme-light #tile-queue:hover {
+      border-color: #2F2F2F !important;
+    }
+    body.theme-light #tile-team,
+    body.theme-light #tile-team p,
+    body.theme-light #tile-team span,
+    body.theme-light #tile-team svg,
+    body.theme-light #tile-queue,
+    body.theme-light #tile-queue p,
+    body.theme-light #tile-queue span,
+    body.theme-light #tile-queue svg {
+      color: #FFFFFF !important;
+    }
+    body.theme-light #tile-team .text-slate-400,
+    body.theme-light #tile-queue .text-slate-500,
+    body.theme-light #tile-queue .text-slate-600 {
+      color: rgba(255, 255, 255, 0.72) !important;
+    }
+    body.theme-light #tile-queue .text-slate-700,
+    body.theme-light #tile-queue .text-slate-800 {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+    body.theme-light #tile-team .border-white\/15 {
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
     body.theme-light #tile-team-cards > div {
-      background-color: #F4F3EF !important;
-      border: 1px solid #E5E2DA !important;
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
     }
     body.theme-light #tile-team-cards span {
-      color: #2B2A29 !important;
+      color: #FFFFFF !important;
+    }
+    body.theme-light #tile-team-cards svg.text-\[\#4CAF50\] {
+      color: #4CAF50 !important;
+    }
+    body.theme-light #tile-team-cards svg.text-\[\#38BDF8\] {
+      color: #56A3C2 !important;
+    }
+
+    /* No modo escuro, o card Equipe (profissionais ativos) fica em branco (#F8FAFC) com alto contraste */
+    body:not(.theme-light) #tile-team {
+      background-color: #F8FAFC !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: #0F172A !important;
+    }
+    body:not(.theme-light) #tile-team p,
+    body:not(.theme-light) #tile-team span,
+    body:not(.theme-light) #tile-team svg {
+      color: #0F172A !important;
+    }
+    body:not(.theme-light) #tile-team .text-slate-400 {
+      color: #64748B !important;
+    }
+    body:not(.theme-light) #tile-team .border-white\/15 {
+      border-color: #E2E8F0 !important;
+    }
+    body:not(.theme-light) #tile-team-cards > div {
+      background-color: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+    }
+    body:not(.theme-light) #tile-team-cards span {
+      color: #0F172A !important;
+    }
+    body:not(.theme-light) #tile-team-cards svg.text-\[\#4CAF50\] {
+      color: #16A34A !important;
+    }
+    body:not(.theme-light) #tile-team-cards svg.text-\[\#38BDF8\] {
+      color: #0284C7 !important;
+    }
+    body:not(.theme-light) #tile-team-cards svg.text-slate-400 {
+      color: #64748B !important;
     }
     /* Barra de progresso da Meta do Mês no modo claro em Azul Cerúleo Editorial */
     body.theme-light #tile-goal-bar {
@@ -365,6 +441,7 @@
     body.theme-light #app-view #dashboard-view-section .bg-\[\#1A1D24\] {
       background-color: #FFFFFF !important;
       border: 1px solid #E2E8F0 !important;
+    }
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
       color: #0F172A !important;
     }
@@ -883,11 +960,18 @@
     
     <!-- Header Adaptativo do Start -->
     <header class="w-full flex items-center justify-between shrink-0 pb-2 md:pb-3 relative z-40">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl md:text-3xl font-light tracking-wide text-white">Visão Geral</span>
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="text-2xl md:text-3xl font-light tracking-wide text-white truncate">Visão Geral</span>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Busca Global (Ctrl+K) -->
+        <button id="btn-global-search-start" onclick="openGlobalSearch()" aria-label="Busca global" title="Busca Global (Ctrl+K)" class="relative px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/85 hover:text-white transition-all flex items-center gap-2 cursor-pointer">
+          <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
+          <span class="hidden md:inline text-xs font-normal opacity-80">Buscar no sistema...</span>
+          <kbd class="hidden lg:inline-block text-[10px] px-1.5 py-0.5 rounded bg-white/10 font-mono opacity-75">Ctrl K</kbd>
+        </button>
+
         <!-- Botão Tela Cheia (Anula barra da web + barra do Windows) -->
         <button id="btn-fullscreen-start" onclick="toggleFullscreen()" aria-label="Tela cheia" title="Expandir em Tela Cheia (F11)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer">
           <i data-lucide="maximize-2" id="fs-icon-start" class="w-5 h-5"></i>
@@ -989,7 +1073,7 @@
             </button>
 
             <!-- Tile Equipe -->
-            <button onclick="openApp('team')" style="animation-delay: 280ms;" class="tile metro-enter col-span-2 md:col-span-6 md:row-span-2 h-[132px] md:h-auto bg-[#1A1D24] border border-white/10 text-white p-0 text-left hover:border-white/25 transition-all">
+            <button id="tile-team" onclick="openApp('team')" style="animation-delay: 280ms;" class="tile metro-enter col-span-2 md:col-span-6 md:row-span-2 h-[132px] md:h-auto bg-[#1A1D24] border border-white/10 text-white p-0 text-left hover:border-white/25 transition-all">
               <div class="h-[200%] w-full live-flip">
                 <div class="flex h-1/2 w-full items-center justify-between gap-3 overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border">
                   <div class="flex items-center gap-3 md:gap-4 flex-1">
@@ -1116,7 +1200,7 @@
             </button>
 
             <!-- Tile Fila de Atendimento — Off-White #F8FAFC + Live Flip enquadrado -->
-            <button onclick="openApp('queue')" style="animation-delay: 480ms;" class="tile metro-enter col-span-2 md:col-span-4 md:row-span-2 h-[172px] md:h-auto bg-[#F8FAFC] text-slate-900 p-0 text-left hover:opacity-95 transition-all">
+            <button id="tile-queue" onclick="openApp('queue')" style="animation-delay: 480ms;" class="tile metro-enter col-span-2 md:col-span-4 md:row-span-2 h-[172px] md:h-auto bg-[#F8FAFC] text-slate-900 p-0 text-left hover:opacity-95 transition-all">
               <div class="h-[200%] w-full live-flip">
                 <!-- Face 1: Indicadores visuais (sem riscos divisores + conteúdo maior) -->
                 <div class="flex h-1/2 w-full flex-col justify-between overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-slate-900">
@@ -1323,6 +1407,16 @@
         </button>
         <button id="btn-action-supplier" onclick="openSupplierDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo fornecedor
+        </button>
+        <button id="btn-action-quote" onclick="openQuoteDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
+          <i data-lucide="plus" class="h-4 w-4"></i> Novo orçamento
+        </button>
+        <button id="btn-action-inventory" onclick="openInventoryDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
+          <i data-lucide="plus" class="h-4 w-4"></i> Novo item
+        </button>
+        <!-- Busca Global na tela interna -->
+        <button id="btn-global-search-app" onclick="openGlobalSearch()" aria-label="Busca global" title="Busca Global (Ctrl+K)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer ml-1">
+          <i data-lucide="search" class="w-5 h-5"></i>
         </button>
         <!-- Botão Tela Cheia na tela interna -->
         <button id="btn-fullscreen-app" onclick="toggleFullscreen()" aria-label="Tela cheia" title="Expandir em Tela Cheia (F11)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer ml-1">
@@ -2257,6 +2351,10 @@
       { id: 4, name: "Limpeza de pele",    description: "Facial profunda",             duration: 75, price: 180 },
     ];
 
+    // Estado de Orçamentos e Estoque
+    let quotes = [];
+    let inventoryItems = [];
+
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
       { id: 2, type: "receita", category: "Atendimento · Limpeza de pele", due: "29/10", method: "Cartão", status: "pendente", value: 180 },
@@ -2621,14 +2719,16 @@
         }
 
         // Buscar módulos operacionais (permitidos para ADMIN e OPERATOR)
-        const [cRes, sRes, aRes, tRes, supRes, qRes, waRes] = await Promise.all([
+        const [cRes, sRes, aRes, tRes, supRes, qRes, waRes, quoRes, invRes] = await Promise.all([
           apiFetch('/customers/'),
           apiFetch('/services/'),
           apiFetch('/appointments/'),
           apiFetch('/operations/team'),
           apiFetch('/operations/suppliers'),
           apiFetch('/operations/queue'),
-          apiFetch('/operations/whatsapp')
+          apiFetch('/operations/whatsapp'),
+          apiFetch('/operations/quotes'),
+          apiFetch('/operations/inventory')
         ]);
 
         if (cRes.ok) customers = await cRes.json();
@@ -2637,6 +2737,11 @@
         if (supRes.ok) suppliers = await supRes.json();
         if (qRes.ok) queueItems = await qRes.json();
         if (waRes.ok) whatsappReminders = await waRes.json();
+        if (quoRes.ok) quotes = await quoRes.json();
+        if (invRes.ok) {
+          inventoryItems = await invRes.json();
+          rebuildStockNotifications();
+        }
 
         if (aRes.ok) {
           const list = await aRes.json();
@@ -2854,7 +2959,9 @@
         'goals': 'Meta do Mês & Progresso',
         'whatsapp': 'Lembretes & Confirmação via WhatsApp',
         'reports': 'Relatórios & Fechamento Contábil',
-        'suppliers': 'Fornecedores & Parceiros'
+        'suppliers': 'Fornecedores & Parceiros',
+        'quotes': 'Orçamentos & Propostas',
+        'inventory': 'Estoque & Insumos'
       };
 
       document.getElementById('start-screen').classList.add('hidden');
@@ -2912,6 +3019,8 @@
       const btnActionWa = document.getElementById('btn-action-wa');
       const btnActionRep = document.getElementById('btn-action-rep');
       const btnActionSup = document.getElementById('btn-action-supplier');
+      const btnActionQuote = document.getElementById('btn-action-quote');
+      const btnActionInv = document.getElementById('btn-action-inventory');
 
       if (btnActionAppt) btnActionAppt.classList.toggle('hidden', appId !== 'dashboard' && appId !== 'appointments');
       if (btnActionTrx) btnActionTrx.classList.toggle('hidden', appId !== 'financial' && appId !== 'saldo');
@@ -2924,6 +3033,8 @@
       if (btnActionWa) btnActionWa.classList.toggle('hidden', appId !== 'whatsapp');
       if (btnActionRep) btnActionRep.classList.toggle('hidden', appId !== 'reports');
       if (btnActionSup) btnActionSup.classList.toggle('hidden', appId !== 'suppliers');
+      if (btnActionQuote) btnActionQuote.classList.toggle('hidden', appId !== 'quotes');
+      if (btnActionInv) btnActionInv.classList.toggle('hidden', appId !== 'inventory');
 
       // TEMA OBSIDIAN UNIFICADO PARA TODAS AS SESSÕES
       appView.className = 'min-h-screen bg-[#0A0D12] text-white px-4 sm:px-6 md:px-14 pt-6 md:pt-8 pb-28 metro-enter';
@@ -2984,6 +3095,12 @@
           } else if (appId === 'suppliers') {
             document.getElementById('app-table-title').textContent = 'Fornecedores e Parceiros Comerciais';
             tableSubtitle.textContent = 'Cadastro de parceiros de insumos, contatos e condições de pagamento';
+          } else if (appId === 'quotes') {
+            document.getElementById('app-table-title').textContent = 'Orçamentos & Propostas Comerciais';
+            tableSubtitle.textContent = 'Emissão em PDF com dados da empresa e aprovação integrada ao Financeiro';
+          } else if (appId === 'inventory') {
+            document.getElementById('app-table-title').textContent = 'Controle de Estoque & Insumos';
+            tableSubtitle.textContent = 'Saldo em tempo real com alerta automático no sino ao atingir o mínimo';
           } else if (appId === 'saldo') {
             document.getElementById('app-table-title').textContent = 'Balanço de Movimentações';
             tableSubtitle.textContent = 'Demonstrativo consolidado de Receitas e Despesas';
@@ -3249,6 +3366,7 @@
               <td class="py-3.5 pr-4">${renderStatusBadge(f.status)}</td>
               <td class="py-3.5 pr-4 text-right font-bold text-white">${isIncome ? '+' : '-'} ${brl(f.value)}</td>
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
+                ${isIncome ? `<button onclick="openReceiptPrint(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">Recibo</button>` : ''}
                 <button onclick="toggleTransactionStatus(${rawId}, '${f.status}')" class="text-xs ${isPaid ? 'text-amber-400' : 'text-[#72A824]'} hover:underline font-medium">
                   ${isPaid ? 'Marcar Pendente' : 'Pagar'}
                 </button>
@@ -3731,6 +3849,143 @@
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
                 <button onclick="openEditSupplierDialog(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">Editar</button>
                 <button onclick="deleteSupplierConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // 11. ORÇAMENTOS / PROPOSTAS EM PDF
+      else if (appId === 'quotes') {
+        let listToRender = quotes;
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(q =>
+            (q.code && q.code.toLowerCase().includes(tableSearchTerm)) ||
+            (q.customer_name && q.customer_name.toLowerCase().includes(tableSearchTerm)) ||
+            (q.title && q.title.toLowerCase().includes(tableSearchTerm)) ||
+            (q.status && q.status.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} orçamento(s) encontrado(s)`;
+
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Código</th>
+            <th class="py-3 pr-4">Cliente</th>
+            <th class="py-3 pr-4">Proposta / Escopo</th>
+            <th class="py-3 pr-4">Validade</th>
+            <th class="py-3 pr-4">Status</th>
+            <th class="py-3 pr-4 text-right">Total</th>
+            <th class="py-3 pr-4 text-right">Ações</th>
+          </tr>
+        `;
+
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-12 text-center text-slate-400">
+                Nenhum orçamento cadastrado.
+                <div class="mt-2.5">
+                  <button onclick="openQuoteDialog()" class="text-xs text-sky-400 hover:underline font-medium">+ Criar primeiro orçamento</button>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const qStatusLabels = { rascunho: 'Rascunho', enviado: 'Enviado', aprovado: 'Aprovado', recusado: 'Recusado' };
+        listToRender.forEach(q => {
+          const rawId = `'${q.id}'`;
+          const isApproved = q.status === 'aprovado';
+          const statusCls = isApproved
+            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            : (q.status === 'recusado' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' : 'bg-sky-500/15 text-sky-400 border-sky-500/30');
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4 font-mono text-xs font-semibold text-sky-400">${q.code}</td>
+              <td class="py-3.5 pr-4 font-medium text-white">${q.customer_name}</td>
+              <td class="py-3.5 pr-4 text-slate-300">${q.title}</td>
+              <td class="py-3.5 pr-4 text-slate-400 text-xs">${q.valid_until || '—'}</td>
+              <td class="py-3.5 pr-4"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusCls}">${qStatusLabels[q.status] || q.status}</span></td>
+              <td class="py-3.5 pr-4 text-right font-bold text-white">${brl(q.total_amount)}</td>
+              <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
+                <button onclick="openQuotePrint(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">PDF</button>
+                ${!isApproved && isAdminUser() ? `<button onclick="approveQuoteAction(${rawId})" class="text-xs text-[#72A824] hover:underline font-medium">Aprovar</button>` : ''}
+                <button onclick="openEditQuoteDialog(${rawId})" class="text-xs text-slate-300 hover:underline">Editar</button>
+                ${isAdminUser() ? `<button onclick="deleteQuoteConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>` : ''}
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // 12. ESTOQUE & INSUMOS (com ajuste rápido +/- e alerta automático no Sino)
+      else if (appId === 'inventory') {
+        let listToRender = inventoryItems;
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(i =>
+            (i.name && i.name.toLowerCase().includes(tableSearchTerm)) ||
+            (i.sku && i.sku.toLowerCase().includes(tableSearchTerm)) ||
+            (i.category && i.category.toLowerCase().includes(tableSearchTerm)) ||
+            (i.supplier_name && i.supplier_name.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} item(ns) no estoque`;
+
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Item / SKU</th>
+            <th class="py-3 pr-4">Categoria</th>
+            <th class="py-3 pr-4">Fornecedor</th>
+            <th class="py-3 pr-4 text-right">Custo Unit.</th>
+            <th class="py-3 pr-4 text-center">Saldo / Mín.</th>
+            <th class="py-3 pr-4">Situação</th>
+            <th class="py-3 pr-4 text-right">Ações</th>
+          </tr>
+        `;
+
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-12 text-center text-slate-400">
+                Nenhum item de estoque cadastrado.
+                <div class="mt-2.5">
+                  <button onclick="openInventoryDialog()" class="text-xs text-sky-400 hover:underline font-medium">+ Cadastrar item de estoque</button>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        listToRender.forEach(item => {
+          const rawId = `'${item.id}'`;
+          const low = item.quantity <= item.min_quantity;
+          const badge = low
+            ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-rose-500/15 text-rose-400 border-rose-500/30">Estoque baixo</span>'
+            : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">Normal</span>';
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4">
+                <span class="font-medium text-white block">${item.name}</span>
+                ${item.sku ? `<span class="text-[11px] font-mono text-slate-400">${item.sku}</span>` : ''}
+              </td>
+              <td class="py-3.5 pr-4 text-slate-300">${item.category}</td>
+              <td class="py-3.5 pr-4 text-slate-400">${item.supplier_name || '—'}</td>
+              <td class="py-3.5 pr-4 text-right font-medium text-white">${brl(item.unit_cost)}</td>
+              <td class="py-3.5 pr-4 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-2">
+                  <button onclick="adjustInventoryStock(${rawId}, -1)" class="w-6 h-6 rounded border border-white/15 bg-white/5 hover:bg-white/15 text-xs font-bold cursor-pointer">-</button>
+                  <span class="font-semibold ${low ? 'text-rose-400' : 'text-white'} min-w-[54px] text-center">${item.quantity} ${item.unit}</span>
+                  <button onclick="adjustInventoryStock(${rawId}, 1)" class="w-6 h-6 rounded border border-white/15 bg-white/5 hover:bg-white/15 text-xs font-bold cursor-pointer">+</button>
+                </div>
+                <span class="block text-[10px] text-slate-400 mt-0.5">mín: ${item.min_quantity} ${item.unit}</span>
+              </td>
+              <td class="py-3.5 pr-4">${badge}</td>
+              <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
+                <button onclick="openEditInventoryDialog(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">Editar</button>
+                ${isAdminUser() ? `<button onclick="deleteInventoryConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>` : ''}
               </td>
             </tr>
           `;
@@ -5687,6 +5942,8 @@
         ...(isAdm ? [{ id: 'dashboard', label: 'Dashboard' }] : []),
         { id: 'appointments', label: 'Agenda' },
         ...(isAdm ? [{ id: 'financial', label: 'Financeiro' }] : []),
+        { id: 'quotes', label: 'Orçamentos' },
+        { id: 'inventory', label: 'Estoque' },
         { id: 'queue', label: 'Fila' },
         { id: 'customers', label: 'Clientes' },
         ...(isAdm ? [{ id: 'team', label: 'Equipe' }] : []),
@@ -5747,6 +6004,509 @@
     setTimeout(() => {
       updateNotificationBadges();
     }, 100);
+
+    // =========================================================================
+    // 1. ORÇAMENTOS / PROPOSTAS EM PDF + RECIBO EM 1 CLIQUE
+    // =========================================================================
+    let editingQuoteId = null;
+
+    function openQuoteDialog() {
+      editingQuoteId = null;
+      document.getElementById('quote-modal-title').textContent = 'Novo Orçamento / Proposta';
+      document.getElementById('form-quote').reset();
+      const validDefault = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
+      document.getElementById('quote-valid-until').value = validDefault;
+      document.getElementById('quote-discount').value = '0';
+      document.getElementById('quote-status').value = 'enviado';
+      const cList = document.getElementById('quote-customer-list');
+      if (cList) cList.innerHTML = customers.map(c => `<option value="${c.name}">`).join('');
+      const container = document.getElementById('quote-items-container');
+      container.innerHTML = '';
+      addQuoteItemRow({ description: '', qty: 1, unit_price: 0 });
+      recalcQuoteModalTotal();
+      document.getElementById('modal-quote').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openEditQuoteDialog(id) {
+      const q = quotes.find(x => x.id === id);
+      if (!q) return;
+      editingQuoteId = id;
+      document.getElementById('quote-modal-title').textContent = `Editar ${q.code}`;
+      document.getElementById('quote-customer').value = q.customer_name || '';
+      document.getElementById('quote-phone').value = q.customer_phone || '';
+      document.getElementById('quote-title').value = q.title || '';
+      document.getElementById('quote-valid-until').value = q.valid_until || '';
+      document.getElementById('quote-discount').value = q.discount || 0;
+      document.getElementById('quote-status').value = q.status || 'enviado';
+      document.getElementById('quote-notes').value = q.notes || '';
+      const container = document.getElementById('quote-items-container');
+      container.innerHTML = '';
+      (q.items && q.items.length ? q.items : [{ description: '', qty: 1, unit_price: 0 }]).forEach(it => addQuoteItemRow(it));
+      recalcQuoteModalTotal();
+      document.getElementById('modal-quote').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeQuoteDialog() {
+      document.getElementById('modal-quote').classList.add('hidden');
+    }
+
+    function addQuoteItemRow(item = { description: '', qty: 1, unit_price: 0 }) {
+      const container = document.getElementById('quote-items-container');
+      const row = document.createElement('div');
+      row.className = 'quote-item-row grid grid-cols-12 gap-2 items-center';
+      row.innerHTML = `
+        <input type="text" placeholder="Descrição do serviço ou item" value="${(item.description || '').replace(/"/g, '&quot;')}" required class="q-desc col-span-6 bg-white text-slate-900 px-3 py-2 rounded-lg text-xs outline-none">
+        <input type="number" step="1" min="1" value="${item.qty || 1}" oninput="recalcQuoteModalTotal()" required class="q-qty col-span-2 bg-white text-slate-900 px-2.5 py-2 rounded-lg text-xs text-center outline-none">
+        <input type="number" step="0.01" min="0" value="${item.unit_price || 0}" oninput="recalcQuoteModalTotal()" required class="q-price col-span-3 bg-white text-slate-900 px-2.5 py-2 rounded-lg text-xs text-right outline-none">
+        <button type="button" onclick="this.parentElement.remove(); recalcQuoteModalTotal();" class="col-span-1 text-rose-400 hover:text-rose-300 text-xs font-semibold cursor-pointer">×</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function recalcQuoteModalTotal() {
+      const rows = document.querySelectorAll('#quote-items-container .quote-item-row');
+      let subtotal = 0;
+      rows.forEach(r => {
+        const qty = parseFloat(r.querySelector('.q-qty')?.value || '0') || 0;
+        const price = parseFloat(r.querySelector('.q-price')?.value || '0') || 0;
+        subtotal += qty * price;
+      });
+      const disc = parseFloat(document.getElementById('quote-discount')?.value || '0') || 0;
+      const total = Math.max(0, subtotal - disc);
+      const el = document.getElementById('quote-modal-total');
+      if (el) el.textContent = brl(total);
+    }
+
+    async function handleSaveQuote(e) {
+      e.preventDefault();
+      const rows = document.querySelectorAll('#quote-items-container .quote-item-row');
+      const items = [];
+      rows.forEach(r => {
+        const description = r.querySelector('.q-desc').value.trim();
+        const qty = parseFloat(r.querySelector('.q-qty').value || '1') || 1;
+        const unit_price = parseFloat(r.querySelector('.q-price').value || '0') || 0;
+        if (description) items.push({ description, qty, unit_price });
+      });
+      if (items.length === 0) {
+        showToast('Adicione pelo menos um item ao orçamento.', 'error');
+        return;
+      }
+      const payload = {
+        customer_name: document.getElementById('quote-customer').value.trim(),
+        customer_phone: document.getElementById('quote-phone').value.trim(),
+        title: document.getElementById('quote-title').value.trim(),
+        valid_until: document.getElementById('quote-valid-until').value,
+        discount: parseFloat(document.getElementById('quote-discount').value || '0') || 0,
+        status: document.getElementById('quote-status').value,
+        notes: document.getElementById('quote-notes').value.trim(),
+        items
+      };
+      try {
+        const url = editingQuoteId ? `/operations/quotes/${editingQuoteId}` : '/operations/quotes';
+        const res = await apiFetch(url, { method: editingQuoteId ? 'PUT' : 'POST', body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('Erro ao salvar orçamento');
+        const saved = await res.json();
+        if (editingQuoteId) {
+          quotes = quotes.map(x => x.id === editingQuoteId ? saved : x);
+        } else {
+          quotes.unshift(saved);
+        }
+        closeQuoteDialog();
+        if (currentApp === 'quotes') renderAppTable('quotes');
+        showToast('Orçamento salvo com sucesso!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Erro ao salvar orçamento.', 'error');
+      }
+    }
+
+    async function approveQuoteAction(id) {
+      if (!confirm('Aprovar este orçamento e lançar automaticamente como receita no Financeiro?')) return;
+      try {
+        const res = await apiFetch(`/operations/quotes/${id}/approve`, { method: 'POST' });
+        if (!res.ok) throw new Error('Erro ao aprovar orçamento');
+        const data = await res.json();
+        quotes = quotes.map(x => x.id === id ? data.quote : x);
+        await syncWithBackend();
+        if (currentApp === 'quotes') renderAppTable('quotes');
+        showToast('Orçamento aprovado e lançado no Financeiro!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Erro ao aprovar orçamento.', 'error');
+      }
+    }
+
+    async function deleteQuoteConfirm(id) {
+      if (!confirm('Excluir este orçamento permanentemente?')) return;
+      const res = await apiFetch(`/operations/quotes/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        quotes = quotes.filter(x => x.id !== id);
+        if (currentApp === 'quotes') renderAppTable('quotes');
+        showToast('Orçamento excluído.', 'info');
+      }
+    }
+
+    function openQuotePrint(id) {
+      const q = quotes.find(x => x.id === id);
+      if (!q) return;
+      const cfg = { company_name: (currentUser && currentUser.tenant && currentUser.tenant.name) || 'Empresa Modelo Demo', primary_color: '#0063B1' };
+      const accent = cfg.primary_color;
+      const subtotal = (q.items || []).reduce((s, it) => s + (Number(it.qty) * Number(it.unit_price)), 0);
+      const rowsHtml = (q.items || []).map((it, i) => `
+        <tr>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;">${i + 1}. ${it.description}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:center;">${it.qty}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:right;">${brl(it.unit_price)}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:600;">${brl(it.qty * it.unit_price)}</td>
+        </tr>
+      `).join('');
+      const logoHtml = cfg.logo_url ? `<img src="${cfg.logo_url}" style="height:48px;width:48px;object-fit:cover;border-radius:8px;margin-right:12px;">` : '';
+      const w = window.open('', '_blank', 'width=900,height=720');
+      w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${q.code} - ${cfg.company_name || 'Orçamento'}</title>
+        <style>
+          body{font-family:Inter,system-ui,sans-serif;color:#1f2937;margin:0;padding:32px;background:#f8fafc;}
+          .sheet{max-width:780px;margin:0 auto;background:#fff;padding:40px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.06);}
+          .no-print{max-width:780px;margin:0 auto 16px;display:flex;justify-content:flex-end;gap:10px;}
+          .btn{padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:13px;}
+          @media print{body{background:#fff;padding:0;}.sheet{box-shadow:none;padding:12px;}.no-print{display:none;}}
+        </style></head><body>
+        <div class="no-print">
+          <button class="btn" style="background:${accent};color:#fff;" onclick="window.print()">Imprimir / Salvar PDF</button>
+          <button class="btn" style="background:#e5e7eb;color:#111;" onclick="window.close()">Fechar</button>
+        </div>
+        <div class="sheet">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid ${accent};padding-bottom:18px;margin-bottom:24px;">
+            <div style="display:flex;align-items:center;">
+              ${logoHtml}
+              <div>
+                <h1 style="margin:0;font-size:20px;color:#111827;">${cfg.company_name || 'Empresa Modelo'}</h1>
+                <div style="font-size:12px;color:#6b7280;margin-top:2px;">${cfg.tagline || ''}</div>
+                <div style="font-size:11px;color:#6b7280;margin-top:4px;">${[cfg.document, cfg.phone, cfg.email].filter(Boolean).join(' · ')}</div>
+                <div style="font-size:11px;color:#6b7280;">${cfg.address || ''}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#6b7280;">Proposta Comercial</div>
+              <div style="font-size:22px;font-weight:700;color:${accent};">${q.code}</div>
+              <div style="font-size:12px;color:#6b7280;">Emissão: ${q.created_at || new Date().toLocaleDateString('pt-BR')}</div>
+              ${q.valid_until ? `<div style="font-size:12px;color:#6b7280;">Validade: ${q.valid_until}</div>` : ''}
+            </div>
+          </div>
+          <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;margin-bottom:22px;">
+            <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:600;">Cliente</div>
+            <div style="font-size:15px;font-weight:600;color:#111827;margin-top:2px;">${q.customer_name} ${q.customer_phone ? `<span style="font-weight:400;color:#6b7280;font-size:13px;">· ${q.customer_phone}</span>` : ''}</div>
+            <div style="font-size:13px;color:#374151;margin-top:4px;"><strong>Assunto:</strong> ${q.title}</div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead><tr style="background:#f3f4f6;text-align:left;font-size:11px;text-transform:uppercase;color:#4b5563;">
+              <th style="padding:10px 8px;">Descrição</th><th style="padding:10px 8px;text-align:center;">Qtd</th><th style="padding:10px 8px;text-align:right;">Valor Unit.</th><th style="padding:10px 8px;text-align:right;">Subtotal</th>
+            </tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="margin-top:20px;display:flex;justify-content:flex-end;">
+            <div style="width:260px;font-size:13px;">
+              <div style="display:flex;justify-content:space-between;padding:4px 0;color:#4b5563;"><span>Subtotal:</span><span>${brl(subtotal)}</span></div>
+              ${Number(q.discount) > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 0;color:#b91c1c;"><span>Desconto:</span><span>- ${brl(q.discount)}</span></div>` : ''}
+              <div style="display:flex;justify-content:space-between;padding:10px 0;margin-top:6px;border-top:2px solid ${accent};font-size:16px;font-weight:700;color:#111827;"><span>Total:</span><span>${brl(q.total_amount)}</span></div>
+            </div>
+          </div>
+          ${q.notes ? `<div style="margin-top:22px;padding:12px 14px;border-left:3px solid ${accent};background:#f9fafb;font-size:12px;color:#4b5563;"><strong>Observações & Condições:</strong><br>${q.notes}</div>` : ''}
+          <div style="margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:40px;font-size:12px;color:#6b7280;text-align:center;">
+            <div style="border-top:1px solid #cbd5e1;padding-top:8px;">${cfg.company_name || 'Responsável'}</div>
+            <div style="border-top:1px solid #cbd5e1;padding-top:8px;">De acordo — ${q.customer_name}</div>
+          </div>
+        </div></body></html>`);
+      w.document.close();
+    }
+
+    function openReceiptPrint(trxId) {
+      const f = financial.find(x => x.id === trxId);
+      if (!f) return;
+      const cfg = { company_name: (currentUser && currentUser.tenant && currentUser.tenant.name) || 'Empresa Modelo Demo', primary_color: '#0063B1' };
+      const accent = cfg.primary_color;
+      const logoHtml = cfg.logo_url ? `<img src="${cfg.logo_url}" style="height:44px;width:44px;object-fit:cover;border-radius:8px;margin-right:12px;">` : '';
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      const w = window.open('', '_blank', 'width=820,height=620');
+      w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recibo - ${cfg.company_name || 'Empresa'}</title>
+        <style>
+          body{font-family:Inter,system-ui,sans-serif;color:#1f2937;margin:0;padding:32px;background:#f8fafc;}
+          .sheet{max-width:700px;margin:0 auto;background:#fff;padding:36px;border-radius:12px;border:1px solid #e5e7eb;}
+          .no-print{max-width:700px;margin:0 auto 16px;display:flex;justify-content:flex-end;gap:10px;}
+          .btn{padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:13px;}
+          @media print{body{background:#fff;padding:0;}.sheet{border:none;padding:12px;}.no-print{display:none;}}
+        </style></head><body>
+        <div class="no-print">
+          <button class="btn" style="background:${accent};color:#fff;" onclick="window.print()">Imprimir / Salvar PDF</button>
+          <button class="btn" style="background:#e5e7eb;color:#111;" onclick="window.close()">Fechar</button>
+        </div>
+        <div class="sheet">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid ${accent};padding-bottom:16px;margin-bottom:24px;">
+            <div style="display:flex;align-items:center;">
+              ${logoHtml}
+              <div>
+                <h1 style="margin:0;font-size:18px;color:#111827;">${cfg.company_name || 'Empresa Modelo'}</h1>
+                <div style="font-size:11px;color:#6b7280;margin-top:2px;">${[cfg.document, cfg.phone].filter(Boolean).join(' · ')}</div>
+                <div style="font-size:11px;color:#6b7280;">${cfg.address || ''}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;text-transform:uppercase;color:#6b7280;letter-spacing:1px;">Recibo de Pagamento</div>
+              <div style="font-size:22px;font-weight:700;color:${accent};">${brl(f.value)}</div>
+            </div>
+          </div>
+          <p style="font-size:14px;line-height:1.7;color:#374151;">
+            Recebemos a importância de <strong>${brl(f.value)}</strong>, referente a <strong>${f.category || 'Serviços prestados'}</strong>,
+            pago via <strong>${f.method || 'PIX'}</strong> (${f.status === 'pago' || f.status === 'PAID' ? 'Liquidado' : 'Em aberto'}).
+          </p>
+          <div style="margin-top:20px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;font-size:12px;color:#4b5563;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><strong>Data de emissão:</strong> ${todayStr}</div>
+            <div><strong>Vencimento / Referência:</strong> ${f.due || todayStr}</div>
+            <div><strong>Forma de pagamento:</strong> ${f.method || 'PIX'}</div>
+            <div><strong>Situação:</strong> ${f.status === 'pago' || f.status === 'PAID' ? 'Pago' : 'Pendente'}</div>
+          </div>
+          <div style="margin-top:52px;text-align:center;font-size:12px;color:#6b7280;">
+            <div style="width:280px;margin:0 auto;border-top:1px solid #94a3b8;padding-top:8px;">
+              ${cfg.company_name || 'Assinatura / Responsável'}
+            </div>
+          </div>
+        </div></body></html>`);
+      w.document.close();
+    }
+
+    // =========================================================================
+    // 3. ESTOQUE / INSUMOS + ALERTA AUTOMÁTICO NO SINO
+    // =========================================================================
+    let editingInventoryId = null;
+
+    function rebuildStockNotifications() {
+      // Remove alertas antigos de estoque e recria dinamicamente com base no saldo atual
+      systemNotifications = systemNotifications.filter(n => n.type !== 'stock');
+      const lowItems = (inventoryItems || []).filter(i => i.quantity <= i.min_quantity);
+      lowItems.forEach((item, idx) => {
+        systemNotifications.unshift({
+          id: 9000 + idx,
+          type: 'stock',
+          icon: 'package-x',
+          iconBg: 'bg-rose-500/15 text-rose-400',
+          title: `Estoque baixo: ${item.name}`,
+          message: `Saldo atual de ${item.quantity} ${item.unit} (mínimo recomendado: ${item.min_quantity} ${item.unit}).`,
+          time: 'Alerta automático',
+          read: false,
+          actionApp: 'inventory'
+        });
+      });
+      updateNotificationBadges();
+      renderNotificationsList();
+    }
+
+    function openInventoryDialog() {
+      editingInventoryId = null;
+      document.getElementById('inv-modal-title').textContent = 'Novo Item de Estoque';
+      document.getElementById('form-inventory').reset();
+      document.getElementById('inv-unit').value = 'un';
+      document.getElementById('inv-qty').value = '10';
+      document.getElementById('inv-min').value = '5';
+      document.getElementById('inv-cost').value = '0';
+      const sList = document.getElementById('inv-supplier-list');
+      if (sList) sList.innerHTML = suppliers.map(s => `<option value="${s.name}">`).join('');
+      document.getElementById('modal-inventory').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openEditInventoryDialog(id) {
+      const item = inventoryItems.find(x => x.id === id);
+      if (!item) return;
+      editingInventoryId = id;
+      document.getElementById('inv-modal-title').textContent = 'Editar Item de Estoque';
+      document.getElementById('inv-name').value = item.name || '';
+      document.getElementById('inv-sku').value = item.sku || '';
+      document.getElementById('inv-category').value = item.category || 'Insumos';
+      document.getElementById('inv-unit').value = item.unit || 'un';
+      document.getElementById('inv-qty').value = item.quantity;
+      document.getElementById('inv-min').value = item.min_quantity;
+      document.getElementById('inv-cost').value = item.unit_cost || 0;
+      document.getElementById('inv-supplier').value = item.supplier_name || '';
+      document.getElementById('modal-inventory').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeInventoryDialog() {
+      document.getElementById('modal-inventory').classList.add('hidden');
+    }
+
+    async function handleSaveInventoryItem(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('inv-name').value.trim(),
+        sku: document.getElementById('inv-sku').value.trim(),
+        category: document.getElementById('inv-category').value.trim() || 'Insumos',
+        unit: document.getElementById('inv-unit').value.trim() || 'un',
+        quantity: parseInt(document.getElementById('inv-qty').value || '0', 10),
+        min_quantity: parseInt(document.getElementById('inv-min').value || '5', 10),
+        unit_cost: parseFloat(document.getElementById('inv-cost').value || '0') || 0,
+        supplier_name: document.getElementById('inv-supplier').value.trim(),
+        status: 'ativo'
+      };
+      try {
+        const url = editingInventoryId ? `/operations/inventory/${editingInventoryId}` : '/operations/inventory';
+        const res = await apiFetch(url, { method: editingInventoryId ? 'PUT' : 'POST', body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('Erro ao salvar item');
+        const saved = await res.json();
+        if (editingInventoryId) {
+          inventoryItems = inventoryItems.map(x => x.id === editingInventoryId ? saved : x);
+        } else {
+          inventoryItems.push(saved);
+        }
+        rebuildStockNotifications();
+        closeInventoryDialog();
+        if (currentApp === 'inventory') renderAppTable('inventory');
+        showToast('Item de estoque salvo!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Erro ao salvar item.', 'error');
+      }
+    }
+
+    async function adjustInventoryStock(id, delta) {
+      try {
+        const res = await apiFetch(`/operations/inventory/${id}/adjust`, {
+          method: 'PATCH',
+          body: JSON.stringify({ delta })
+        });
+        if (!res.ok) return;
+        const updated = await res.json();
+        inventoryItems = inventoryItems.map(x => x.id === id ? updated : x);
+        rebuildStockNotifications();
+        if (currentApp === 'inventory') renderAppTable('inventory');
+      } catch (e) { console.warn(e); }
+    }
+
+    async function deleteInventoryConfirm(id) {
+      if (!confirm('Excluir este item do estoque?')) return;
+      const res = await apiFetch(`/operations/inventory/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        inventoryItems = inventoryItems.filter(x => x.id !== id);
+        rebuildStockNotifications();
+        if (currentApp === 'inventory') renderAppTable('inventory');
+        showToast('Item removido do estoque.', 'info');
+      }
+    }
+
+    // =========================================================================
+    // 4. BUSCA GLOBAL NO TOPO (CTRL + K)
+    // =========================================================================
+    function openGlobalSearch() {
+      const modal = document.getElementById('modal-global-search');
+      const inp = document.getElementById('global-search-input');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (inp) {
+        inp.value = '';
+        setTimeout(() => inp.focus(), 30);
+      }
+      renderGlobalSearchResults('');
+      lucide.createIcons();
+    }
+
+    function closeGlobalSearch() {
+      const modal = document.getElementById('modal-global-search');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderGlobalSearchResults(rawQuery) {
+      const container = document.getElementById('global-search-results');
+      if (!container) return;
+      const q = (rawQuery || '').trim().toLowerCase();
+      const isAdm = isAdminUser();
+      const results = [];
+
+      const modules = [
+        ...(isAdm ? [{ label: 'Dashboard', sub: 'Indicadores e gráficos', app: 'dashboard' }] : []),
+        { label: 'Agenda', sub: 'Calendário e atendimentos', app: 'appointments' },
+        ...(isAdm ? [{ label: 'Financeiro', sub: 'Receitas, despesas e recibos', app: 'financial' }] : []),
+        { label: 'Orçamentos & Propostas', sub: 'Emissão em PDF e aprovação', app: 'quotes' },
+        { label: 'Estoque & Insumos', sub: 'Saldo e alerta de estoque mínimo', app: 'inventory' },
+        { label: 'Fila de Atendimento', sub: 'Recepção e chamados', app: 'queue' },
+        { label: 'Clientes', sub: 'Base cadastrada', app: 'customers' },
+        ...(isAdm ? [{ label: 'Equipe & Profissionais', sub: 'Escala, comissões e acessos', app: 'team' }] : []),
+        { label: 'Fornecedores', sub: 'Parceiros comerciais', app: 'suppliers' },
+        { label: 'Serviços', sub: 'Catálogo e tabela de preços', app: 'services' },
+      ];
+
+      if (!q) {
+        container.innerHTML = `
+          <div class="px-4 py-2 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Acesso Rápido</div>
+          ${modules.map(m => `
+            <button type="button" onclick="selectGlobalSearchResult('${m.app}', '')" class="w-full px-4 py-2.5 hover:bg-white/10 text-left flex items-center justify-between transition-colors cursor-pointer">
+              <div><span class="text-sm font-medium text-white block">${m.label}</span><span class="text-xs text-slate-400">${m.sub}</span></div>
+              <span class="text-[11px] text-slate-400">Abrir →</span>
+            </button>
+          `).join('')}
+        `;
+        return;
+      }
+
+      modules.filter(m => m.label.toLowerCase().includes(q) || m.sub.toLowerCase().includes(q))
+        .forEach(m => results.push({ group: 'Módulo', title: m.label, sub: m.sub, app: m.app, term: '' }));
+
+      customers.filter(c => (c.name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
+        .slice(0, 5).forEach(c => results.push({ group: 'Cliente', title: c.name, sub: c.phone || c.email || 'Cliente', app: 'customers', term: c.name }));
+
+      services.filter(s => (s.name || '').toLowerCase().includes(q))
+        .slice(0, 5).forEach(s => results.push({ group: 'Serviço', title: s.name, sub: brl(s.price), app: 'services', term: s.name }));
+
+      quotes.filter(x => (x.code || '').toLowerCase().includes(q) || (x.customer_name || '').toLowerCase().includes(q) || (x.title || '').toLowerCase().includes(q))
+        .slice(0, 5).forEach(x => results.push({ group: 'Orçamento', title: `${x.code} · ${x.customer_name}`, sub: `${x.title} (${brl(x.total_amount)})`, app: 'quotes', term: x.code }));
+
+      inventoryItems.filter(i => (i.name || '').toLowerCase().includes(q) || (i.sku || '').toLowerCase().includes(q) || (i.category || '').toLowerCase().includes(q))
+        .slice(0, 5).forEach(i => results.push({ group: 'Estoque', title: i.name, sub: `${i.quantity} ${i.unit} · ${i.category}`, app: 'inventory', term: i.name }));
+
+      suppliers.filter(s => (s.name || '').toLowerCase().includes(q) || (s.category || '').toLowerCase().includes(q))
+        .slice(0, 4).forEach(s => results.push({ group: 'Fornecedor', title: s.name, sub: s.category, app: 'suppliers', term: s.name }));
+
+      if (isAdm) {
+        financial.filter(f => (f.category || '').toLowerCase().includes(q) || (f.method || '').toLowerCase().includes(q))
+          .slice(0, 5).forEach(f => results.push({ group: 'Financeiro', title: f.category, sub: `${brl(f.value)} · ${f.due}`, app: 'financial', term: f.category }));
+      }
+
+      if (results.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Nenhum resultado encontrado para "<strong>${rawQuery}</strong>".</div>`;
+        return;
+      }
+
+      container.innerHTML = results.map(r => `
+        <button type="button" onclick="selectGlobalSearchResult('${r.app}', '${(r.term || '').replace(/'/g, "\\'")}')" class="w-full px-4 py-2.5 hover:bg-white/10 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer">
+          <div class="min-w-0">
+            <span class="text-sm font-medium text-white block truncate">${r.title}</span>
+            <span class="text-xs text-slate-400 block truncate">${r.sub}</span>
+          </div>
+          <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-slate-300 shrink-0">${r.group}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectGlobalSearchResult(appId, term) {
+      closeGlobalSearch();
+      openApp(appId);
+      if (term) {
+        setTimeout(() => {
+          const inp = document.getElementById('table-search-input');
+          if (inp) {
+            inp.value = term;
+            tableSearchTerm = term.toLowerCase();
+            renderAppTable(appId);
+          }
+        }, 50);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearch();
+      } else if (e.key === 'Escape') {
+        closeGlobalSearch();
+      }
+    });
 
 </script>
 
@@ -5874,6 +6634,150 @@
       <button onclick="closeNotificationsDropdown()" class="text-white/85 hover:text-white cursor-pointer hover:underline font-medium">
         Fechar
       </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BUSCA GLOBAL (CTRL+K) ================= -->
+  <div id="modal-global-search" onclick="if(event.target===this) closeGlobalSearch()" class="hidden fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-24 bg-black/75 backdrop-blur-sm px-4">
+    <div class="w-full max-w-xl bg-[#16181D] text-white rounded-2xl shadow-2xl border border-white/15 overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
+        <i data-lucide="search" class="w-5 h-5 text-slate-400 shrink-0"></i>
+        <input id="global-search-input" type="text" oninput="renderGlobalSearchResults(this.value)" placeholder="Buscar clientes, orçamentos, estoque, serviços, financeiro..." class="flex-1 bg-transparent text-white text-sm outline-none placeholder:text-slate-400">
+        <button type="button" onclick="closeGlobalSearch()" class="text-xs px-2 py-1 rounded bg-white/10 text-slate-300 hover:text-white cursor-pointer">ESC</button>
+      </div>
+      <div id="global-search-results" class="max-h-[420px] overflow-y-auto divide-y divide-white/5 custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ORÇAMENTO / PROPOSTA ================= -->
+  <div id="modal-quote" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-2xl bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15 max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-6">
+        <h3 id="quote-modal-title" class="text-2xl font-normal text-white tracking-tight">Novo Orçamento / Proposta</h3>
+        <button type="button" onclick="closeQuoteDialog()" class="text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="h-6 w-6"></i>
+        </button>
+      </div>
+      <form id="form-quote" onsubmit="handleSaveQuote(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CLIENTE *</label>
+            <input id="quote-customer" list="quote-customer-list" type="text" required placeholder="Nome do cliente" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+            <datalist id="quote-customer-list"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">WHATSAPP / TELEFONE</label>
+            <input id="quote-phone" type="text" placeholder="(11) 99999-0000" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">TÍTULO / ASSUNTO DA PROPOSTA *</label>
+          <input id="quote-title" type="text" required placeholder="Ex: Pacote Mensal / Projeto Completo" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs uppercase tracking-wider font-semibold text-white">ITENS DO ORÇAMENTO</label>
+            <button type="button" onclick="addQuoteItemRow()" class="text-xs text-sky-400 hover:underline cursor-pointer">+ Adicionar item</button>
+          </div>
+          <div class="grid grid-cols-12 gap-2 text-[10px] uppercase text-slate-400 mb-1 px-1">
+            <span class="col-span-6">Descrição</span>
+            <span class="col-span-2 text-center">Qtd</span>
+            <span class="col-span-3 text-right">Valor Unit.</span>
+            <span class="col-span-1"></span>
+          </div>
+          <div id="quote-items-container" class="space-y-2"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">DESCONTO (R$)</label>
+            <input id="quote-discount" type="number" step="0.01" min="0" value="0" oninput="recalcQuoteModalTotal()" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">VALIDADE</label>
+            <input id="quote-valid-until" type="date" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">STATUS</label>
+            <select id="quote-status" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+              <option value="rascunho">Rascunho</option>
+              <option value="enviado">Enviado</option>
+              <option value="aprovado">Aprovado</option>
+              <option value="recusado">Recusado</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">OBSERVAÇÕES / CONDIÇÕES</label>
+          <textarea id="quote-notes" rows="2" placeholder="Condições de pagamento, prazos..." class="w-full bg-white text-slate-900 px-3.5 py-2 rounded-lg text-sm outline-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-white/10">
+          <div>
+            <span class="text-xs text-slate-400 block">Total da Proposta</span>
+            <strong id="quote-modal-total" class="text-xl text-white font-semibold">R$ 0,00</strong>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Salvar Orçamento</button>
+            <button type="button" onclick="closeQuoteDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ITEM DE ESTOQUE ================= -->
+  <div id="modal-inventory" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-6">
+        <h3 id="inv-modal-title" class="text-2xl font-normal text-white tracking-tight">Novo Item de Estoque</h3>
+        <button type="button" onclick="closeInventoryDialog()" class="text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="h-6 w-6"></i>
+        </button>
+      </div>
+      <form id="form-inventory" onsubmit="handleSaveInventoryItem(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">NOME DO ITEM *</label>
+            <input id="inv-name" type="text" required placeholder="Ex: Kit Descartável Padrão" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CÓDIGO / SKU</label>
+            <input id="inv-sku" type="text" placeholder="INS-001" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CATEGORIA</label>
+            <input id="inv-category" type="text" placeholder="Insumos, Descartáveis..." class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">FORNECEDOR</label>
+            <input id="inv-supplier" list="inv-supplier-list" type="text" placeholder="Fornecedor principal" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+            <datalist id="inv-supplier-list"></datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">QTD ATUAL</label>
+            <input id="inv-qty" type="number" min="0" required class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">MÍNIMO</label>
+            <input id="inv-min" type="number" min="0" required class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">UNIDADE</label>
+            <input id="inv-unit" type="text" value="un" required class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CUSTO (R$)</label>
+            <input id="inv-cost" type="number" step="0.01" min="0" class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Salvar Item</button>
+          <button type="button" onclick="closeInventoryDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
     </div>
   </div>
 

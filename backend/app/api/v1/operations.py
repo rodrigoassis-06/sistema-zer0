@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+import json
+from datetime import datetime, date, timezone
 from decimal import Decimal
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -7,12 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user, require_roles
 from app.models.user import User
+from app.models.transaction import Transaction
 from app.models.operations import (
     TeamMember,
     Supplier,
     QueueItem,
     MonthlyGoal,
     WhatsAppReminder,
+    Quote,
+    InventoryItem,
 )
 
 router = APIRouter(prefix="/operations", tags=["Operações & Equipe"])
@@ -450,3 +454,280 @@ def update_whatsapp_reminder(
         "time": item.time or "14:00",
         "status": item.status,
     }
+
+
+# ================= ORÇAMENTOS / PROPOSTAS =================
+class QuoteItemSchema(BaseModel):
+    description: str
+    qty: float = 1
+    unit_price: float = 0.0
+
+
+class QuoteIn(BaseModel):
+    customer_name: str
+    customer_phone: Optional[str] = ""
+    title: str
+    items: List[QuoteItemSchema] = []
+    discount: float = 0.0
+    valid_until: Optional[str] = ""
+    status: str = "enviado"
+    notes: Optional[str] = ""
+
+
+def _serialize_quote(q: Quote):
+    try:
+        items = json.loads(q.items_json or "[]")
+    except Exception:
+        items = []
+    return {
+        "id": q.id,
+        "code": q.code,
+        "customer_name": q.customer_name,
+        "customer_phone": q.customer_phone or "",
+        "title": q.title,
+        "items": items,
+        "discount": float(q.discount or 0),
+        "total_amount": float(q.total_amount or 0),
+        "valid_until": q.valid_until or "",
+        "status": q.status,
+        "notes": q.notes or "",
+        "created_at": q.created_at.strftime("%Y-%m-%d") if q.created_at else date.today().isoformat(),
+    }
+
+
+def _calc_quote_total(items: List[QuoteItemSchema], discount: float) -> Decimal:
+    subtotal = sum(Decimal(str(i.qty)) * Decimal(str(i.unit_price)) for i in items)
+    total = subtotal - Decimal(str(discount or 0))
+    return total if total > 0 else Decimal("0.00")
+
+
+@router.get("/quotes")
+def list_quotes(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = db.query(Quote).filter(Quote.tenant_id == current_user.tenant_id).order_by(Quote.created_at.desc()).all()
+    return [_serialize_quote(r) for r in rows]
+
+
+@router.post("/quotes", status_code=status.HTTP_201_CREATED)
+def create_quote(
+    payload: QuoteIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    count = db.query(Quote).filter(Quote.tenant_id == current_user.tenant_id).count()
+    code = f"ORC-{count + 1:03d}"
+    items_dicts = [i.model_dump() for i in payload.items]
+    total = _calc_quote_total(payload.items, payload.discount)
+    q = Quote(
+        tenant_id=current_user.tenant_id,
+        code=code,
+        customer_name=payload.customer_name.strip(),
+        customer_phone=(payload.customer_phone or "").strip(),
+        title=payload.title.strip(),
+        items_json=json.dumps(items_dicts, ensure_ascii=False),
+        discount=Decimal(str(payload.discount or 0)),
+        total_amount=total,
+        valid_until=(payload.valid_until or "").strip(),
+        status=payload.status or "enviado",
+        notes=(payload.notes or "").strip(),
+    )
+    db.add(q)
+    db.commit()
+    db.refresh(q)
+    return _serialize_quote(q)
+
+
+@router.put("/quotes/{quote_id}")
+def update_quote(
+    quote_id: str,
+    payload: QuoteIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    q = db.query(Quote).filter(Quote.id == quote_id, Quote.tenant_id == current_user.tenant_id).first()
+    if not q:
+        raise HTTPException(status_code=404, detail="Orçamento não encontrado")
+    items_dicts = [i.model_dump() for i in payload.items]
+    q.customer_name = payload.customer_name.strip()
+    q.customer_phone = (payload.customer_phone or "").strip()
+    q.title = payload.title.strip()
+    q.items_json = json.dumps(items_dicts, ensure_ascii=False)
+    q.discount = Decimal(str(payload.discount or 0))
+    q.total_amount = _calc_quote_total(payload.items, payload.discount)
+    q.valid_until = (payload.valid_until or "").strip()
+    q.status = payload.status or q.status
+    q.notes = (payload.notes or "").strip()
+    db.commit()
+    db.refresh(q)
+    return _serialize_quote(q)
+
+
+@router.post("/quotes/{quote_id}/approve")
+def approve_quote(
+    quote_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    q = db.query(Quote).filter(Quote.id == quote_id, Quote.tenant_id == current_user.tenant_id).first()
+    if not q:
+        raise HTTPException(status_code=404, detail="Orçamento não encontrado")
+    already_approved = q.status == "aprovado"
+    q.status = "aprovado"
+    trx_id = None
+    if not already_approved and float(q.total_amount or 0) > 0:
+        today = date.today()
+        trx = Transaction(
+            tenant_id=current_user.tenant_id,
+            type="INCOME",
+            category="Orçamentos",
+            amount=q.total_amount,
+            due_date=today,
+            payment_date=None,
+            status="PENDING",
+            payment_method="PIX",
+            notes=f"{q.code} - {q.title} ({q.customer_name})",
+        )
+        db.add(trx)
+        db.flush()
+        trx_id = trx.id
+    db.commit()
+    db.refresh(q)
+    return {"quote": _serialize_quote(q), "transaction_id": trx_id}
+
+
+@router.delete("/quotes/{quote_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_quote(
+    quote_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    q = db.query(Quote).filter(Quote.id == quote_id, Quote.tenant_id == current_user.tenant_id).first()
+    if not q:
+        raise HTTPException(status_code=404, detail="Orçamento não encontrado")
+    db.delete(q)
+    db.commit()
+    return None
+
+
+# ================= ESTOQUE / INSUMOS =================
+class InventoryItemIn(BaseModel):
+    name: str
+    sku: Optional[str] = ""
+    category: str = "Insumos"
+    unit: str = "un"
+    quantity: int = 0
+    min_quantity: int = 5
+    unit_cost: float = 0.0
+    supplier_name: Optional[str] = ""
+    status: str = "ativo"
+
+
+class InventoryAdjustIn(BaseModel):
+    delta: int
+
+
+def _serialize_inventory(item: InventoryItem):
+    return {
+        "id": item.id,
+        "name": item.name,
+        "sku": item.sku or "",
+        "category": item.category or "Insumos",
+        "unit": item.unit or "un",
+        "quantity": item.quantity,
+        "min_quantity": item.min_quantity,
+        "unit_cost": float(item.unit_cost or 0),
+        "supplier_name": item.supplier_name or "",
+        "status": item.status,
+        "low_stock": item.quantity <= item.min_quantity,
+    }
+
+
+@router.get("/inventory")
+def list_inventory(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = db.query(InventoryItem).filter(InventoryItem.tenant_id == current_user.tenant_id).order_by(InventoryItem.name.asc()).all()
+    return [_serialize_inventory(r) for r in rows]
+
+
+@router.post("/inventory", status_code=status.HTTP_201_CREATED)
+def create_inventory_item(
+    payload: InventoryItemIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    item = InventoryItem(
+        tenant_id=current_user.tenant_id,
+        name=payload.name.strip(),
+        sku=(payload.sku or "").strip(),
+        category=payload.category.strip() or "Insumos",
+        unit=payload.unit.strip() or "un",
+        quantity=max(0, payload.quantity),
+        min_quantity=max(0, payload.min_quantity),
+        unit_cost=Decimal(str(payload.unit_cost or 0)),
+        supplier_name=(payload.supplier_name or "").strip(),
+        status=payload.status or "ativo",
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return _serialize_inventory(item)
+
+
+@router.put("/inventory/{item_id}")
+def update_inventory_item(
+    item_id: str,
+    payload: InventoryItemIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    item = db.query(InventoryItem).filter(InventoryItem.id == item_id, InventoryItem.tenant_id == current_user.tenant_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item de estoque não encontrado")
+    item.name = payload.name.strip()
+    item.sku = (payload.sku or "").strip()
+    item.category = payload.category.strip() or "Insumos"
+    item.unit = payload.unit.strip() or "un"
+    item.quantity = max(0, payload.quantity)
+    item.min_quantity = max(0, payload.min_quantity)
+    item.unit_cost = Decimal(str(payload.unit_cost or 0))
+    item.supplier_name = (payload.supplier_name or "").strip()
+    item.status = payload.status or "ativo"
+    item.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(item)
+    return _serialize_inventory(item)
+
+
+@router.patch("/inventory/{item_id}/adjust")
+def adjust_inventory_item(
+    item_id: str,
+    payload: InventoryAdjustIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    item = db.query(InventoryItem).filter(InventoryItem.id == item_id, InventoryItem.tenant_id == current_user.tenant_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item de estoque não encontrado")
+    item.quantity = max(0, item.quantity + payload.delta)
+    item.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(item)
+    return _serialize_inventory(item)
+
+
+@router.delete("/inventory/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_inventory_item(
+    item_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    item = db.query(InventoryItem).filter(InventoryItem.id == item_id, InventoryItem.tenant_id == current_user.tenant_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Item de estoque não encontrado")
+    db.delete(item)
+    db.commit()
+    return None

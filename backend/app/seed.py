@@ -15,6 +15,13 @@ from app.models.customer import Customer
 from app.models.service import Service
 from app.models.appointment import Appointment
 from app.models.transaction import Transaction
+from app.models.operations import (
+    TeamMember,
+    Supplier,
+    QueueItem,
+    MonthlyGoal,
+    WhatsAppReminder,
+)
 
 def seed_database():
     Base.metadata.create_all(bind=engine)
@@ -37,6 +44,7 @@ def seed_database():
         # 2. Check or Create Admin & Test Users
         users_to_seed = [
             ("admin@demo.com", "admin123", "Administrador Master", "ADMIN"),
+            ("operador@demo.com", "admin123", "Recepção / Operador", "OPERATOR"),
             ("teste@demo.com", "admin123", "Usuário de Teste", "ADMIN"),
             ("teste@teste.com", "teste123", "Conta Teste", "ADMIN"),
         ]
@@ -194,6 +202,44 @@ def seed_database():
             db.add_all([t1, t2, t3])
             db.flush()
             print("[+] Lançamentos financeiros de exemplo criados")
+
+        # 7. Operações no Banco (Equipe, Fornecedores, Fila, Meta, WhatsApp)
+        if db.query(TeamMember).filter(TeamMember.tenant_id == tenant.id).count() == 0:
+            db.add_all([
+                TeamMember(tenant_id=tenant.id, name="Carlos Eduardo Silva", role="Gerente", phone="(11) 98877-5544", email="carlos@sistema0.com", commission=45, services_count=22, commission_total=Decimal("1485.00"), status="ativo"),
+                TeamMember(tenant_id=tenant.id, name="Mariana Souza Lima", role="Especialista", phone="(11) 97766-2211", email="mariana@sistema0.com", commission=40, services_count=16, commission_total=Decimal("640.00"), status="ativo"),
+                TeamMember(tenant_id=tenant.id, name="Lucas Mendes Rocha", role="Administrador", phone="(21) 99654-3322", email="lucas@sistema0.com", commission=50, services_count=10, commission_total=Decimal("325.00"), status="ativo"),
+            ])
+            db.flush()
+
+        if db.query(Supplier).filter(Supplier.tenant_id == tenant.id).count() == 0:
+            db.add_all([
+                Supplier(tenant_id=tenant.id, name="Distribuidora Central", category="Insumos Gerais", contact="Marcos Silva", phone="(11) 98822-1100", payment_terms="Boleto 30d", status="ativo"),
+                Supplier(tenant_id=tenant.id, name="Suprimentos Pro", category="Descartáveis & Higiene", contact="Renata Souza", phone="(11) 97711-2233", payment_terms="PIX à vista", status="ativo"),
+                Supplier(tenant_id=tenant.id, name="Equipamentos Tech", category="Manutenção & Equipamentos", contact="Carlos Eduardo", phone="(11) 96600-4455", payment_terms="Boleto 15d", status="ativo"),
+                Supplier(tenant_id=tenant.id, name="Embalagens Express", category="Embalagens e Sacolas", contact="Juliana Dias", phone="(11) 95544-3322", payment_terms="Cartão 2x", status="ativo"),
+                Supplier(tenant_id=tenant.id, name="Gráfica MasterPrint", category="Material Gráfico", contact="Lucas Mendes", phone="(11) 94433-2211", payment_terms="PIX", status="ativo"),
+            ])
+            db.flush()
+
+        if db.query(QueueItem).filter(QueueItem.tenant_id == tenant.id).count() == 0:
+            db.add_all([
+                QueueItem(tenant_id=tenant.id, position=1, customer="Carla Mendes", service="Atendimento Geral", staff="Mariana Lima", time="10:30", arrival="10:15", status="em_atendimento"),
+                QueueItem(tenant_id=tenant.id, position=2, customer="Roberto Santos", service="Procedimento Especializado", staff="Carlos Eduardo", time="11:30", arrival="11:20", status="aguardando"),
+            ])
+            db.flush()
+
+        if db.query(MonthlyGoal).filter(MonthlyGoal.tenant_id == tenant.id).count() == 0:
+            db.add(MonthlyGoal(tenant_id=tenant.id, target_revenue=Decimal("25000.00"), target_appts=150, work_days=22))
+            db.flush()
+
+        if db.query(WhatsAppReminder).filter(WhatsAppReminder.tenant_id == tenant.id).count() == 0:
+            db.add_all([
+                WhatsAppReminder(tenant_id=tenant.id, customer="Carlos Eduardo Silva", phone="11987654321", service="Consultoria / Atendimento Geral", date_label="Hoje", time="14:00", status="pendente"),
+                WhatsAppReminder(tenant_id=tenant.id, customer="Mariana Souza Lima", phone="11912345678", service="Procedimento Especializado", date_label="Hoje", time="16:00", status="pendente"),
+                WhatsAppReminder(tenant_id=tenant.id, customer="Roberto Santos", phone="11966543210", service="Retorno Agendado", date_label="Amanhã", time="10:00", status="confirmado"),
+            ])
+            db.flush()
 
         db.commit()
         print("\n===> Seed concluído com sucesso!")

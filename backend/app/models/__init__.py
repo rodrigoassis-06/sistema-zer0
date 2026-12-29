@@ -5,6 +5,7 @@ from app.models.service import Service
 from app.models.appointment import Appointment
 from app.models.transaction import Transaction
 from app.models.business_hours import BusinessHours
+from app.models.operations import TeamMember, Supplier, QueueItem, MonthlyGoal, WhatsAppReminder
 
 __all__ = [
     "Tenant",
@@ -14,5 +15,10 @@ __all__ = [
     "Appointment",
     "Transaction",
     "BusinessHours",
+    "TeamMember",
+    "Supplier",
+    "QueueItem",
+    "MonthlyGoal",
+    "WhatsAppReminder",
 ]
 

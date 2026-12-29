@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from app.api.deps import get_db, get_current_user
+from app.api.deps import get_db, get_current_user, require_roles
 from app.models.user import User
 from app.models.transaction import Transaction
 from app.models.customer import Customer
@@ -26,7 +26,7 @@ def list_transactions(
     end_date: Optional[date] = Query(None),
     category: Optional[str] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_roles(["ADMIN"]))
 ):
     query = db.query(Transaction).filter(Transaction.tenant_id == current_user.tenant_id)
     if type:
@@ -46,7 +46,7 @@ def list_transactions(
 def create_transaction(
     trx_in: TransactionCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_roles(["ADMIN"]))
 ):
     if trx_in.customer_id:
         cust = db.query(Customer).filter(
@@ -69,7 +69,7 @@ def create_transaction(
 def get_transaction(
     transaction_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_roles(["ADMIN"]))
 ):
     trx = db.query(Transaction).filter(
         Transaction.id == transaction_id,
@@ -84,7 +84,7 @@ def update_transaction(
     transaction_id: str,
     trx_in: TransactionUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_roles(["ADMIN"]))
 ):
     trx = db.query(Transaction).filter(
         Transaction.id == transaction_id,
@@ -104,7 +104,7 @@ def update_transaction(
 def delete_transaction(
     transaction_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_roles(["ADMIN"]))
 ):
     trx = db.query(Transaction).filter(
         Transaction.id == transaction_id,
@@ -122,7 +122,7 @@ def get_financial_summary(
     month: Optional[int] = Query(None, ge=1, le=12),
     year: Optional[int] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_roles(["ADMIN"]))
 ):
     today = date.today()
     target_month = month or today.month

@@ -5,6 +5,7 @@ from app.api.v1.services import router as services_router
 from app.api.v1.appointments import router as appointments_router
 from app.api.v1.financial import router as financial_router
 from app.api.v1.dashboard import router as dashboard_router
+from app.api.v1.operations import router as operations_router
 
 api_router = APIRouter()
 api_router.include_router(auth_router)
@@ -13,4 +14,5 @@ api_router.include_router(services_router)
 api_router.include_router(appointments_router)
 api_router.include_router(financial_router)
 api_router.include_router(dashboard_router)
+api_router.include_router(operations_router)
 

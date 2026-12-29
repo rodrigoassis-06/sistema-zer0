@@ -45,7 +45,7 @@
 
   <style>
     :root {
-      --start: #000000;
+      --start: #0A0D12;
     }
 
     body {
@@ -54,7 +54,7 @@
     }
 
     .start-bg {
-      background-color: #000000;
+      background-color: #0A0D12;
       background-attachment: fixed;
     }
 
@@ -67,7 +67,7 @@
       cursor: pointer;
     }
     .tile:hover {
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
     }
     .tile:active {
       transform: perspective(600px) rotateX(4deg) scale(0.97);
@@ -137,16 +137,16 @@
     }
 
   
-        /* ================= TEMA CLARO REFINADO (LIGHT THEME) ================= */
+        /* ================= TEMA CLARO EDITORIAL (PALETA NEXAVERSE / DESIGNACADEMY — SEM ROXO) ================= */
     /* Modo Claro ativo apenas quando selecionado, com padrão escuro sempre preservado */
     body.theme-light {
-      background-color: #F8FAFC !important;
-      color: #0F172A !important;
+      background-color: #F4F3EF !important;
+      color: #2B2A29 !important;
     }
     body.theme-light .start-bg,
     body.theme-light #start-screen {
-      background-color: #F8FAFC !important;
-      color: #0F172A !important;
+      background-color: #F4F3EF !important;
+      color: #2B2A29 !important;
     }
 
     /* Cabeçalhos e Títulos do Iniciar no modo claro */
@@ -154,82 +154,170 @@
     body.theme-light #header-user-name,
     body.theme-light #header-user-avatar,
     body.theme-light #start-screen section h2 {
-      color: #0F172A !important;
+      color: #2B2A29 !important;
     }
     body.theme-light #header-user-sub {
-      color: #64748B !important;
+      color: #6E6B65 !important;
     }
 
-    /* Botões utilitários de topo (Sino, Tema) no modo claro */
+    /* Botões utilitários de topo (Tela Cheia, Sino, Tema) no modo claro */
     body.theme-light #btn-notifications,
-    body.theme-light #btn-theme-toggle {
+    body.theme-light #btn-theme-toggle,
+    body.theme-light #btn-fullscreen-start,
+    body.theme-light #btn-fullscreen-app {
       background-color: #FFFFFF !important;
-      border: 1px solid #CBD5E1 !important;
-      color: #334155 !important;
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      border: 1px solid #E5E2DA !important;
+      color: #3A3A3A !important;
+      box-shadow: 0 1px 2px 0 rgba(43, 42, 41, 0.05);
     }
     body.theme-light #btn-notifications:hover,
-    body.theme-light #btn-theme-toggle:hover {
-      background-color: #F1F5F9 !important;
-      color: #0F172A !important;
+    body.theme-light #btn-theme-toggle:hover,
+    body.theme-light #btn-fullscreen-start:hover,
+    body.theme-light #btn-fullscreen-app:hover {
+      background-color: #ECEAE3 !important;
+      color: #1F1E1D !important;
     }
 
     /* ========================================================================= */
-    /* 1. DESCRITIVOS DOS BOTÕES COLORIDOS: SEMPRE 100% BRANCOS EM QUALQUER MODO */
-    /* Garante que Dashboard, Financeiro, Equipe, Agenda, Novo, Serviços e DRE   */
-    /* mantenham seus textos e ícones puramente brancos (#FFFFFF).              */
+    /* 1. BLOCOS COLORIDOS: MODO ESCURO (ORIGINAL) + MODO CLARO (PALETA EDITORIAL) */
     /* ========================================================================= */
     .tile.bg-tile-blue,
     .tile.bg-tile-blue *,
     .tile.bg-tile-lime,
     .tile.bg-tile-lime *,
+    .tile.bg-\[\#2E3440\],
+    .tile.bg-\[\#2E3440\] *,
     .tile.bg-\[\#6C757D\],
-    .tile.bg-\[\#6C757D\] *,
+    .tile.bg-\[\#6C757D\] * {
+      color: #FFFFFF !important;
+    }
+
+    /* Modo Claro — Azul Cerúleo Editorial (#56A3C2) para Dashboard, Novo e DRE */
+    body.theme-light .tile.bg-tile-blue {
+      background-color: #56A3C2 !important;
+      border: 1px solid #4893B1 !important;
+      box-shadow: 0 2px 8px rgba(86, 163, 194, 0.18);
+    }
     body.theme-light .tile.bg-tile-blue,
-    body.theme-light .tile.bg-tile-blue *,
+    body.theme-light .tile.bg-tile-blue * {
+      color: #FFFFFF !important;
+    }
+
+    /* Modo Claro — Areia / Taupe Editorial (#C5B49A) para Financeiro (alto contraste escuro) */
+    body.theme-light .tile.bg-tile-lime {
+      background-color: #C5B49A !important;
+      border: 1px solid #B5A286 !important;
+      box-shadow: 0 2px 8px rgba(197, 180, 154, 0.22);
+    }
     body.theme-light .tile.bg-tile-lime,
-    body.theme-light .tile.bg-tile-lime *,
+    body.theme-light .tile.bg-tile-lime * {
+      color: #2B2A29 !important;
+    }
+
+    /* Modo Claro — Carvão Editorial (#3A3A3A) para Agenda de hoje e Serviços */
+    body.theme-light .tile.bg-\[\#2E3440\],
+    body.theme-light .tile.bg-\[\#6C757D\] {
+      background-color: #3A3A3A !important;
+      border: 1px solid #2F2F2F !important;
+      box-shadow: 0 2px 8px rgba(43, 42, 41, 0.12);
+    }
+    body.theme-light .tile.bg-\[\#2E3440\],
+    body.theme-light .tile.bg-\[\#2E3440\] *,
     body.theme-light .tile.bg-\[\#6C757D\],
     body.theme-light .tile.bg-\[\#6C757D\] * {
       color: #FFFFFF !important;
     }
+
     .tile.bg-tile-blue span.absolute,
     .tile.bg-tile-lime span.absolute,
-    .tile.bg-\[\#6C757D\] span.absolute,
-    body.theme-light .tile.bg-tile-blue span.absolute,
-    body.theme-light .tile.bg-tile-lime span.absolute,
-    body.theme-light .tile.bg-\[\#6C757D\] span.absolute {
+    .tile.bg-\[\#6C757D\] span.absolute {
       color: #FFFFFF !important;
       opacity: 1 !important;
     }
 
-    /* 2. TILES DO START COM FUNDO ESCURO (#1A1D24) ADAPTADOS PARA BRANCO NO MODO CLARO */
-    body.theme-light .tile.bg-\[\#1A1D24\] {
+    /* 2. CARDS CLAROS NO MODO CLARO (#FFFFFF sobre fundo #F4F3EF — nada mais some!) */
+    body.theme-light .tile.bg-\[\#1A1D24\],
+    body.theme-light .tile.bg-\[\#F8FAFC\],
+    body.theme-light .tile.bg-white {
       background-color: #FFFFFF !important;
-      border: 1px solid #E2E8F0 !important;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      border: 1px solid #E5E2DA !important;
+      box-shadow: 0 2px 6px rgba(43, 42, 41, 0.05) !important;
+    }
+    /* Hover elegante no modo claro: escurecimento em carvão/preto neutro-quente (#2B2A29, mesmo tom do card Serviços, bem mais leve e sem tom azulado) */
+    body.theme-light .tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-color: rgba(43, 42, 41, 0);
+      pointer-events: none;
+      transition: background-color 150ms ease;
+      z-index: 20;
+    }
+    body.theme-light .tile:hover::after {
+      background-color: rgba(43, 42, 41, 0.14);
+    }
+    body.theme-light .tile:hover,
+    body.theme-light .tile.bg-\[\#1A1D24\]:hover,
+    body.theme-light .tile.bg-\[\#F8FAFC\]:hover,
+    body.theme-light .tile.bg-white:hover,
+    body.theme-light .tile.bg-tile-blue:hover,
+    body.theme-light .tile.bg-tile-lime:hover,
+    body.theme-light .tile.bg-\[\#2E3440\]:hover {
+      opacity: 1 !important;
+      filter: none !important;
+      box-shadow: 0 2px 6px rgba(43, 42, 41, 0.08) !important;
+      transform: none;
+    }
+    /* No hover dos cards brancos, mantém a borda alinhada ao tom carvão suave (sem azul) */
+    body.theme-light .tile.bg-\[\#1A1D24\]:hover,
+    body.theme-light .tile.bg-\[\#F8FAFC\]:hover,
+    body.theme-light .tile.bg-white:hover {
+      border-color: #D5D2CA !important;
     }
     body.theme-light .tile.bg-\[\#1A1D24\] p,
     body.theme-light .tile.bg-\[\#1A1D24\] div > p,
     body.theme-light .tile.bg-\[\#1A1D24\] .text-white {
-      color: #0F172A !important;
+      color: #2B2A29 !important;
     }
     body.theme-light .tile.bg-\[\#1A1D24\] span {
-      color: #334155 !important;
-      font-weight: 500 !important;
+      color: #3A3A3A !important;
     }
     body.theme-light .tile.bg-\[\#1A1D24\] .text-slate-400 {
-      color: #64748B !important;
+      color: #78756E !important;
+    }
+    /* Preserva destaques semânticos no modo claro (Fornecedores azul cerúleo, WhatsApp verde) */
+    body.theme-light #tile-suppliers-count {
+      color: #4690AE !important;
+    }
+    body.theme-light #tile-whatsapp-pending {
+      color: #16A34A !important;
+    }
+    body.theme-light .tile.bg-\[\#1A1D24\] .bg-white\/15 {
+      background-color: #E8E5DD !important;
+    }
+    body.theme-light .tile.bg-\[\#1A1D24\] .border-white\/15 {
+      border-color: #E5E2DA !important;
+    }
+    /* Mini-cards da Escala de profissionais no modo claro (100% visíveis!) */
+    body.theme-light #tile-team-cards > div {
+      background-color: #F4F3EF !important;
+      border: 1px solid #E5E2DA !important;
+    }
+    body.theme-light #tile-team-cards span {
+      color: #2B2A29 !important;
+    }
+    /* Barra de progresso da Meta do Mês no modo claro em Azul Cerúleo Editorial */
+    body.theme-light #tile-goal-bar {
+      background-color: #56A3C2 !important;
     }
 
     /* ========================================================================= */
-    /* 3. MODO CLARO DENTRO DAS SESSÕES (#app-view): PADRÃO DE SESSÃO BRANCA    */
-    /* Layout clean com cartões brancos (#FFFFFF), bordas suaves (#E2E8F0) e    */
-    /* textos de alto contraste (#0F172A) em todas as seções internas.          */
+    /* 3. MODO CLARO DENTRO DAS SESSÕES (#app-view): PALETA EDITORIAL            */
     /* ========================================================================= */
     body.theme-light #app-view {
-      background-color: #F8FAFC !important;
-      color: #0F172A !important;
+      background-color: #F4F3EF !important;
+      color: #2B2A29 !important;
     }
 
     /* Títulos e botões superiores no modo claro */
@@ -274,7 +362,6 @@
     body.theme-light #app-view #saldo-summary-section > div,
     body.theme-light #app-view #team-summary-section > div,
     body.theme-light #app-view #appointments-calendar-section,
-    body.theme-light #app-view #dashboard-view-section > div,
     body.theme-light #app-view #dashboard-view-section .bg-\[\#1A1D24\] {
       background-color: #FFFFFF !important;
       border: 1px solid #E2E8F0 !important;
@@ -299,10 +386,18 @@
       color: #334155 !important;
     }
 
-    /* Botões de Ação (+ Novo, + Lançamento, etc.) mantêm estilo consistente */
-    body.theme-light #app-view [id^="btn-action-"]:not(#btn-action-rep),
+    /* Botões de Ação (+ Novo, + Lançamento, etc.) — Modo Claro em Azul Cerúleo Editorial */
     #app-view [id^="btn-action-"]:not(#btn-action-rep) {
       background-color: #0063B1 !important;
+      color: #FFFFFF !important;
+    }
+    body.theme-light #app-view [id^="btn-action-"]:not(#btn-action-rep) {
+      background-color: #56A3C2 !important;
+      color: #FFFFFF !important;
+    }
+    body.theme-light #app-view #app-quick-nav button.bg-tile-blue {
+      background-color: #3A3A3A !important;
+      border-color: #3A3A3A !important;
       color: #FFFFFF !important;
     }
     body.theme-light #app-view [id^="btn-action-"]:not(#btn-action-rep) *,
@@ -340,6 +435,19 @@
       background-color: #F1F5F9 !important;
       border: 1px solid #CBD5E1 !important;
       color: #334155 !important;
+    }
+    body.theme-light #app-view #app-quick-nav button:not(.bg-tile-blue) {
+      background-color: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #334155 !important;
+    }
+    body.theme-light #app-view #app-quick-nav button.bg-tile-blue {
+      color: #FFFFFF !important;
+    }
+    body.theme-light #app-view #period-month-input {
+      background-color: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #0F172A !important;
     }
     body.theme-light #app-view #financial-filter-tabs button:hover {
       background-color: #E2E8F0 !important;
@@ -460,8 +568,8 @@
       color: #334155 !important;
     }
     body.theme-light #app-view #dash-month-selector button.active {
-      background-color: #0063B1 !important;
-      border-color: #0063B1 !important;
+      background-color: #56A3C2 !important;
+      border-color: #56A3C2 !important;
       color: #FFFFFF !important;
     }
     body.theme-light #app-view span.font-normal.text-white {
@@ -532,7 +640,7 @@
       background-color: #F1F5F9 !important;
     }
     body.theme-light [id^="modal-"] button[type="submit"].bg-white {
-      background-color: #0063B1 !important;
+      background-color: #56A3C2 !important;
       color: #FFFFFF !important;
     }
 
@@ -543,7 +651,7 @@
     /* textos brancos em alto contraste.                                        */
     /* ========================================================================= */
     body:not(.theme-light) #app-view {
-      background-color: #000000 !important;
+      background-color: #0A0D12 !important;
       color: #FFFFFF !important;
     }
     body:not(.theme-light) #app-view h1,
@@ -568,7 +676,7 @@
     body:not(.theme-light) #app-view #saldo-summary-section > div,
     body:not(.theme-light) #app-view #team-summary-section > div,
     body:not(.theme-light) #app-view #appointments-calendar-section,
-    body:not(.theme-light) #app-view #dashboard-view-section > div {
+    body:not(.theme-light) #app-view #dashboard-view-section .bg-\[\#1A1D24\] {
       background-color: #1A1D24 !important;
       border: 1px solid rgba(255, 255, 255, 0.1) !important;
       color: #FFFFFF !important;
@@ -768,25 +876,30 @@
     }
   </style>
 </head>
-<body class="bg-black text-white min-h-screen overflow-x-hidden selection:bg-purple-500 selection:text-white">
+<body class="bg-[#0A0D12] text-white min-h-screen overflow-x-hidden selection:bg-[#0063B1] selection:text-white">
 
-  <!-- ================= TELA INICIAR (METRO START) ================= -->
-  <div id="start-screen" class="hidden start-bg min-h-screen flex flex-col justify-between p-6 sm:p-8 md:p-10 lg:p-12 xl:p-14 w-full max-w-[1920px] mx-auto box-border">
+  <!-- ================= TELA INICIAR (METRO START — 100% FLUIDO À TELA) ================= -->
+  <div id="start-screen" class="hidden start-bg min-h-screen md:h-dvh md:overflow-hidden flex flex-col justify-between p-4 sm:p-5 md:px-7 md:py-4 lg:px-10 lg:py-5 w-full max-w-[1920px] mx-auto box-border">
     
     <!-- Header Adaptativo do Start -->
-    <header class="w-full flex items-center justify-between shrink-0 pb-4 relative z-40">
+    <header class="w-full flex items-center justify-between shrink-0 pb-2 md:pb-3 relative z-40">
       <div class="flex items-center gap-3">
         <span class="text-2xl md:text-3xl font-light tracking-wide text-white">Visão Geral</span>
       </div>
 
-      <div class="flex items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Botão Tela Cheia (Anula barra da web + barra do Windows) -->
+        <button id="btn-fullscreen-start" onclick="toggleFullscreen()" aria-label="Tela cheia" title="Expandir em Tela Cheia (F11)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer">
+          <i data-lucide="maximize-2" id="fs-icon-start" class="w-5 h-5"></i>
+        </button>
+
         <!-- Botão de Alternar Tema (Claro/Escuro) -->
-        <button id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema" title="Alternar tema claro/escuro" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer">
+        <button id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema" title="Alternar tema claro/escuro" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer">
           <i data-lucide="sun" id="theme-icon-start" class="w-5 h-5"></i>
         </button>
 
         <!-- Botão de Avisos (Sino) -->
-        <button id="btn-notifications" onclick="toggleNotificationsDropdown(event, 'start')" aria-label="Avisos e Notificações" title="Avisos e Notificações" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer">
+        <button id="btn-notifications" onclick="toggleNotificationsDropdown(event, 'start')" aria-label="Avisos e Notificações" title="Avisos e Notificações" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer">
           <i data-lucide="bell" class="w-5 h-5"></i>
           <span id="notif-badge" class="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#E51400] text-[10px] font-bold text-white shadow">
             3
@@ -795,245 +908,364 @@
 
         <!-- Perfil do Usuário -->
         <button onclick="handleUserHeaderClick()" class="flex items-center gap-3 text-right hover:opacity-90 transition-opacity cursor-pointer">
-          <span>
-            <span id="header-user-name" class="block text-xl md:text-2xl font-light">Entrar</span>
-            <span id="header-user-sub" class="block text-xs md:text-sm opacity-70"></span>
+          <span class="hidden sm:block">
+            <span id="header-user-name" class="block text-lg md:text-xl font-light leading-tight">Entrar</span>
+            <span id="header-user-sub" class="block text-xs opacity-70"></span>
           </span>
-          <span id="header-user-avatar" class="flex items-center justify-center text-white/90 hover:text-white transition-colors">
-            <i data-lucide="log-in" class="w-6 h-6"></i>
+          <span id="header-user-avatar" class="flex items-center justify-center p-2 sm:p-0 rounded-xl sm:rounded-none bg-white/5 sm:bg-transparent border border-white/10 sm:border-0 text-white/90 hover:text-white transition-colors">
+            <i data-lucide="log-in" class="w-5 h-5 sm:w-6 sm:h-6"></i>
           </span>
         </button>
       </div>
     </header>
 
-    <!-- Área Principal de Blocos e Gráfico (Centrada Verticalmente) -->
-    <main class="my-auto w-full py-4 lg:py-6 shrink-0">
-      <div class="flex items-start gap-6 lg:gap-8 xl:gap-10 2xl:gap-12 w-full overflow-x-auto pb-4 custom-scrollbar">
+    <!-- Área Principal de Blocos (Vertical no Mobile / Grid 100% Fluido à Altura no Desktop) -->
+    <main class="flex-1 min-h-0 w-full flex flex-col justify-center py-1">
+      <div class="flex flex-col md:grid md:grid-cols-[1.42fr_1fr_1fr] items-stretch gap-7 md:gap-5 lg:gap-6 xl:gap-7 w-full md:h-full md:max-h-[780px] p-1 pb-6 md:pb-1">
         
-        <!-- SEÇÃO 1: Visão Geral -->
-        <section class="shrink-0">
-          <h2 class="mb-3 text-xl lg:text-2xl font-light text-white/90">Finanças</h2>
-          <div class="grid auto-rows-[70px] grid-cols-[repeat(6,70px)] sm:auto-rows-[78px] sm:grid-cols-[repeat(6,78px)] lg:auto-rows-[88px] lg:grid-cols-[repeat(6,88px)] xl:auto-rows-[98px] xl:grid-cols-[repeat(6,98px)] 2xl:auto-rows-[110px] 2xl:grid-cols-[repeat(6,110px)] gap-2.5 lg:gap-3 xl:gap-3.5">
+        <!-- SEÇÃO 1: Finanças (Restrita ao perfil ADMIN) -->
+        <section id="section-financas" class="w-full md:h-full md:flex md:flex-col md:min-h-0">
+          <h2 class="mb-2 md:mb-2.5 text-lg sm:text-xl font-light text-white/90 shrink-0">Finanças</h2>
+          <div class="grid grid-cols-2 auto-rows-[minmax(108px,auto)] md:flex-1 md:min-h-0 md:grid-cols-6 md:grid-rows-6 md:auto-rows-auto gap-2.5 lg:gap-3">
             
-            <!-- Tile Dashboard (Destino: Visão geral, mantém a cor azul do destino) -->
-            <button onclick="openApp('dashboard')" style="animation-delay: 0ms;" class="tile metro-enter col-span-4 row-span-2 bg-tile-blue p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="flex h-full items-center justify-center">
-                <i data-lucide="layout-dashboard" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-white"></i>
+            <!-- Tile Dashboard -->
+            <button onclick="openApp('dashboard')" style="animation-delay: 0ms;" class="tile metro-enter col-span-1 md:col-span-4 md:row-span-2 min-h-[108px] md:min-h-0 bg-tile-blue border border-transparent p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:opacity-95 transition-all">
+              <div class="flex items-center justify-between w-full">
+                <i data-lucide="layout-dashboard" class="h-8 w-8 lg:h-9 lg:w-9 text-white"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-white/75"></i>
               </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-normal text-white">Dashboard</span>
+              <div class="mt-2">
+                <span class="block text-lg md:text-xl font-semibold text-white leading-tight">Dashboard</span>
+                <span class="block text-xs md:text-sm text-white/85 mt-0.5">Indicadores e gráficos</span>
+              </div>
             </button>
 
-            <!-- Tile Financeiro (cor verde-limão bg-tile-lime) -->
-            <button onclick="openApp('financial')" style="animation-delay: 60ms;" class="tile metro-enter col-span-2 row-span-2 bg-tile-lime text-white p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="flex h-full items-center justify-center">
-                <i data-lucide="wallet" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-white"></i>
+            <!-- Tile Financeiro -->
+            <button onclick="openApp('financial')" style="animation-delay: 60ms;" class="tile metro-enter col-span-1 md:col-span-2 md:row-span-2 min-h-[108px] md:min-h-0 bg-tile-lime border border-transparent text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:opacity-95 transition-all">
+              <div class="flex items-center justify-between w-full">
+                <i data-lucide="wallet" class="h-8 w-8 lg:h-9 lg:w-9 text-white"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-white/75"></i>
               </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-normal text-white">Financeiro</span>
+              <div class="mt-2">
+                <span class="block text-base md:text-lg font-semibold text-white leading-tight">Financeiro</span>
+                <span class="block text-xs text-white/85 mt-0.5">Fluxo de caixa</span>
+              </div>
             </button>
 
             <!-- Tile Receitas (mês) -->
-            <button onclick="openApp('financial', 'receita')" style="animation-delay: 120ms;" class="tile metro-enter col-span-2 row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
-              <i data-lucide="trending-up" class="h-6 w-6 lg:h-7 lg:w-7 text-[#72A824]"></i>
-              <div>
-                <p id="tile-income-paid" class="text-lg md:text-xl lg:text-2xl font-light text-white">R$ 3.670,00</p>
-                <p id="tile-income-pending" class="text-[10px] md:text-xs truncate text-slate-400">a receber R$ 180,00</p>
+            <button onclick="openApp('financial', 'receita')" style="animation-delay: 120ms;" class="tile metro-enter col-span-1 md:col-span-2 md:row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
+              <div class="flex flex-col gap-1">
+                <i data-lucide="trending-up" class="h-6 w-6 text-[#4CAF50]"></i>
+                <span class="text-xs md:text-sm font-medium text-white/90">Receitas (mês)</span>
               </div>
-              <span class="text-xs md:text-sm font-normal text-white/90">Receitas (mês)</span>
+              <div class="mt-1">
+                <p id="tile-income-paid" class="text-xl lg:text-2xl font-semibold tracking-tight text-white">R$ 150,00</p>
+                <p id="tile-income-pending" class="text-xs truncate text-slate-400 mt-0.5">A receber R$ 0,00</p>
+              </div>
             </button>
 
             <!-- Tile Despesas (mês) -->
-            <button onclick="openApp('financial', 'despesa')" style="animation-delay: 180ms;" class="tile metro-enter col-span-2 row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
-              <i data-lucide="trending-down" class="h-6 w-6 lg:h-7 lg:w-7 text-[#D11F25]"></i>
-              <div>
-                <p id="tile-expense-paid" class="text-lg md:text-xl lg:text-2xl font-light text-white">R$ 1.800,00</p>
-                <p id="tile-expense-pending" class="text-[10px] md:text-xs truncate text-slate-400">a pagar R$ 420,00</p>
+            <button onclick="openApp('financial', 'despesa')" style="animation-delay: 180ms;" class="tile metro-enter col-span-1 md:col-span-2 md:row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
+              <div class="flex flex-col gap-1">
+                <i data-lucide="trending-down" class="h-6 w-6 text-[#EF4444]"></i>
+                <span class="text-xs md:text-sm font-medium text-white/90">Despesas (mês)</span>
               </div>
-              <span class="text-xs md:text-sm font-normal text-white/90">Despesas (mês)</span>
+              <div class="mt-1">
+                <p id="tile-expense-paid" class="text-xl lg:text-2xl font-semibold tracking-tight text-white">R$ 89,90</p>
+                <p id="tile-expense-pending" class="text-xs truncate text-slate-400 mt-0.5">A pagar R$ 120,00</p>
+              </div>
             </button>
 
-            <!-- Tile Meta do Mês & Progresso (sem ícone/emoticon conforme solicitado) -->
-            <button onclick="openApp('goals')" style="animation-delay: 240ms;" class="tile metro-enter col-span-2 row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
+            <!-- Tile Meta do Mês -->
+            <button onclick="openApp('goals')" style="animation-delay: 240ms;" class="tile metro-enter col-span-2 md:col-span-2 md:row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
               <div>
-                <p id="tile-goal-percent" class="text-lg md:text-xl lg:text-2xl font-light text-white">74%</p>
-                <p id="tile-goal-sub" class="text-[10px] md:text-xs truncate text-slate-400">R$ 18.5k / 25k</p>
+                <p id="tile-goal-percent" class="text-xl lg:text-2xl font-semibold tracking-tight text-white">1%</p>
+                <p id="tile-goal-sub" class="text-xs truncate text-slate-400 mt-0.5">R$ 150,00 / R$ 25.000,00</p>
               </div>
-              <span class="text-xs md:text-sm font-normal text-white/90">Meta do Mês</span>
+              <div class="w-full bg-white/15 rounded-full h-2.5 my-2 overflow-hidden">
+                <div id="tile-goal-bar" class="bg-[#4CAF50] h-full rounded-full transition-all duration-500" style="width: 4%"></div>
+              </div>
+              <span class="text-xs md:text-sm font-medium text-white/90">Meta do Mês</span>
             </button>
 
-            <!-- Tile Equipe (cor cinza #6C757D assim como Agenda de hoje) -->
-            <button onclick="openApp('team')" style="animation-delay: 280ms;" class="tile metro-enter col-span-6 row-span-2 bg-[#6C757D] text-white p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="h-[200%] live-flip">
-                <!-- Face 1: Resumo Geral (Ícone + Contador grande + Comissões) -->
-                <div class="flex h-1/2 items-center justify-between pr-2 lg:pr-5">
-                  <div class="flex items-center gap-4">
-                    <i data-lucide="users-round" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-white"></i>
+            <!-- Tile Equipe -->
+            <button onclick="openApp('team')" style="animation-delay: 280ms;" class="tile metro-enter col-span-2 md:col-span-6 md:row-span-2 h-[132px] md:h-auto bg-[#1A1D24] border border-white/10 text-white p-0 text-left hover:border-white/25 transition-all">
+              <div class="h-[200%] w-full live-flip">
+                <div class="flex h-1/2 w-full items-center justify-between gap-3 overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border">
+                  <div class="flex items-center gap-3 md:gap-4 flex-1">
+                    <i data-lucide="users-round" class="h-10 w-10 lg:h-12 lg:w-12 text-white shrink-0"></i>
                     <div>
-                      <span id="tile-team-count" class="text-4xl md:text-5xl lg:text-6xl font-light text-white">3</span>
-                      <span class="block text-xs md:text-sm text-white/80">profissionais ativos</span>
+                      <span id="tile-team-count" class="text-3xl md:text-4xl lg:text-5xl font-semibold text-white leading-none">3</span>
+                      <span class="block text-xs md:text-sm text-slate-400 mt-0.5">profissionais ativos</span>
                     </div>
                   </div>
-                  <div class="text-right">
-                    <p id="tile-team-comm" class="text-xl md:text-2xl lg:text-3xl font-light text-white">R$ 2.450,00</p>
-                    <span class="text-[10px] md:text-xs text-white/80">comissões (mês)</span>
+                  <div class="border-l border-white/15 pl-4 md:pl-6 flex-1">
+                    <p id="tile-team-comm" class="text-2xl md:text-3xl lg:text-4xl font-semibold text-white leading-none">R$ 37,50</p>
+                    <span class="block text-xs md:text-sm text-slate-400 mt-1">comissões do mês</span>
                   </div>
                 </div>
-
-                <!-- Face 2: Relação da Escala & Integrantes -->
-                <div class="flex h-1/2 flex-col justify-center text-white">
-                  <span class="text-[10px] md:text-xs uppercase tracking-wider text-white/80">Escala de Profissionais</span>
-                  <span id="tile-team-preview" class="text-base md:text-lg lg:text-xl font-light truncate">Carlos Eduardo (45%) · Mariana Lima (40%) · Lucas Motta (50%)</span>
-                  <span class="text-xs md:text-sm text-white/80 truncate">Atendimentos e repasses configurados</span>
+                <div class="flex h-1/2 w-full flex-col justify-center overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border">
+                  <span class="text-sm md:text-base font-semibold text-white mb-2">Escala de profissionais</span>
+                  <div id="tile-team-cards" class="grid grid-cols-3 gap-2.5">
+                    <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg px-3 py-2.5">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="user" class="w-5 h-5 text-[#4CAF50] shrink-0"></i>
+                        <span class="text-xs md:text-sm font-medium text-white truncate">Gerente</span>
+                      </span>
+                      <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </div>
+                    <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg px-3 py-2.5">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="user" class="w-5 h-5 text-[#38BDF8] shrink-0"></i>
+                        <span class="text-xs md:text-sm font-medium text-white truncate">Barbeiro</span>
+                      </span>
+                      <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </div>
+                    <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg px-3 py-2.5">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="user" class="w-5 h-5 text-slate-400 shrink-0"></i>
+                        <span class="text-xs md:text-sm font-medium text-white truncate">Administrador</span>
+                      </span>
+                      <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <!-- Rótulo no canto inferior esquerdo -->
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-normal text-white">Equipe</span>
             </button>
 
           </div>
         </section>
 
-        <!-- SEÇÃO 2: Aplicativos -->
-        <section class="shrink-0">
-          <h2 class="mb-3 text-xl lg:text-2xl font-light text-white/90">Rotina diária</h2>
-          <div class="grid auto-rows-[70px] grid-cols-[repeat(4,70px)] sm:auto-rows-[78px] sm:grid-cols-[repeat(4,78px)] lg:auto-rows-[88px] lg:grid-cols-[repeat(4,88px)] xl:auto-rows-[98px] xl:grid-cols-[repeat(4,98px)] 2xl:auto-rows-[110px] 2xl:grid-cols-[repeat(4,110px)] gap-2.5 lg:gap-3 xl:gap-3.5">
+        <!-- SEÇÃO 2: Rotina diária -->
+        <section class="w-full md:h-full md:flex md:flex-col md:min-h-0">
+          <h2 class="mb-2 md:mb-2.5 text-lg sm:text-xl font-light text-white/90 shrink-0">Rotina diária</h2>
+          <div class="grid grid-cols-2 auto-rows-[minmax(108px,auto)] md:flex-1 md:min-h-0 md:grid-cols-4 md:grid-rows-6 md:auto-rows-auto gap-2.5 lg:gap-3">
             
-            <!-- Tile Agenda de hoje (Destino: Aplicativos, mantém a cor grafite #6C757D do destino) -->
-            <button onclick="openApp('appointments')" style="animation-delay: 300ms;" class="tile metro-enter col-span-4 row-span-2 bg-[#6C757D] text-white p-3.5 lg:p-4 xl:p-5 text-left">
-              <div class="h-[200%] live-flip">
-                <!-- Face 1 -->
-                <div class="flex h-1/2 flex-col justify-center gap-0.5">
-                  <span id="tile-appt-count" class="text-5xl lg:text-6xl xl:text-7xl font-light">5</span>
-                  <span id="tile-appt-status-text" class="text-xs md:text-sm lg:text-base opacity-80">2 confirmados · 2 pendentes</span>
-                </div>
-                <!-- Face 2 -->
-                <div class="flex h-1/2 flex-col justify-center">
-                  <span class="text-[10px] md:text-xs uppercase tracking-wider opacity-70">Próximo</span>
-                  <span id="tile-appt-next-title" class="text-xl md:text-2xl lg:text-3xl font-light truncate">10:30 · Carla Mendes</span>
-                  <span id="tile-appt-next-sub" class="text-xs md:text-sm lg:text-base opacity-80 truncate">Limpeza de pele</span>
-                </div>
-              </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-normal text-white">Agenda de hoje</span>
-            </button>
-
-            <!-- Tile Lembretes WhatsApp (Trocado com Serviços) -->
-            <button onclick="openApp('whatsapp')" style="animation-delay: 360ms;" class="tile metro-enter col-span-2 row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
-              <i data-lucide="message-square" class="h-6 w-6 lg:h-7 lg:w-7 text-[#25D366]"></i>
-              <div>
-                <p id="tile-whatsapp-pending" class="text-lg md:text-xl lg:text-2xl font-light text-white">3 envios</p>
-                <p class="text-[10px] md:text-xs truncate text-[#25D366]">Anti-falta ativo</p>
-              </div>
-              <span class="text-xs md:text-sm font-normal text-white/90">WhatsApp</span>
-            </button>
-
-            <!-- Tile Novo (+) (cor azul bg-tile-blue, assim como o Dashboard) -->
-            <button onclick="openAppointmentDialog()" style="animation-delay: 420ms;" class="tile metro-enter col-span-2 row-span-2 bg-tile-blue text-white p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="flex h-full items-center justify-center">
-                <i data-lucide="plus" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-white"></i>
-              </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-normal text-white">Novo</span>
-            </button>
-
-            <!-- Tile Fila de Atendimento (Trocado com Clientes - cor branca do destino) -->
-            <button onclick="openApp('queue')" style="animation-delay: 480ms;" class="tile metro-enter col-span-4 row-span-2 bg-white text-slate-900 p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="h-[200%] live-flip">
-                <!-- Face 1 -->
-                <div class="flex h-1/2 items-center justify-between pr-2 lg:pr-4 text-slate-900">
-                  <div class="flex items-center gap-4">
-                    <i data-lucide="timer" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-slate-900"></i>
-                    <div>
-                      <span id="tile-queue-count" class="text-4xl md:text-5xl lg:text-6xl font-light text-slate-900">2</span>
-                      <span class="block text-xs md:text-sm text-slate-500">na fila de espera</span>
+            <!-- Tile Agenda de hoje — Grafite #2E3440 harmonizado com Serviços + scroll live-flip enquadrado -->
+            <button onclick="openApp('appointments')" style="animation-delay: 300ms;" class="tile metro-enter col-span-2 md:col-span-4 md:row-span-2 h-[158px] md:h-auto bg-[#2E3440] border border-white/10 text-white p-0 text-left hover:border-white/25 transition-all">
+              <div class="h-[200%] w-full live-flip">
+                <!-- Face 1: Calendário | Agenda de hoje + total | Confirmados & Pendentes + Próximo horário (sem riscos divisores) -->
+                <div class="flex h-1/2 w-full flex-col justify-between overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-white">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                      <i data-lucide="calendar-days" class="h-9 w-9 lg:h-10 lg:w-10 text-white/95 shrink-0"></i>
+                      <div class="leading-tight">
+                        <span class="block text-sm md:text-base font-semibold text-white">Agenda de hoje</span>
+                        <span id="tile-appt-count" class="block text-3xl lg:text-4xl font-bold text-white leading-none mt-0.5">2</span>
+                        <span class="block text-xs text-white/80 mt-0.5">agendamentos hoje</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-2.5 h-2.5 rounded-full bg-[#4CAF50] inline-block shrink-0"></span>
+                          <span id="tile-appt-confirmed-count" class="text-xl md:text-2xl font-semibold text-white leading-none">0</span>
+                        </div>
+                        <span class="block text-xs text-white/80 mt-0.5">confirmados</span>
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-2.5 h-2.5 rounded-full bg-white/50 inline-block shrink-0"></span>
+                          <span id="tile-appt-pending-count" class="text-xl md:text-2xl font-semibold text-white leading-none">0</span>
+                        </div>
+                        <span class="block text-xs text-white/80 mt-0.5">pendentes</span>
+                      </div>
+                      <i data-lucide="chevron-right" class="w-4 h-4 text-white/70 shrink-0 hidden sm:block"></i>
                     </div>
                   </div>
-                  <div class="text-right">
-                    <span class="text-[10px] md:text-xs uppercase tracking-wider text-slate-500">Em atendimento</span>
-                    <p id="tile-queue-current" class="text-base md:text-lg lg:text-xl font-light text-slate-900 truncate">Carla Mendes</p>
-                    <span class="text-[10px] md:text-xs text-slate-500">término est. 11:15</span>
+                  <div class="flex items-center justify-between pt-1">
+                    <div class="min-w-0 pr-2 leading-tight">
+                      <span class="block text-[11px] text-white/75">Próximo horário</span>
+                      <span id="tile-appt-next-inline" class="block text-sm md:text-base font-semibold text-white truncate">14:00 · Atendimento geral</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-white/70 shrink-0"></i>
                   </div>
                 </div>
-                <!-- Face 2 -->
-                <div class="flex h-1/2 flex-col justify-center text-slate-900">
-                  <span class="text-[10px] md:text-xs uppercase tracking-wider text-slate-500">Próximo chamado</span>
-                  <span id="tile-queue-next" class="text-base md:text-lg lg:text-xl font-light text-slate-900 truncate">11:30 · Roberto Santos (Barba)</span>
-                  <span class="text-xs md:text-sm text-slate-500 truncate">Aguardando na recepção há 10 min</span>
+                <!-- Face 2: Destaque do próximo atendimento (scroll live-flip) -->
+                <div class="flex h-1/2 w-full flex-col justify-center overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-white">
+                  <span class="text-xs uppercase tracking-wider text-white/75">Próximo atendimento</span>
+                  <span id="tile-appt-next-title" class="text-xl md:text-2xl lg:text-3xl font-semibold truncate mt-0.5">14:00 · Carlos Eduardo</span>
+                  <span id="tile-appt-next-sub" class="text-xs md:text-sm text-white/85 truncate mt-1">Consultoria / Atendimento</span>
                 </div>
               </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-medium text-slate-900">Fila de Atendimento</span>
+            </button>
+
+            <!-- Tile WhatsApp — Padronizado com seta -->
+            <button onclick="openApp('whatsapp')" style="animation-delay: 360ms;" class="tile metro-enter col-span-1 md:col-span-2 md:row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
+              <div class="flex items-center justify-between w-full">
+                <i data-lucide="message-square" class="h-6 w-6 lg:h-7 lg:w-7 text-[#25D366]"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <div>
+                <span class="block text-sm md:text-base font-semibold text-white leading-tight">WhatsApp</span>
+                <p id="tile-whatsapp-pending" class="text-base md:text-lg font-semibold text-[#25D366] leading-tight mt-0.5">3 pendentes</p>
+                <p class="text-[10px] md:text-xs truncate text-slate-400 mt-0.5">Anti-falta ativo</p>
+              </div>
+            </button>
+
+            <!-- Tile Novo (+) — Padronizado com subtítulo e seta -->
+            <button onclick="openAppointmentDialog()" style="animation-delay: 420ms;" class="tile metro-enter col-span-1 md:col-span-2 md:row-span-2 min-h-[108px] md:min-h-0 bg-tile-blue text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:opacity-95 transition-all">
+              <div class="flex items-center justify-between w-full">
+                <i data-lucide="plus" class="h-7 w-7 lg:h-8 lg:w-8 text-white"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-white/75"></i>
+              </div>
+              <div class="mt-2">
+                <span class="block text-sm md:text-base font-semibold text-white leading-tight">Novo</span>
+                <span class="block text-[10px] md:text-xs text-white/80 mt-0.5">Agendamento rápido</span>
+              </div>
+            </button>
+
+            <!-- Tile Fila de Atendimento — Off-White #F8FAFC + Live Flip enquadrado -->
+            <button onclick="openApp('queue')" style="animation-delay: 480ms;" class="tile metro-enter col-span-2 md:col-span-4 md:row-span-2 h-[172px] md:h-auto bg-[#F8FAFC] text-slate-900 p-0 text-left hover:opacity-95 transition-all">
+              <div class="h-[200%] w-full live-flip">
+                <!-- Face 1: Indicadores visuais (sem riscos divisores + conteúdo maior) -->
+                <div class="flex h-1/2 w-full flex-col justify-between overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-slate-900">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <i data-lucide="timer" class="h-9 w-9 lg:h-10 lg:w-10 text-slate-900 shrink-0"></i>
+                      <div class="leading-tight">
+                        <span id="tile-queue-count" class="text-3xl md:text-4xl font-semibold text-slate-900 leading-none">2</span>
+                        <span class="block text-xs md:text-sm text-slate-500">na fila de espera</span>
+                      </div>
+                    </div>
+                    <span class="text-xs md:text-sm font-semibold text-slate-800">Fila de Atendimento</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-4 pt-1">
+                    <div>
+                      <div class="flex items-center gap-1.5 text-xs md:text-sm font-medium text-slate-600">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#4CAF50] inline-block shrink-0"></span>
+                        <span>Em atendimento</span>
+                      </div>
+                      <p id="tile-queue-active-count" class="text-2xl md:text-3xl font-semibold text-slate-900 leading-tight mt-0.5">1</p>
+                      <span class="block text-xs text-slate-500">sendo atendido</span>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-1.5 text-xs md:text-sm font-medium text-slate-600">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block shrink-0"></span>
+                        <span>Próximo chamado</span>
+                      </div>
+                      <p id="tile-queue-waiting-count" class="text-2xl md:text-3xl font-semibold text-slate-900 leading-tight mt-0.5">1</p>
+                      <span class="block text-xs text-slate-500">aguardando</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Face 2: Detalhe de quem está em atendimento e próximo chamado -->
+                <div class="flex h-1/2 w-full flex-col justify-center overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-slate-900">
+                  <span class="text-[11px] uppercase tracking-wider text-slate-500">Em atendimento agora</span>
+                  <p id="tile-queue-current" class="text-lg md:text-xl font-semibold text-slate-900 truncate">Carla Mendes</p>
+                  <span class="text-[11px] uppercase tracking-wider text-slate-500 mt-2">Próximo chamado</span>
+                  <span id="tile-queue-next" class="text-xs md:text-sm font-medium text-slate-700 truncate">11:30 · Roberto Santos (Barba)</span>
+                </div>
+              </div>
             </button>
 
           </div>
         </section>
 
-        <!-- SEÇÃO 3: Gestão & Operações (Duplicada da coluna Aplicativos com 4 botões Metro) -->
-        <section class="shrink-0">
-          <h2 class="mb-3 text-xl lg:text-2xl font-light text-white/90">Gestão & Operações</h2>
-          <div class="grid auto-rows-[70px] grid-cols-[repeat(4,70px)] sm:auto-rows-[78px] sm:grid-cols-[repeat(4,78px)] lg:auto-rows-[88px] lg:grid-cols-[repeat(4,88px)] xl:auto-rows-[98px] xl:grid-cols-[repeat(4,98px)] 2xl:auto-rows-[110px] 2xl:grid-cols-[repeat(4,110px)] gap-2.5 lg:gap-3 xl:gap-3.5">
+        <!-- SEÇÃO 3: Gestão & Operações -->
+        <section class="w-full md:h-full md:flex md:flex-col md:min-h-0">
+          <h2 class="mb-2 md:mb-2.5 text-lg sm:text-xl font-light text-white/90 shrink-0">Gestão & Operações</h2>
+          <div class="grid grid-cols-2 auto-rows-[minmax(108px,auto)] md:flex-1 md:min-h-0 md:grid-cols-4 md:grid-rows-6 md:auto-rows-auto gap-2.5 lg:gap-3">
             
-            <!-- 1. Tile Clientes (cor branca bg-white text-slate-900, assim como Fila de Atendimento) -->
-            <button onclick="openApp('customers')" style="animation-delay: 500ms;" class="tile metro-enter col-span-4 row-span-2 bg-white text-slate-900 p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="h-[200%] live-flip">
-                <!-- Face 1 -->
-                <div class="flex h-1/2 items-center gap-4 text-slate-900">
-                  <i data-lucide="users" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-slate-900"></i>
-                  <div>
-                    <span id="tile-customers-count" class="text-4xl md:text-5xl lg:text-6xl font-light text-slate-900">4</span>
-                    <span class="block text-xs md:text-sm text-slate-500">clientes ativos</span>
-                  </div>
-                </div>
-                <!-- Face 2 -->
-                <div id="tile-customers-preview" class="flex h-1/2 flex-col justify-center text-slate-900">
-                  <span class="text-base md:text-lg font-light truncate">Ana Souza</span>
-                  <span class="text-base md:text-lg font-light truncate">Bruno Lima</span>
-                  <span class="text-base md:text-lg font-light truncate">Carla Mendes</span>
-                </div>
-              </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-medium text-slate-900">Clientes</span>
-            </button>
-
-            <!-- 2. Tile Fornecedores (2x2 - Novo módulo comercial) -->
-            <button onclick="openApp('suppliers')" style="animation-delay: 560ms;" class="tile metro-enter col-span-2 row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
-              <i data-lucide="truck" class="h-6 w-6 lg:h-7 lg:w-7 text-[#00A4EF]"></i>
-              <div>
-                <p id="tile-suppliers-count" class="text-lg md:text-xl lg:text-2xl font-light text-white">5 ativos</p>
-                <p class="text-[10px] md:text-xs truncate text-slate-400">pedidos & insumos</p>
-              </div>
-              <span class="text-xs md:text-sm font-normal text-white/90">Fornecedores</span>
-            </button>
-
-            <!-- 3. Tile Serviços (cor cinza #6C757D assim como Agenda de hoje) -->
-            <button onclick="openApp('services')" style="animation-delay: 620ms;" class="tile metro-enter col-span-2 row-span-2 bg-[#6C757D] text-white p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="flex h-full items-center justify-center">
-                <i data-lucide="tags" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-white"></i>
-              </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-normal text-white">Serviços</span>
-            </button>
-
-            <!-- 4. Tile Relatórios & Fechamento (DRE na cor azul bg-tile-blue assim como Dashboard) -->
-            <button onclick="openApp('reports')" style="animation-delay: 680ms;" class="tile metro-enter col-span-4 row-span-2 bg-tile-blue text-white p-3.5 lg:p-4 xl:p-5 text-left hover:opacity-95 transition-all">
-              <div class="h-[200%] live-flip">
-                <!-- Face 1 -->
-                <div class="flex h-1/2 items-center justify-between pr-2 lg:pr-4 text-white">
-                  <div class="flex items-center gap-4">
-                    <i data-lucide="bar-chart-3" class="h-10 w-10 md:h-12 md:w-12 lg:h-14 lg:w-14 text-white"></i>
-                    <div>
-                      <span class="text-3xl md:text-4xl lg:text-5xl font-light text-white">DRE</span>
-                      <span class="block text-xs md:text-sm text-white/80">fechamento mensal</span>
+            <!-- 1. Tile Clientes — Off-White #F8FAFC + Live Flip enquadrado -->
+            <button onclick="openApp('customers')" style="animation-delay: 500ms;" class="tile metro-enter col-span-2 md:col-span-4 md:row-span-2 h-[142px] md:h-auto bg-[#F8FAFC] text-slate-900 p-0 text-left hover:opacity-95 transition-all">
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 absolute top-3.5 right-3.5 z-10"></i>
+              <div class="h-[200%] w-full live-flip">
+                <!-- Face 1: Padrão Imagem 1 (Contador à esquerda | Divisor | Lista com avatares à direita) -->
+                <div class="grid h-1/2 w-full grid-cols-12 items-center gap-3 overflow-hidden p-3.5 lg:p-4 xl:p-5 pr-6 box-border text-slate-900">
+                  <div class="col-span-5 flex items-start gap-2.5">
+                    <i data-lucide="users" class="h-7 w-7 lg:h-9 lg:w-9 text-slate-900 shrink-0 mt-0.5"></i>
+                    <div class="leading-tight">
+                      <span class="block text-sm md:text-base font-semibold text-slate-900">Clientes</span>
+                      <span id="tile-customers-count" class="block text-2xl md:text-3xl font-bold text-slate-900 leading-tight mt-0.5">2</span>
+                      <span class="block text-[10px] md:text-xs text-slate-500">clientes ativos</span>
                     </div>
                   </div>
-                  <div class="text-right">
-                    <span class="text-[10px] md:text-xs uppercase tracking-wider text-white/80">Ticket Médio</span>
-                    <p id="tile-report-ticket" class="text-lg md:text-xl lg:text-2xl font-light text-white">R$ 185,00</p>
+                  <div id="tile-customers-list-inline" class="col-span-7 border-l border-slate-200 pl-3 divide-y divide-slate-200/70">
+                    <div class="flex items-center gap-2 py-1.5">
+                      <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-4 h-4"></i></span>
+                      <span class="text-xs md:text-sm font-medium text-slate-800 truncate">Carlos Eduardo</span>
+                    </div>
+                    <div class="flex items-center gap-2 py-1.5">
+                      <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-4 h-4"></i></span>
+                      <span class="text-xs md:text-sm font-medium text-slate-800 truncate">Mariana Souza</span>
+                    </div>
                   </div>
                 </div>
-                <!-- Face 2 -->
-                <div class="flex h-1/2 flex-col justify-center text-white">
-                  <span class="text-[10px] md:text-xs uppercase tracking-wider text-white/80">Distribuição por Forma</span>
-                  <span class="text-sm md:text-base font-light truncate">65% PIX · 25% Cartão · 10% Dinheiro</span>
-                  <span class="text-xs text-white/80 truncate">Clique para exportar relatórios contábeis</span>
+                <!-- Face 2: Preview da carteira -->
+                <div id="tile-customers-preview" class="flex h-1/2 w-full flex-col justify-center overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-slate-900">
+                  <span class="text-sm md:text-lg font-light truncate">Ana Souza</span>
+                  <span class="text-sm md:text-lg font-light truncate">Bruno Lima</span>
+                  <span class="text-sm md:text-lg font-light truncate">Carla Mendes</span>
                 </div>
               </div>
-              <span class="absolute bottom-2.5 left-3.5 lg:bottom-3 lg:left-4 text-xs md:text-sm font-normal text-white">Relatórios & Fechamento</span>
+            </button>
+
+            <!-- 2. Tile Fornecedores — Padrão Imagem 1 -->
+            <button onclick="openApp('suppliers')" style="animation-delay: 560ms;" class="tile metro-enter col-span-1 md:col-span-2 md:row-span-2 bg-[#1A1D24] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
+              <div class="flex items-center justify-between w-full">
+                <i data-lucide="truck" class="h-6 w-6 lg:h-7 lg:w-7 text-[#38BDF8]"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <div class="mt-2">
+                <span class="block text-sm md:text-base font-semibold text-white leading-tight">Fornecedores</span>
+                <p id="tile-suppliers-count" class="text-lg md:text-xl font-bold text-[#38BDF8] leading-tight mt-0.5">5 ativos</p>
+                <p class="text-[10px] md:text-xs truncate text-slate-400 mt-0.5">Pedidos e insumos</p>
+              </div>
+            </button>
+
+            <!-- 3. Tile Serviços — Padrão Imagem 1 (Grafite elegante + Catálogo de serviços) -->
+            <button onclick="openApp('services')" style="animation-delay: 620ms;" class="tile metro-enter col-span-1 md:col-span-2 md:row-span-2 min-h-[108px] md:min-h-0 bg-[#2E3440] border border-white/10 text-white p-3.5 lg:p-4 xl:p-5 text-left flex flex-col justify-between hover:border-white/25 transition-all">
+              <div class="flex items-center justify-between w-full">
+                <i data-lucide="tag" class="h-6 w-6 lg:h-7 lg:w-7 text-white"></i>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+              </div>
+              <div class="mt-2">
+                <span class="block text-sm md:text-base font-semibold text-white leading-tight">Serviços</span>
+                <span class="block text-[10px] md:text-xs text-slate-300 mt-1">Catálogo de serviços</span>
+              </div>
+            </button>
+
+            <!-- 4. Tile DRE / Relatórios & Fechamento — Respiro vertical + Live Flip perfeitamente enquadrado -->
+            <button id="tile-dre-reports" onclick="openApp('reports')" style="animation-delay: 680ms;" class="tile metro-enter col-span-2 md:col-span-4 md:row-span-2 h-[172px] md:h-auto bg-tile-blue text-white p-0 text-left hover:opacity-95 transition-all">
+              <div class="h-[200%] w-full live-flip">
+                <!-- Face 1: DRE + Ticket Médio + Barra de Formas de Pagamento -->
+                <div class="flex h-1/2 w-full flex-col justify-between overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-white">
+                  <div class="flex items-center justify-between gap-2 text-white">
+                    <div class="flex items-center gap-3">
+                      <i data-lucide="bar-chart-3" class="h-8 w-8 lg:h-9 lg:w-9 text-white shrink-0"></i>
+                      <div class="leading-tight">
+                        <span class="text-2xl md:text-3xl font-semibold text-white block leading-none">DRE</span>
+                        <span class="text-xs text-white/85">Fechamento mensal</span>
+                      </div>
+                    </div>
+                    <div class="border-l border-white/25 pl-3 text-right">
+                      <span class="block text-[10px] md:text-xs uppercase tracking-wider text-white/80">Ticket Médio</span>
+                      <p id="tile-report-ticket" class="text-lg md:text-xl font-semibold text-white leading-tight">R$ 75,00</p>
+                    </div>
+                  </div>
+                  <div class="pt-1">
+                    <span class="block text-xs font-medium text-white/90 mb-1.5">Formas de pagamento no mês</span>
+                    <div class="flex w-full h-3 rounded-md overflow-hidden gap-[2px] bg-black/20">
+                      <div id="tile-pay-bar-pix" class="h-full bg-[#29B6F6] transition-all duration-500" style="width: 65%"></div>
+                      <div id="tile-pay-bar-card" class="h-full bg-[#9CCC65] transition-all duration-500" style="width: 25%"></div>
+                      <div id="tile-pay-bar-cash" class="h-full bg-[#90A4AE] transition-all duration-500" style="width: 10%"></div>
+                    </div>
+                    <div class="flex items-center justify-between mt-1.5 text-xs text-white/95">
+                      <div><strong id="tile-pay-pct-pix" class="font-semibold">65%</strong> <span class="text-white/80">PIX</span></div>
+                      <div><strong id="tile-pay-pct-card" class="font-semibold">25%</strong> <span class="text-white/80">Cartão</span></div>
+                      <div><strong id="tile-pay-pct-cash" class="font-semibold">10%</strong> <span class="text-white/80">Dinheiro</span></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Face 2: Resultado Líquido & Projeção Contábil -->
+                <div class="flex h-1/2 w-full flex-col justify-center overflow-hidden p-3.5 lg:p-4 xl:p-5 box-border text-white">
+                  <span class="text-xs uppercase tracking-wider text-white/80">Relatórios & Fechamento · Resultado Líquido</span>
+                  <p id="tile-net-realized" class="text-2xl md:text-3xl font-semibold text-white leading-tight mt-1">R$ 60,10</p>
+                  <span id="tile-net-projected" class="text-xs md:text-sm text-white/85 mt-1">proj. -R$ 59,90</span>
+                  <span class="text-xs text-white/75 mt-1 truncate">Clique para exportar relatórios contábeis</span>
+                </div>
+              </div>
             </button>
 
           </div>
@@ -1042,21 +1274,21 @@
       </div>
     </main>
 
-    <!-- Footer Adaptativo do Start -->
-    <footer class="w-full flex items-center justify-between text-xs text-white/40 pt-4 border-t border-white/5 shrink-0">
+    <!-- Footer Adaptativo do Start (oculto no desktop para maximizar área útil) -->
+    <footer class="md:hidden w-full flex items-center justify-between text-xs text-white/40 pt-2 shrink-0">
     </footer>
 
   </div>
 
     <!-- ================= TELA DO APLICATIVO (METRO APP VIEW) ================= -->
-  <div id="app-view" class="hidden min-h-screen bg-black text-white px-6 md:px-14 pt-8 pb-28 metro-enter">
+  <div id="app-view" class="hidden min-h-screen bg-[#0A0D12] text-white px-4 sm:px-6 md:px-14 pt-6 md:pt-8 pb-28 metro-enter">
     
     <!-- Top Bar com Seta Voltar -->
-    <div class="flex items-center gap-4">
+    <div class="flex flex-wrap items-center gap-3 md:gap-4">
       <button id="btn-app-back" onclick="handleBackClick()" aria-label="Voltar" class="flex items-center justify-center text-white hover:opacity-60 transition-opacity p-1">
-        <i data-lucide="arrow-left" class="h-8 w-8 stroke-[1.75]"></i>
+        <i data-lucide="arrow-left" class="h-7 w-7 md:h-8 md:w-8 stroke-[1.75]"></i>
       </button>
-      <h1 id="app-view-title" class="text-4xl md:text-5xl font-light text-white">Visão geral</h1>
+      <h1 id="app-view-title" class="text-2xl sm:text-4xl md:text-5xl font-light text-white">Visão geral</h1>
       
       <div id="app-view-actions" class="ml-auto flex items-center gap-2">
         <button id="btn-action-appointment" onclick="openAppointmentDialog()" class="flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
@@ -1070,6 +1302,9 @@
         </button>
         <button id="btn-action-team" onclick="openTeamMemberDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo colaborador
+        </button>
+        <button id="btn-action-users" onclick="openUsersDialog()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2 text-white font-normal transition-all rounded-lg">
+          <i data-lucide="shield-check" class="h-4 w-4"></i> Perfis & Acessos
         </button>
         <button id="btn-action-service" onclick="openServiceDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo cadastro
@@ -1089,6 +1324,10 @@
         <button id="btn-action-supplier" onclick="openSupplierDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo fornecedor
         </button>
+        <!-- Botão Tela Cheia na tela interna -->
+        <button id="btn-fullscreen-app" onclick="toggleFullscreen()" aria-label="Tela cheia" title="Expandir em Tela Cheia (F11)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer ml-1">
+          <i data-lucide="maximize-2" id="fs-icon-app" class="w-5 h-5"></i>
+        </button>
         <!-- Botão de Alternar Tema na tela interna -->
         <button id="btn-theme-toggle-app" onclick="toggleTheme()" aria-label="Alternar tema" title="Alternar tema claro/escuro" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer ml-1">
           <i data-lucide="sun" id="theme-icon-app" class="w-5 h-5"></i>
@@ -1102,6 +1341,9 @@
         </button>
       </div>
     </div>
+
+    <!-- Barra de Navegação Rápida entre Módulos -->
+    <nav id="app-quick-nav" class="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar"></nav>
 
     <!-- Bloco de KPIs legado (oculto) -->
     <div id="app-dashboard-kpis" class="hidden"></div>
@@ -1466,6 +1708,10 @@
           <button id="btn-back-to-calendar" onclick="backToCalendar()" class="hidden text-xs text-sky-400 hover:underline flex items-center gap-1 font-medium">
             <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Ver Calendário Completo
           </button>
+          <div id="period-filter-bar" class="hidden flex items-center gap-1.5">
+            <input type="month" id="period-month-input" onchange="handlePeriodMonthChange(this.value)" title="Filtrar por mês/ano" class="bg-black/40 border border-white/15 text-white text-xs px-2.5 py-1.5 rounded-lg outline-none focus:border-tile-blue">
+            <button type="button" onclick="clearPeriodMonthFilter()" id="btn-period-clear" class="px-2.5 py-1.5 border border-white/10 text-slate-300 hover:bg-white/10 text-xs rounded-lg transition-colors">Todos os meses</button>
+          </div>
           <div id="financial-filter-tabs" class="hidden flex items-center gap-1.5">
             <button onclick="setFinancialFilter(null)" id="btn-filter-all" class="px-3 py-1.5 border border-white/10 text-slate-300 hover:bg-white/10 text-xs font-normal rounded-lg transition-colors">Todos</button>
             <button onclick="setFinancialFilter('receita')" id="btn-filter-income" class="px-3 py-1.5 border border-white/10 text-slate-300 hover:bg-white/10 text-xs font-normal rounded-lg transition-colors">Receitas</button>
@@ -1591,10 +1837,10 @@
             <p class="font-medium text-white mb-2 tracking-wide uppercase text-[11px]">Acesso de Teste / Demonstração:</p>
             <div class="flex flex-wrap gap-2 mb-2">
               <button type="button" onclick="fillDemoCredentials('admin@demo.com', 'admin123')" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/15 rounded text-[11px] text-white transition-colors cursor-pointer">
-                admin@demo.com
+                admin@demo.com (Admin)
               </button>
-              <button type="button" onclick="fillDemoCredentials('teste@demo.com', 'admin123')" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/15 rounded text-[11px] text-white transition-colors cursor-pointer">
-                teste@demo.com
+              <button type="button" onclick="fillDemoCredentials('operador@demo.com', 'admin123')" class="px-2.5 py-1 bg-tile-blue/30 hover:bg-tile-blue/50 border border-tile-blue/50 rounded text-[11px] text-white transition-colors cursor-pointer">
+                operador@demo.com (Operador)
               </button>
             </div>
             <p class="text-[11px] opacity-75">Senha padrão: <span class="text-white font-mono bg-white/10 px-1 py-0.5 rounded">admin123</span></p>
@@ -2092,13 +2338,23 @@
       // Agenda
       const confirmed = appointments.filter(a => a.status === 'confirmado' || a.status === 'CONFIRMED').length;
       const pending = appointments.filter(a => a.status === 'pendente' || a.status === 'PENDING').length;
-      document.getElementById('tile-appt-count').textContent = appointments.length;
-      document.getElementById('tile-appt-status-text').textContent = `${confirmed} confirmados · ${pending} pendentes`;
+      const apptCountEl = document.getElementById('tile-appt-count');
+      const apptStatusEl = document.getElementById('tile-appt-status-text');
+      const apptConfEl = document.getElementById('tile-appt-confirmed-count');
+      const apptPendEl = document.getElementById('tile-appt-pending-count');
+      const apptNextInlineEl = document.getElementById('tile-appt-next-inline');
+      if (apptCountEl) apptCountEl.textContent = appointments.length;
+      if (apptStatusEl) apptStatusEl.textContent = `${confirmed} confirmados · ${pending} pendentes`;
+      if (apptConfEl) apptConfEl.textContent = confirmed;
+      if (apptPendEl) apptPendEl.textContent = pending;
 
       const next = appointments.find(a => a.status !== 'concluido' && a.status !== 'COMPLETED');
       if (next) {
-        document.getElementById('tile-appt-next-title').textContent = `${next.time} · ${next.customer}`;
-        document.getElementById('tile-appt-next-sub').textContent = next.service;
+        const nextTitleEl = document.getElementById('tile-appt-next-title');
+        const nextSubEl = document.getElementById('tile-appt-next-sub');
+        if (nextTitleEl) nextTitleEl.textContent = `${next.time} · ${next.customer}`;
+        if (nextSubEl) nextSubEl.textContent = next.service;
+        if (apptNextInlineEl) apptNextInlineEl.textContent = `${next.time} · ${next.service}`;
       }
 
       // Financeiro
@@ -2112,10 +2368,10 @@
       const expPend = sumVal(exp.filter(f => f.status === 'pendente' || f.status === 'PENDING'));
 
       document.getElementById('tile-income-paid').textContent = brl(incPaid);
-      document.getElementById('tile-income-pending').textContent = `a receber ${brl(incPend)}`;
+      document.getElementById('tile-income-pending').textContent = `A receber ${brl(incPend)}`;
 
       document.getElementById('tile-expense-paid').textContent = brl(expPaid);
-      document.getElementById('tile-expense-pending').textContent = `a pagar ${brl(expPend)}`;
+      document.getElementById('tile-expense-pending').textContent = `A pagar ${brl(expPend)}`;
 
       const netReal = incPaid - expPaid;
       const netProj = netReal + incPend - expPend;
@@ -2126,8 +2382,19 @@
 
       // Clientes
       document.getElementById('tile-customers-count').textContent = customers.length;
+      const custInline = document.getElementById('tile-customers-list-inline');
+      if (custInline) {
+        custInline.innerHTML = customers.slice(0, 2).map(c => `
+          <div class="flex items-center gap-2 py-1.5">
+            <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-4 h-4"></i></span>
+            <span class="text-xs md:text-sm font-medium text-slate-800 truncate">${c.name}</span>
+          </div>
+        `).join('') || '<span class="text-xs text-slate-400">Nenhum cliente</span>';
+      }
       const custPreview = document.getElementById('tile-customers-preview');
-      custPreview.innerHTML = customers.slice(0, 3).map(c => `<span class="text-base md:text-lg font-light truncate">${c.name}</span>`).join('');
+      if (custPreview) {
+        custPreview.innerHTML = customers.slice(0, 3).map(c => `<span class="text-sm md:text-base font-medium text-slate-800 truncate">${c.name}</span>`).join('');
+      }
 
       // KPIs do Dashboard interno
       const kDashAppts = document.getElementById('kpi-dash-appts');
@@ -2168,21 +2435,38 @@
 
       if (teamCountEl) teamCountEl.textContent = teamMembers.length;
       if (teamCommEl) teamCommEl.textContent = brl(totalTeamComms);
+      const teamCardsEl = document.getElementById('tile-team-cards');
+      if (teamCardsEl) {
+        const iconColors = ['text-[#4CAF50]', 'text-[#38BDF8]', 'text-slate-400'];
+        teamCardsEl.innerHTML = teamMembers.slice(0, 3).map((m, idx) => `
+          <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg px-3 py-2.5">
+            <span class="flex items-center gap-2 min-w-0">
+              <i data-lucide="user" class="w-5 h-5 ${iconColors[idx % 3]} shrink-0"></i>
+              <span class="text-xs md:text-sm font-medium text-white truncate">${(m.role || m.name || '').split('/')[0].trim()}</span>
+            </span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          </div>
+        `).join('');
+      }
       if (teamPreviewEl) {
         teamPreviewEl.textContent = teamMembers.length > 0
           ? teamMembers.slice(0, 3).map(m => `${m.name.split(' ')[0]} (${m.commission}%)`).join(' · ')
           : 'Nenhum colaborador cadastrado';
       }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
 
       
-      // Atualiza Tiles da Coluna Gestão & Operações
+      // Atualiza Tile Fila de Atendimento (Card Imagem 2)
       const qCountEl = document.getElementById('tile-queue-count');
+      const qActiveEl = document.getElementById('tile-queue-active-count');
+      const qWaitingEl = document.getElementById('tile-queue-waiting-count');
       const qCurrentEl = document.getElementById('tile-queue-current');
       const qNextEl = document.getElementById('tile-queue-next');
-      if (qCountEl) {
-        const inWaiting = queueItems.filter(q => q.status === 'aguardando').length;
-        qCountEl.textContent = inWaiting;
-      }
+      const inAtend = queueItems.filter(q => q.status === 'em_atendimento').length;
+      const inWaiting = queueItems.filter(q => q.status === 'aguardando').length;
+      if (qCountEl) qCountEl.textContent = inAtend + inWaiting;
+      if (qActiveEl) qActiveEl.textContent = inAtend;
+      if (qWaitingEl) qWaitingEl.textContent = inWaiting;
       if (qCurrentEl) {
         const curr = queueItems.find(q => q.status === 'em_atendimento');
         qCurrentEl.textContent = curr ? curr.customer : 'Livre';
@@ -2192,16 +2476,14 @@
         qNextEl.textContent = nextQ ? `${nextQ.time} · ${nextQ.customer} (${nextQ.service})` : 'Nenhum próximo aguardando';
       }
 
-      // Meta do Mês
+      // Meta do Mês + Barra de Progresso Visual
       const goalPctEl = document.getElementById('tile-goal-percent');
       const goalSubEl = document.getElementById('tile-goal-sub');
-      if (goalPctEl) {
-        const pct = Math.round((incPaid / (monthlyGoal.targetRevenue || 25000)) * 100);
-        goalPctEl.textContent = `${pct}%`;
-      }
-      if (goalSubEl) {
-        goalSubEl.textContent = `${brl(incPaid)} / ${brl(monthlyGoal.targetRevenue || 25000)}`;
-      }
+      const goalBarEl = document.getElementById('tile-goal-bar');
+      const goalPct = Math.min(100, Math.round((incPaid / (monthlyGoal.targetRevenue || 25000)) * 100));
+      if (goalPctEl) goalPctEl.textContent = `${goalPct}%`;
+      if (goalSubEl) goalSubEl.textContent = `${brl(incPaid)} / ${brl(monthlyGoal.targetRevenue || 25000)}`;
+      if (goalBarEl) goalBarEl.style.width = `${goalPct > 0 ? Math.max(4, goalPct) : 0}%`;
 
       // WhatsApp
       const waPendEl = document.getElementById('tile-whatsapp-pending');
@@ -2210,8 +2492,6 @@
         waPendEl.textContent = `${waPending} pendente${waPending === 1 ? '' : 's'}`;
       }
 
-      // Relatórios Ticket Médio
-      
       // Atualiza Tile Fornecedores
       const supCountEl = document.getElementById('tile-suppliers-count');
       if (supCountEl) {
@@ -2219,11 +2499,36 @@
         supCountEl.textContent = `${activeCount} ativo${activeCount === 1 ? '' : 's'}`;
       }
 
+      // DRE: Ticket Médio + Barra Dinâmica de Formas de Pagamento
       const repTicketEl = document.getElementById('tile-report-ticket');
       if (repTicketEl) {
         const avgTicket = appointments.length > 0 ? (incPaid / appointments.length) : 185;
         repTicketEl.textContent = brl(avgTicket);
       }
+
+      const paidInc = inc.filter(f => f.status === 'pago' || f.status === 'PAID');
+      let pixPct = 65, cardPct = 25, cashPct = 10;
+      if (paidInc.length >= 2) {
+        const tot = sumVal(paidInc) || 1;
+        const pixSum = sumVal(paidInc.filter(f => /pix/i.test(f.method || '')));
+        const cardSum = sumVal(paidInc.filter(f => /cart|card|cr[eé]d|d[eé]b/i.test(f.method || '')));
+        const cashSum = Math.max(0, tot - pixSum - cardSum);
+        pixPct = Math.round((pixSum / tot) * 100);
+        cardPct = Math.round((cardSum / tot) * 100);
+        cashPct = Math.max(0, 100 - pixPct - cardPct);
+      }
+      const bPix = document.getElementById('tile-pay-bar-pix');
+      const bCard = document.getElementById('tile-pay-bar-card');
+      const bCash = document.getElementById('tile-pay-bar-cash');
+      const pPix = document.getElementById('tile-pay-pct-pix');
+      const pCard = document.getElementById('tile-pay-pct-card');
+      const pCash = document.getElementById('tile-pay-pct-cash');
+      if (bPix) bPix.style.width = `${pixPct}%`;
+      if (bCard) bCard.style.width = `${cardPct}%`;
+      if (bCash) bCash.style.width = `${cashPct}%`;
+      if (pPix) pPix.textContent = `${pixPct}%`;
+      if (pCard) pCard.textContent = `${cardPct}%`;
+      if (pCash) pCash.textContent = `${cashPct}%`;
 
       const kpiTeamTot = document.getElementById('kpi-team-total');
       const kpiTeamApp = document.getElementById('kpi-team-appts');
@@ -2236,33 +2541,103 @@
       if (kpiTeamRat) kpiTeamRat.textContent = `${avgRate}%`;
     }
 
-    // Sincronização com a API FastAPI real
+    // Sincronização com a API FastAPI real (Banco de Dados completo + Perfis ADMIN/OPERATOR)
+    let selectedPeriodMonth = ''; // 'YYYY-MM' ou '' (todos)
+
+    function isAdminUser() {
+      return !currentUser || !currentUser.role || currentUser.role === 'ADMIN';
+    }
+
+    function applyRolePermissions() {
+      const isAdmin = isAdminUser();
+      const secFin = document.getElementById('section-financas');
+      const tileDre = document.getElementById('tile-dre-reports');
+      if (secFin) secFin.classList.toggle('hidden', !isAdmin);
+      if (tileDre) tileDre.classList.toggle('hidden', !isAdmin);
+    }
+
+    function getFinancialByPeriod() {
+      if (!selectedPeriodMonth) return financial;
+      return financial.filter(f => {
+        if (f.rawDate && f.rawDate.startsWith(selectedPeriodMonth)) return true;
+        // Fallback para datas dd/mm
+        const parts = selectedPeriodMonth.split('-');
+        if (parts.length === 2 && f.due && f.due.endsWith('/' + parts[1])) return true;
+        return false;
+      });
+    }
+
+    function handlePeriodMonthChange(val) {
+      selectedPeriodMonth = val || '';
+      updateSaldoCardsForPeriod();
+      if (currentApp) renderAppTable(currentApp);
+    }
+
+    function clearPeriodMonthFilter() {
+      selectedPeriodMonth = '';
+      const inp = document.getElementById('period-month-input');
+      if (inp) inp.value = '';
+      updateSaldoCardsForPeriod();
+      if (currentApp) renderAppTable(currentApp);
+    }
+
+    function updateSaldoCardsForPeriod() {
+      const scoped = getFinancialByPeriod();
+      const inc = scoped.filter(f => f.type === 'receita' || f.type === 'INCOME');
+      const exp = scoped.filter(f => f.type === 'despesa' || f.type === 'EXPENSE');
+      const sumVal = (arr) => arr.reduce((s, x) => s + Number(x.value || x.amount || 0), 0);
+      const incPaid = sumVal(inc.filter(f => f.status === 'pago' || f.status === 'PAID'));
+      const incPend = sumVal(inc.filter(f => f.status === 'pendente' || f.status === 'PENDING'));
+      const expPaid = sumVal(exp.filter(f => f.status === 'pago' || f.status === 'PAID'));
+      const expPend = sumVal(exp.filter(f => f.status === 'pendente' || f.status === 'PENDING'));
+      const netReal = incPaid - expPaid;
+      const netProj = netReal + incPend - expPend;
+      const sIncPaid = document.getElementById('saldo-card-income-paid');
+      const sIncPend = document.getElementById('saldo-card-income-pend');
+      const sExpPaid = document.getElementById('saldo-card-expense-paid');
+      const sExpPend = document.getElementById('saldo-card-expense-pend');
+      const sNetReal = document.getElementById('saldo-card-net-real');
+      const sNetProj = document.getElementById('saldo-card-net-proj');
+      if (sIncPaid) sIncPaid.textContent = brl(incPaid);
+      if (sIncPend) sIncPend.textContent = `a receber ${brl(incPend)}`;
+      if (sExpPaid) sExpPaid.textContent = brl(expPaid);
+      if (sExpPend) sExpPend.textContent = `a pagar ${brl(expPend)}`;
+      if (sNetReal) sNetReal.textContent = brl(netReal);
+      if (sNetProj) sNetProj.textContent = `proj. ${brl(netProj)}`;
+    }
+
     async function syncWithBackend() {
       if (!token) return;
       try {
-        // Obter usuário logado
+        // Obter usuário logado + perfil (ADMIN / OPERATOR)
         const meRes = await apiFetch('/auth/me');
         if (meRes.ok) {
           currentUser = await meRes.json();
+          const roleTag = currentUser.role === 'ADMIN' ? 'Admin' : 'Operador';
           document.getElementById('header-user-name').textContent = currentUser.name;
-          document.getElementById('header-user-sub').textContent = `${currentUser.tenant?.name || 'Studio'} · sair`;
-          document.getElementById('header-user-avatar').innerHTML = '<i data-lucide="user" class="w-6 h-6"></i>';
+          document.getElementById('header-user-sub').textContent = `${currentUser.tenant?.name || 'Empresa'} · ${roleTag} · sair`;
+          document.getElementById('header-user-avatar').innerHTML = '<i data-lucide="user" class="w-5 h-5 sm:w-6 sm:h-6"></i>';
+          applyRolePermissions();
         }
 
-        // Buscar clientes
-        const cRes = await apiFetch('/customers/');
-        if (cRes.ok) {
-          customers = await cRes.json();
-        }
+        // Buscar módulos operacionais (permitidos para ADMIN e OPERATOR)
+        const [cRes, sRes, aRes, tRes, supRes, qRes, waRes] = await Promise.all([
+          apiFetch('/customers/'),
+          apiFetch('/services/'),
+          apiFetch('/appointments/'),
+          apiFetch('/operations/team'),
+          apiFetch('/operations/suppliers'),
+          apiFetch('/operations/queue'),
+          apiFetch('/operations/whatsapp')
+        ]);
 
-        // Buscar serviços
-        const sRes = await apiFetch('/services/');
-        if (sRes.ok) {
-          services = await sRes.json();
-        }
+        if (cRes.ok) customers = await cRes.json();
+        if (sRes.ok) services = await sRes.json();
+        if (tRes.ok) teamMembers = await tRes.json();
+        if (supRes.ok) suppliers = await supRes.json();
+        if (qRes.ok) queueItems = await qRes.json();
+        if (waRes.ok) whatsappReminders = await waRes.json();
 
-        // Buscar agendamentos
-        const aRes = await apiFetch('/appointments/');
         if (aRes.ok) {
           const list = await aRes.json();
           appointments = list.map(a => {
@@ -2281,22 +2656,32 @@
           });
         }
 
-        // Buscar financeiro
-        const fRes = await apiFetch('/financial/transactions');
-        if (fRes.ok) {
-          const list = await fRes.json();
-          financial = list.map(t => ({
-            id: t.id,
-            type: t.type === 'INCOME' ? 'receita' : 'despesa',
-            category: t.category,
-            due: new Date(t.due_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-            method: t.payment_method || '-',
-            status: t.status === 'PAID' ? 'pago' : 'pendente',
-            value: Number(t.amount)
-          }));
+        // Módulos financeiros (somente ADMIN)
+        if (isAdminUser()) {
+          const [fRes, gRes] = await Promise.all([
+            apiFetch('/financial/transactions'),
+            apiFetch('/operations/goal')
+          ]);
+          if (fRes.ok) {
+            const list = await fRes.json();
+            financial = list.map(t => ({
+              id: t.id,
+              type: t.type === 'INCOME' ? 'receita' : 'despesa',
+              category: t.category,
+              rawDate: t.due_date || '',
+              due: new Date(t.due_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+              method: t.payment_method || '-',
+              status: t.status === 'PAID' ? 'pago' : 'pendente',
+              value: Number(t.amount)
+            }));
+          }
+          if (gRes.ok) {
+            monthlyGoal = await gRes.json();
+          }
         }
 
         updateStartTiles();
+        updateSaldoCardsForPeriod();
         lucide.createIcons();
       } catch (err) {
         console.warn('Backend offline ou erro ao sincronizar:', err);
@@ -2440,7 +2825,13 @@
 
     // Navegação estilo Metro (Abre App View)
     function openApp(appId, filter = null) {
+      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team'];
+      if (!isAdminUser() && adminOnlyApps.includes(appId)) {
+        showToast('Acesso restrito ao perfil Administrador.', 'error');
+        return;
+      }
       currentApp = appId;
+      renderAppQuickNav(appId);
       if (appId === 'appointments') {
         selectedDayDate = null;
       }
@@ -2489,6 +2880,12 @@
       const dashSection = document.getElementById('dashboard-view-section');
       const btnBack = document.getElementById('btn-app-back');
 
+      const periodBar = document.getElementById('period-filter-bar');
+      if (periodBar) {
+        const showPeriod = (appId === 'financial' || appId === 'saldo' || appId === 'reports');
+        periodBar.classList.toggle('hidden', !showPeriod);
+        if (showPeriod) updateSaldoCardsForPeriod();
+      }
       if (finFilterTabs) {
         if (appId === 'financial' || appId === 'saldo') {
           finFilterTabs.classList.remove('hidden');
@@ -2509,6 +2906,7 @@
       const btnActionCust = document.getElementById('btn-action-customer');
       const btnActionSrv = document.getElementById('btn-action-service');
       const btnActionTeam = document.getElementById('btn-action-team');
+      const btnActionUsers = document.getElementById('btn-action-users');
       const btnActionQueue = document.getElementById('btn-action-queue');
       const btnActionGoal = document.getElementById('btn-action-goal');
       const btnActionWa = document.getElementById('btn-action-wa');
@@ -2520,14 +2918,15 @@
       if (btnActionCust) btnActionCust.classList.toggle('hidden', appId !== 'customers');
       if (btnActionSrv) btnActionSrv.classList.toggle('hidden', appId !== 'services');
       if (btnActionTeam) btnActionTeam.classList.toggle('hidden', appId !== 'team');
+      if (btnActionUsers) btnActionUsers.classList.toggle('hidden', appId !== 'team' || !isAdminUser());
       if (btnActionQueue) btnActionQueue.classList.toggle('hidden', appId !== 'queue');
       if (btnActionGoal) btnActionGoal.classList.toggle('hidden', appId !== 'goals');
       if (btnActionWa) btnActionWa.classList.toggle('hidden', appId !== 'whatsapp');
       if (btnActionRep) btnActionRep.classList.toggle('hidden', appId !== 'reports');
       if (btnActionSup) btnActionSup.classList.toggle('hidden', appId !== 'suppliers');
 
-      // TEMA METRO ESCURO DASHBOARD UNIFICADO PARA TODAS AS SESSÕES
-      appView.className = 'min-h-screen bg-black text-white px-6 md:px-14 pt-8 pb-28 metro-enter';
+      // TEMA OBSIDIAN UNIFICADO PARA TODAS AS SESSÕES
+      appView.className = 'min-h-screen bg-[#0A0D12] text-white px-4 sm:px-6 md:px-14 pt-6 md:pt-8 pb-28 metro-enter';
       if (btnBack) btnBack.className = 'flex items-center justify-center text-white hover:opacity-60 transition-opacity p-1';
       if (appTitle) appTitle.className = 'text-4xl md:text-5xl font-light text-white';
 
@@ -2791,11 +3190,12 @@
         });
       }
 
-      // 2. FINANCEIRO & SALDO
+      // 2. FINANCEIRO & SALDO (com filtro por período Mês/Ano)
       else if (appId === 'financial' || appId === 'saldo') {
+        const periodList = getFinancialByPeriod();
         let filteredList = financialFilter
-          ? financial.filter(f => f.type === financialFilter)
-          : financial;
+          ? periodList.filter(f => f.type === financialFilter)
+          : periodList;
 
         if (tableSearchTerm) {
           filteredList = filteredList.filter(f =>
@@ -2958,7 +3358,7 @@
         }
 
         listToRender.forEach(m => {
-          const rawId = m.id;
+          const rawId = typeof m.id === 'string' ? `'${m.id}'` : m.id;
           tbody.innerHTML += `
             <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
               <td class="py-3.5 pr-4 font-medium text-white flex items-center gap-2.5">
@@ -3078,6 +3478,7 @@
         }
 
         listToRender.forEach(q => {
+          const rawId = typeof q.id === 'string' ? `'${q.id}'` : q.id;
           const isAtend = q.status === 'em_atendimento';
           const isDone = q.status === 'concluido';
           tbody.innerHTML += `
@@ -3091,9 +3492,9 @@
               <td class="py-3.5 pr-4 text-slate-300 font-mono text-xs">${q.arrival || q.time}</td>
               <td class="py-3.5 pr-4">${renderStatusBadge(q.status)}</td>
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
-                ${!isDone ? `<button onclick="callQueueItem(${q.id})" class="text-xs text-white hover:underline font-medium">${isAtend ? 'Atendendo' : 'Chamar'}</button>` : ''}
-                ${!isDone ? `<button onclick="finishQueueItem(${q.id})" class="text-xs text-white hover:underline font-medium">Concluir</button>` : ''}
-                <button onclick="removeQueueItem(${q.id})" class="text-xs text-rose-400 hover:underline">Remover</button>
+                ${!isDone ? `<button onclick="callQueueItem(${rawId})" class="text-xs text-white hover:underline font-medium">${isAtend ? 'Atendendo' : 'Chamar'}</button>` : ''}
+                ${!isDone ? `<button onclick="finishQueueItem(${rawId})" class="text-xs text-white hover:underline font-medium">Concluir</button>` : ''}
+                <button onclick="removeQueueItem(${rawId})" class="text-xs text-rose-400 hover:underline">Remover</button>
               </td>
             </tr>
           `;
@@ -3208,6 +3609,7 @@
         }
 
         listToRender.forEach(w => {
+          const rawId = typeof w.id === 'string' ? `'${w.id}'` : w.id;
           const isPending = w.status === 'pendente';
           tbody.innerHTML += `
             <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
@@ -3217,7 +3619,7 @@
               <td class="py-3.5 pr-4 text-slate-300 font-mono text-xs">${w.time}</td>
               <td class="py-3.5 pr-4">${renderStatusBadge(w.status)}</td>
               <td class="py-3.5 pr-4 text-right">
-                <button onclick="sendSingleWhatsApp(${w.id})" class="px-3 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-lg text-xs font-medium transition-colors">
+                <button onclick="sendSingleWhatsApp(${rawId})" class="px-3 py-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-lg text-xs font-medium transition-colors">
                   ${isPending ? 'Disparar WhatsApp' : 'Reenviar WhatsApp'}
                 </button>
               </td>
@@ -3226,10 +3628,11 @@
         });
       }
 
-      // 9. RELATÓRIOS & FECHAMENTO CONTÁBIL (DRE)
+      // 9. RELATÓRIOS & FECHAMENTO CONTÁBIL (DRE com filtro por período Mês/Ano)
       else if (appId === 'reports') {
-        const inc = financial.filter(f => f.type === 'receita' || f.type === 'INCOME');
-        const exp = financial.filter(f => f.type === 'despesa' || f.type === 'EXPENSE');
+        const periodList = getFinancialByPeriod();
+        const inc = periodList.filter(f => f.type === 'receita' || f.type === 'INCOME');
+        const exp = periodList.filter(f => f.type === 'despesa' || f.type === 'EXPENSE');
         const sumVal = (arr) => arr.reduce((s, x) => s + Number(x.value || x.amount || 0), 0);
         const incPaid = sumVal(inc.filter(f => f.status === 'pago' || f.status === 'PAID'));
         const expPaid = sumVal(exp.filter(f => f.status === 'pago' || f.status === 'PAID'));
@@ -3316,7 +3719,7 @@
         }
 
         listToRender.forEach(s => {
-          const rawId = s.id;
+          const rawId = typeof s.id === 'string' ? `'${s.id}'` : s.id;
           tbody.innerHTML += `
             <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
               <td class="py-3.5 pr-4 font-medium text-white">${s.name}</td>
@@ -4077,15 +4480,18 @@
       document.getElementById('modal-supplier').classList.add('hidden');
     }
 
-    function deleteSupplierConfirm(id) {
+    async function deleteSupplierConfirm(id) {
       if (!confirm('Deseja realmente remover este fornecedor?')) return;
+      if (token) {
+        try { await apiFetch(`/operations/suppliers/${id}`, { method: 'DELETE' }); } catch (e) {}
+      }
       suppliers = suppliers.filter(s => s.id != id);
       localStorage.setItem('s0_suppliers', JSON.stringify(suppliers));
       updateStartTiles();
       if (currentApp === 'suppliers') renderAppTable('suppliers');
     }
 
-    function handleSaveSupplier(e) {
+    async function handleSaveSupplier(e) {
       e.preventDefault();
       const editId = document.getElementById('supplier-id').value;
       const name = document.getElementById('supplier-name').value.trim();
@@ -4103,6 +4509,21 @@
         return;
       }
 
+      if (token) {
+        try {
+          const payload = { name, category, contact, phone, paymentTerms, status: 'ativo' };
+          const res = editId
+            ? await apiFetch(`/operations/suppliers/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
+            : await apiFetch('/operations/suppliers', { method: 'POST', body: JSON.stringify(payload) });
+          if (res.ok) {
+            await syncWithBackend();
+            closeSupplierDialog();
+            if (currentApp === 'suppliers') renderAppTable('suppliers');
+            return;
+          }
+        } catch (err) {}
+      }
+
       if (editId) {
         const item = suppliers.find(s => s.id == editId);
         if (item) {
@@ -4113,15 +4534,7 @@
           item.paymentTerms = paymentTerms;
         }
       } else {
-        suppliers.push({
-          id: Date.now(),
-          name: name,
-          category: category,
-          contact: contact,
-          phone: phone,
-          paymentTerms: paymentTerms,
-          status: 'ativo'
-        });
+        suppliers.push({ id: Date.now(), name, category, contact, phone, paymentTerms, status: 'ativo' });
       }
 
       localStorage.setItem('s0_suppliers', JSON.stringify(suppliers));
@@ -4131,101 +4544,179 @@
     }
 
     // ================= CONTROLE DA FILA, METAS, WHATSAPP E RELATÓRIOS =================
-    function callQueueItem(id) {
+    async function callQueueItem(id) {
+      const target = queueItems.find(q => q.id == id);
+      if (token && target) {
+        try {
+          await apiFetch(`/operations/queue/${id}`, { method: 'PUT', body: JSON.stringify({ ...target, status: 'em_atendimento' }) });
+          await syncWithBackend();
+          if (currentApp === 'queue') renderAppTable('queue');
+          return;
+        } catch (err) {}
+      }
       queueItems = queueItems.map(q => {
-        if (q.id === id) return { ...q, status: 'em_atendimento' };
+        if (q.id == id) return { ...q, status: 'em_atendimento' };
         if (q.status === 'em_atendimento') return { ...q, status: 'aguardando' };
         return q;
       });
       localStorage.setItem('s0_queue_items', JSON.stringify(queueItems));
       updateStartTiles();
       if (currentApp === 'queue') renderAppTable('queue');
-      alert('Cliente chamado para o atendimento!');
     }
 
-    function finishQueueItem(id) {
-      queueItems = queueItems.map(q => q.id === id ? { ...q, status: 'concluido' } : q);
+    async function finishQueueItem(id) {
+      const target = queueItems.find(q => q.id == id);
+      if (token && target) {
+        try {
+          await apiFetch(`/operations/queue/${id}`, { method: 'PUT', body: JSON.stringify({ ...target, status: 'concluido' }) });
+          await syncWithBackend();
+          if (currentApp === 'queue') renderAppTable('queue');
+          return;
+        } catch (err) {}
+      }
+      queueItems = queueItems.map(q => q.id == id ? { ...q, status: 'concluido' } : q);
       localStorage.setItem('s0_queue_items', JSON.stringify(queueItems));
       updateStartTiles();
       if (currentApp === 'queue') renderAppTable('queue');
     }
 
-    function removeQueueItem(id) {
+    async function removeQueueItem(id) {
       if (!confirm('Remover este cliente da fila?')) return;
-      queueItems = queueItems.filter(q => q.id !== id);
+      if (token) {
+        try { await apiFetch(`/operations/queue/${id}`, { method: 'DELETE' }); } catch (err) {}
+      }
+      queueItems = queueItems.filter(q => q.id != id);
       localStorage.setItem('s0_queue_items', JSON.stringify(queueItems));
       updateStartTiles();
       if (currentApp === 'queue') renderAppTable('queue');
     }
 
     function openAddQueueDialog() {
-      const name = prompt('Nome do cliente para a fila:');
+      const form = document.getElementById('form-queue-add');
+      if (form) form.reset();
+      const custSel = document.getElementById('queue-customer-list');
+      if (custSel) custSel.innerHTML = customers.map(c => `<option value="${c.name}">`).join('');
+      const srvSel = document.getElementById('queue-service-list');
+      if (srvSel) srvSel.innerHTML = services.map(s => `<option value="${s.name}">`).join('');
+      const staffSel = document.getElementById('queue-staff-input');
+      if (staffSel) {
+        staffSel.innerHTML = '<option value="Profissional Disponível">Profissional Disponível</option>' +
+          teamMembers.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      }
+      document.getElementById('modal-queue-add').classList.remove('hidden');
+      document.getElementById('queue-customer-input').focus();
+    }
+
+    function closeAddQueueDialog() {
+      document.getElementById('modal-queue-add').classList.add('hidden');
+    }
+
+    async function handleSaveQueueItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('queue-customer-input').value.trim();
+      const service = document.getElementById('queue-service-input').value.trim() || 'Atendimento Geral';
+      const staff = document.getElementById('queue-staff-input').value || 'Profissional Disponível';
       if (!name) return;
-      const service = prompt('Serviço:', 'Atendimento Geral') || 'Atendimento Geral';
-      queueItems.push({
-        id: Date.now(),
-        position: queueItems.length + 1,
-        customer: name,
-        service: service,
-        staff: 'Profissional Disponível',
-        time: 'Agora',
-        status: 'aguardando',
-        arrival: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-      });
+      const arrival = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      if (token) {
+        try {
+          const res = await apiFetch('/operations/queue', {
+            method: 'POST',
+            body: JSON.stringify({ customer: name, service, staff, time: arrival, arrival, status: 'aguardando' })
+          });
+          if (res.ok) {
+            await syncWithBackend();
+            closeAddQueueDialog();
+            if (currentApp === 'queue') renderAppTable('queue');
+            showToast('Cliente inserido na fila de atendimento.', 'success');
+            return;
+          }
+        } catch (err) {}
+      }
+      queueItems.push({ id: Date.now(), position: queueItems.length + 1, customer: name, service, staff, time: arrival, status: 'aguardando', arrival });
       localStorage.setItem('s0_queue_items', JSON.stringify(queueItems));
+      closeAddQueueDialog();
       updateStartTiles();
       if (currentApp === 'queue') renderAppTable('queue');
+      showToast('Cliente inserido na fila de atendimento.', 'success');
     }
 
     function openEditGoalDialog() {
-      const current = monthlyGoal.targetRevenue || 25000;
-      const val = prompt('Informe a nova meta de faturamento mensal (R$):', current);
-      if (!val) return;
-      const num = parseFloat(val.replace(',', '.'));
-      if (!isNaN(num) && num > 0) {
-        monthlyGoal.targetRevenue = num;
-        localStorage.setItem('s0_monthly_goal', JSON.stringify(monthlyGoal));
-        updateStartTiles();
-        if (currentApp === 'goals') renderAppTable('goals');
-      }
+      document.getElementById('goal-target-revenue').value = monthlyGoal.targetRevenue || 25000;
+      document.getElementById('goal-target-appts').value = monthlyGoal.targetAppts || 150;
+      document.getElementById('goal-work-days').value = monthlyGoal.workDays || 22;
+      document.getElementById('modal-goal-edit').classList.remove('hidden');
+      document.getElementById('goal-target-revenue').focus();
     }
 
-    function sendSingleWhatsApp(id) {
-      const item = whatsappReminders.find(w => w.id === id);
+    function closeEditGoalDialog() {
+      document.getElementById('modal-goal-edit').classList.add('hidden');
+    }
+
+    async function handleSaveGoal(e) {
+      e.preventDefault();
+      const rev = parseFloat(document.getElementById('goal-target-revenue').value);
+      const appts = parseInt(document.getElementById('goal-target-appts').value, 10) || 150;
+      const days = parseInt(document.getElementById('goal-work-days').value, 10) || 22;
+      if (isNaN(rev) || rev <= 0) return;
+      monthlyGoal.targetRevenue = rev;
+      monthlyGoal.targetAppts = appts;
+      monthlyGoal.workDays = days;
+      if (token) {
+        try { await apiFetch('/operations/goal', { method: 'PUT', body: JSON.stringify(monthlyGoal) }); } catch (err) {}
+      }
+      localStorage.setItem('s0_monthly_goal', JSON.stringify(monthlyGoal));
+      closeEditGoalDialog();
+      updateStartTiles();
+      if (currentApp === 'goals') renderAppTable('goals');
+      showToast('Meta mensal atualizada com sucesso.', 'success');
+    }
+
+    async function sendSingleWhatsApp(id) {
+      const item = whatsappReminders.find(w => w.id == id);
       if (!item) return;
-      const msg = `Olá ${item.customer}! Lembramos do seu agendamento de ${item.service} amanhã às ${item.time}. Podemos confirmar sua presença?`;
+      const msg = `Olá ${item.customer}! Lembramos do seu agendamento de ${item.service} às ${item.time}. Podemos confirmar sua presença?`;
       const url = `https://wa.me/55${item.phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
       item.status = 'confirmado';
+      if (token) {
+        try { await apiFetch(`/operations/whatsapp/${id}`, { method: 'PUT', body: JSON.stringify(item) }); } catch (err) {}
+      }
       localStorage.setItem('s0_whatsapp_reminders', JSON.stringify(whatsappReminders));
       updateStartTiles();
       if (currentApp === 'whatsapp') renderAppTable('whatsapp');
     }
 
-    function sendAllPendingWhatsApp() {
+    async function sendAllPendingWhatsApp() {
       const pendings = whatsappReminders.filter(w => w.status === 'pendente');
       if (pendings.length === 0) {
-        alert('Não há lembretes pendentes de envio no momento.');
+        showToast('Não há lembretes pendentes de envio no momento.', 'info');
         return;
       }
       if (!confirm(`Deseja marcar como disparados ${pendings.length} lembretes pendentes via WhatsApp?`)) return;
-      whatsappReminders.forEach(w => w.status = 'confirmado');
+      for (const w of pendings) {
+        w.status = 'confirmado';
+        if (token) {
+          try { await apiFetch(`/operations/whatsapp/${w.id}`, { method: 'PUT', body: JSON.stringify(w) }); } catch (err) {}
+        }
+      }
       localStorage.setItem('s0_whatsapp_reminders', JSON.stringify(whatsappReminders));
       updateStartTiles();
       if (currentApp === 'whatsapp') renderAppTable('whatsapp');
-      alert(`${pendings.length} lembretes confirmados com sucesso!`);
+      showToast(`${pendings.length} lembretes confirmados com sucesso.`, 'success');
     }
 
     function exportDREReport() {
-      const inc = financial.filter(f => f.type === 'receita' || f.type === 'INCOME');
-      const exp = financial.filter(f => f.type === 'despesa' || f.type === 'EXPENSE');
+      const periodList = getFinancialByPeriod();
+      const inc = periodList.filter(f => f.type === 'receita' || f.type === 'INCOME');
+      const exp = periodList.filter(f => f.type === 'despesa' || f.type === 'EXPENSE');
       const sumVal = (arr) => arr.reduce((s, x) => s + Number(x.value || x.amount || 0), 0);
       const incPaid = sumVal(inc.filter(f => f.status === 'pago' || f.status === 'PAID'));
       const expPaid = sumVal(exp.filter(f => f.status === 'pago' || f.status === 'PAID'));
       const teamComms = teamMembers.reduce((sum, m) => sum + (m.commission_total || 0), 0);
       const net = incPaid - expPaid - teamComms;
 
-      let csv = 'Conta;Tipo;Valor\n';
+      let csv = `Periodo;${selectedPeriodMonth || 'Todos os meses'}\nConta;Tipo;Valor\n`;
       csv += `1. RECEITA BRUTA OPERACIONAL;Receita;${incPaid.toFixed(2)}\n`;
       csv += `2. DESPESAS OPERACIONAIS;Despesa;${expPaid.toFixed(2)}\n`;
       csv += `3. REPASSES E COMISSOES;Despesa;${teamComms.toFixed(2)}\n`;
@@ -4235,7 +4726,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `relatorio-dre-fechamento-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `relatorio-dre-${selectedPeriodMonth || new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -4278,8 +4769,11 @@
       document.getElementById('modal-team-member').classList.add('hidden');
     }
 
-    function deleteTeamMemberConfirm(id) {
+    async function deleteTeamMemberConfirm(id) {
       if (!confirm('Deseja realmente remover este colaborador da equipe?')) return;
+      if (token) {
+        try { await apiFetch(`/operations/team/${id}`, { method: 'DELETE' }); } catch (e) {}
+      }
       teamMembers = teamMembers.filter(m => m.id != id);
       localStorage.setItem('s0_team_members', JSON.stringify(teamMembers));
       updateStartTiles();
@@ -4287,7 +4781,7 @@
       lucide.createIcons();
     }
 
-    function handleSaveTeamMember(e) {
+    async function handleSaveTeamMember(e) {
       e.preventDefault();
       const editId = document.getElementById('team-member-id').value;
       const name = document.getElementById('team-name').value.trim();
@@ -4303,6 +4797,22 @@
         errBox.textContent = 'Informe o nome do colaborador.';
         errBox.classList.remove('hidden');
         return;
+      }
+
+      if (token) {
+        try {
+          const payload = { name, role: role || 'Especialista', commission, phone: phone || '—', email: email || '—', status: 'ativo' };
+          const res = editId
+            ? await apiFetch(`/operations/team/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
+            : await apiFetch('/operations/team', { method: 'POST', body: JSON.stringify(payload) });
+          if (res.ok) {
+            await syncWithBackend();
+            closeTeamMemberDialog();
+            if (currentApp === 'team') renderAppTable('team');
+            lucide.createIcons();
+            return;
+          }
+        } catch (err) {}
       }
 
       if (editId) {
@@ -5093,6 +5603,146 @@
       applyTheme(currentTheme);
     }, 50);
 
+    // ================= GESTÃO DE PERFIS & ACESSOS (ADMIN / OPERADOR) =================
+    async function openUsersDialog() {
+      const modal = document.getElementById('modal-users');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      await loadTenantUsers();
+      lucide.createIcons();
+    }
+
+    function closeUsersDialog() {
+      const modal = document.getElementById('modal-users');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function loadTenantUsers() {
+      const listEl = document.getElementById('tenant-users-list');
+      if (!listEl) return;
+      if (!token) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 py-3">Faça login como Admin para gerenciar usuários no banco de dados.</p>';
+        return;
+      }
+      try {
+        const res = await apiFetch('/auth/users');
+        if (!res.ok) throw new Error('Sem permissão');
+        const users = await res.json();
+        listEl.innerHTML = users.map(u => `
+          <div class="flex items-center justify-between py-2.5 border-b border-white/10 last:border-0">
+            <div>
+              <span class="block text-sm font-medium text-white">${u.name}</span>
+              <span class="text-xs text-slate-400">${u.email}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${u.role === 'ADMIN' ? 'bg-tile-blue/25 text-sky-300' : 'bg-white/10 text-slate-300'}">${u.role === 'ADMIN' ? 'ADMIN' : 'OPERADOR'}</span>
+              ${currentUser && u.id !== currentUser.id ? `<button onclick="deleteTenantUser('${u.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Excluir</button>` : '<span class="text-[10px] text-slate-500">Você</span>'}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = `<p class="text-xs text-rose-400 py-3">${err.message}</p>`;
+      }
+    }
+
+    async function handleCreateTenantUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim();
+      const password = document.getElementById('new-user-password').value;
+      const role = document.getElementById('new-user-role').value;
+      const errBox = document.getElementById('users-error');
+      if (errBox) errBox.classList.add('hidden');
+      try {
+        const res = await apiFetch('/auth/users', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, password, role })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Erro ao criar usuário');
+        document.getElementById('new-user-name').value = '';
+        document.getElementById('new-user-email').value = '';
+        document.getElementById('new-user-password').value = '';
+        await loadTenantUsers();
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = err.message;
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function deleteTenantUser(userId) {
+      if (!confirm('Remover este acesso do sistema?')) return;
+      await apiFetch(`/auth/users/${userId}`, { method: 'DELETE' });
+      await loadTenantUsers();
+    }
+
+    // ================= NAVEGAÇÃO RÁPIDA INTERNA & TOASTS =================
+    function renderAppQuickNav(activeAppId) {
+      const nav = document.getElementById('app-quick-nav');
+      if (!nav) return;
+      const isAdm = isAdminUser();
+      const items = [
+        ...(isAdm ? [{ id: 'dashboard', label: 'Dashboard' }] : []),
+        { id: 'appointments', label: 'Agenda' },
+        ...(isAdm ? [{ id: 'financial', label: 'Financeiro' }] : []),
+        { id: 'queue', label: 'Fila' },
+        { id: 'customers', label: 'Clientes' },
+        ...(isAdm ? [{ id: 'team', label: 'Equipe' }] : []),
+        { id: 'suppliers', label: 'Fornecedores' },
+        { id: 'services', label: 'Serviços' },
+        { id: 'whatsapp', label: 'WhatsApp' },
+        ...(isAdm ? [{ id: 'reports', label: 'DRE' }] : []),
+      ];
+      nav.innerHTML = items.map(it => {
+        const active = (activeAppId === it.id) || (it.id === 'financial' && activeAppId === 'saldo');
+        const cls = active
+          ? 'bg-tile-blue text-white font-medium border-tile-blue'
+          : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10';
+        return `<button type="button" onclick="openApp('${it.id}')" class="px-3 py-1.5 rounded-lg border text-xs whitespace-nowrap transition-colors cursor-pointer ${cls}">${it.label}</button>`;
+      }).join('');
+    }
+
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const borderMap = {
+        success: 'border-l-[#4CAF50]',
+        error: 'border-l-[#D11F25]',
+        info: 'border-l-[#0063B1]'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto bg-[#1A1D24] text-white border border-white/15 border-l-4 ${borderMap[variant] || borderMap.info} px-4 py-3 rounded-lg shadow-2xl text-xs sm:text-sm max-w-sm transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // ================= CONTROLE DE TELA CHEIA (FULLSCREEN API) =================
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Pressione F11 para ativar a Tela Cheia no navegador.', 'info');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      ['fs-icon-start', 'fs-icon-app'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('data-lucide', isFs ? 'minimize-2' : 'maximize-2');
+      });
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+
     // Inicia contadores de aviso no carregamento
     setTimeout(() => {
       updateNotificationBadges();
@@ -5100,28 +5750,128 @@
 
 </script>
 
-  <!-- ================= CENTRAL DE AVISOS E NOTIFICAÇÕES (DROPDOWN FLUTUANTE) ================= -->
-  <div id="notif-dropdown" class="hidden fixed z-50 w-80 sm:w-96 bg-[#16181D]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden transition-all duration-200">
-    <div class="p-4 border-b border-white/10 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="p-1.5 rounded-lg bg-tile-blue/20 text-tile-blue flex items-center justify-center">
-          <i data-lucide="bell" class="w-4 h-4"></i>
-        </div>
-        <h3 class="font-medium text-white text-sm">Avisos e Lembretes</h3>
-        <span id="notif-count-pill" class="text-[11px] bg-white/10 text-white/90 px-2 py-0.5 rounded-full font-medium">3 novos</span>
+  <!-- ================= TOAST NOTIFICATIONS ================= -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= MODAL: INSERIR NA FILA ================= -->
+  <div id="modal-queue-add" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-md bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-normal text-white tracking-tight">Inserir na Fila</h3>
+        <button type="button" onclick="closeAddQueueDialog()" class="text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="h-6 w-6"></i>
+        </button>
       </div>
-      <button onclick="markAllNotificationsAsRead(event)" class="text-[11px] text-white/60 hover:text-white hover:underline transition-colors cursor-pointer">
+      <form id="form-queue-add" onsubmit="handleSaveQueueItem(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CLIENTE</label>
+          <input id="queue-customer-input" list="queue-customer-list" type="text" placeholder="Nome do cliente" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          <datalist id="queue-customer-list"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">SERVIÇO</label>
+          <input id="queue-service-input" list="queue-service-list" type="text" placeholder="Ex: Atendimento Geral" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          <datalist id="queue-service-list"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">PROFISSIONAL</label>
+          <select id="queue-staff-input" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none"></select>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Adicionar</button>
+          <button type="button" onclick="closeAddQueueDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: AJUSTAR META MENSAL ================= -->
+  <div id="modal-goal-edit" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-md bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-normal text-white tracking-tight">Ajustar Meta Mensal</h3>
+        <button type="button" onclick="closeEditGoalDialog()" class="text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="h-6 w-6"></i>
+        </button>
+      </div>
+      <form id="form-goal-edit" onsubmit="handleSaveGoal(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">META DE FATURAMENTO (R$)</label>
+          <input id="goal-target-revenue" type="number" step="0.01" min="1" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">META ATENDIMENTOS</label>
+            <input id="goal-target-appts" type="number" min="1" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">DIAS ÚTEIS</label>
+            <input id="goal-work-days" type="number" min="1" max="31" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Salvar Meta</button>
+          <button type="button" onclick="closeEditGoalDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE PERFIS & ACESSOS (ADMIN / OPERADOR) ================= -->
+  <div id="modal-users" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-black text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h3 class="text-2xl font-normal text-white tracking-tight">Perfis & Acessos</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Operadores acessam Agenda, Fila e Clientes — sem acesso ao Financeiro e DRE.</p>
+        </div>
+        <button type="button" onclick="closeUsersDialog()" class="text-slate-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="h-6 w-6"></i>
+        </button>
+      </div>
+      <div id="users-error" class="hidden mb-4 p-3 bg-tile-red text-white text-xs rounded-lg"></div>
+      <form onsubmit="handleCreateTenantUser(event)" class="space-y-3 mb-6 pb-6 border-b border-white/10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="new-user-name" type="text" placeholder="Nome do funcionário" required class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          <select id="new-user-role" class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+            <option value="OPERATOR">Operador (Recepção / Equipe)</option>
+            <option value="ADMIN">Administrador (Acesso Total)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="new-user-email" type="email" placeholder="E-mail de login" required class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          <input id="new-user-password" type="password" placeholder="Senha inicial" required minlength="6" class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-5 py-2 rounded-lg text-xs cursor-pointer">+ Criar Acesso</button>
+        </div>
+      </form>
+      <div id="tenant-users-list" class="divide-y divide-white/10"></div>
+    </div>
+  </div>
+
+  <!-- ================= CENTRAL DE AVISOS E NOTIFICAÇÕES (DROPDOWN FLUTUANTE AMPLIADO) ================= -->
+  <div id="notif-dropdown" class="hidden fixed z-50 w-[92vw] sm:w-[460px] md:w-[520px] bg-[#16181D]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden transition-all duration-200">
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="p-2 rounded-lg bg-tile-blue/20 text-tile-blue flex items-center justify-center">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+        </div>
+        <h3 class="font-semibold text-white text-base">Avisos e Lembretes</h3>
+        <span id="notif-count-pill" class="text-xs bg-white/10 text-white/90 px-2.5 py-0.5 rounded-md font-medium">3 novos</span>
+      </div>
+      <button onclick="markAllNotificationsAsRead(event)" class="text-xs text-white/70 hover:text-white hover:underline transition-colors cursor-pointer">
         Marcar lidos
       </button>
     </div>
 
     <!-- Lista de Avisos -->
-    <div id="notif-items-list" class="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+    <div id="notif-items-list" class="max-h-[440px] overflow-y-auto divide-y divide-white/5 custom-scrollbar">
       <!-- Inserido dinamicamente via JS -->
     </div>
 
-    <div class="p-3 bg-black/40 border-t border-white/5 flex items-center justify-end text-[11px] text-white/60 px-4">
-      <button onclick="closeNotificationsDropdown()" class="text-white/80 hover:text-white cursor-pointer hover:underline">
+    <div class="p-3.5 bg-black/40 border-t border-white/5 flex items-center justify-end text-xs text-white/70 px-5">
+      <button onclick="closeNotificationsDropdown()" class="text-white/85 hover:text-white cursor-pointer hover:underline font-medium">
         Fechar
       </button>
     </div>

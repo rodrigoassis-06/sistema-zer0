@@ -3,7 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_current_user
+from pydantic import BaseModel, EmailStr
+from app.api.deps import get_db, get_current_user, require_roles
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.models.tenant import Tenant
 from app.models.user import User
@@ -61,7 +62,7 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == clean_email).first()
 
     # Fallback auto-seed se o banco estiver vazio ou usuário demo estiver faltando
-    if not user and (clean_email in ["admin@demo.com", "teste@demo.com", "teste@teste.com"] or db.query(User).count() == 0):
+    if not user and (clean_email in ["admin@demo.com", "operador@demo.com", "teste@demo.com", "teste@teste.com"] or db.query(User).count() == 0):
         try:
             from app.seed import seed_database
             seed_database()
@@ -117,4 +118,75 @@ def read_current_user(current_user: User = Depends(get_current_user), db: Sessio
             "slug": tenant.slug if tenant else None
         }
     }
+
+
+class CreateTenantUserRequest(BaseModel):
+    name: str
+    email: EmailStr
+    password: str
+    role: str = "OPERATOR"  # ADMIN ou OPERATOR
+
+
+@router.get("/users")
+def list_tenant_users(
+    current_user: User = Depends(require_roles(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    users = db.query(User).filter(User.tenant_id == current_user.tenant_id).order_by(User.created_at.asc()).all()
+    return [
+        {
+            "id": u.id,
+            "name": u.name,
+            "email": u.email,
+            "role": u.role,
+            "is_active": u.is_active,
+        }
+        for u in users
+    ]
+
+
+@router.post("/users", status_code=status.HTTP_201_CREATED)
+def create_tenant_user(
+    payload: CreateTenantUserRequest,
+    current_user: User = Depends(require_roles(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    clean_email = payload.email.strip().lower()
+    if db.query(User).filter(User.email == clean_email).first():
+        raise HTTPException(status_code=400, detail="Este e-mail já está cadastrado")
+    role_val = "ADMIN" if payload.role.upper() == "ADMIN" else "OPERATOR"
+    new_user = User(
+        tenant_id=current_user.tenant_id,
+        name=payload.name.strip(),
+        email=clean_email,
+        password_hash=get_password_hash(payload.password),
+        role=role_val,
+        is_active=True,
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return {
+        "id": new_user.id,
+        "name": new_user.name,
+        "email": new_user.email,
+        "role": new_user.role,
+        "is_active": new_user.is_active,
+    }
+
+
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_tenant_user(
+    user_id: str,
+    current_user: User = Depends(require_roles(["ADMIN"])),
+    db: Session = Depends(get_db),
+):
+    if user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="Você não pode excluir o próprio usuário logado")
+    target = db.query(User).filter(User.id == user_id, User.tenant_id == current_user.tenant_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    db.delete(target)
+    db.commit()
+    return None
 

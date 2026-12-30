@@ -6,6 +6,13 @@ db_url = (settings.DATABASE_URL or "").strip()
 # Normaliza prefixo legado postgres:// para postgresql:// (exigido pelo SQLAlchemy 2.0)
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
+# Usa driver psycopg v3 (compatível com Python 3.11..3.14 no Render) quando disponível
+if db_url.startswith("postgresql://") and "+psycopg" not in db_url:
+    try:
+        import psycopg  # noqa: F401
+        db_url = db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    except ImportError:
+        pass
 
 connect_args = {}
 engine_kwargs = {"pool_pre_ping": True}

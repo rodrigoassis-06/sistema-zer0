@@ -437,6 +437,7 @@
     body.theme-light #app-view #app-table-section,
     body.theme-light #app-view #saldo-summary-section > div,
     body.theme-light #app-view #team-summary-section > div,
+    body.theme-light #app-view #cash-summary-section > div,
     body.theme-light #app-view #appointments-calendar-section,
     body.theme-light #app-view #dashboard-view-section .bg-\[\#1A1D24\] {
       background-color: #FFFFFF !important;
@@ -1378,6 +1379,9 @@
         <button id="btn-action-appointment" onclick="openAppointmentDialog()" class="flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo agendamento
         </button>
+        <button id="btn-action-booking-link" onclick="copyPublicBookingLink()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer" title="Copiar e abrir link de auto-agendamento online">
+          <i data-lucide="link" class="h-4 w-4"></i> Link de Agendamento
+        </button>
         <button id="btn-action-transaction" onclick="openTransactionDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo lançamento
         </button>
@@ -1414,6 +1418,21 @@
         <button id="btn-action-inventory" onclick="openInventoryDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo item
         </button>
+        <button id="btn-action-cash-open" onclick="openCashRegisterAction()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="unlock" class="h-4 w-4"></i> Abrir Caixa
+        </button>
+        <button id="btn-action-cash-move" onclick="openCashMoveDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="plus" class="h-4 w-4"></i> Movimentar Caixa
+        </button>
+        <button id="btn-action-cash-close" onclick="closeCashRegisterAction()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer">
+          <i data-lucide="lock" class="h-4 w-4"></i> Fechar Caixa
+        </button>
+        <button id="btn-action-recurring" onclick="openRecurringDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="plus" class="h-4 w-4"></i> Nova recorrência
+        </button>
+        <button id="btn-action-package" onclick="openPackageDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="plus" class="h-4 w-4"></i> Novo pacote
+        </button>
         <!-- Busca Global na tela interna -->
         <button id="btn-global-search-app" onclick="openGlobalSearch()" aria-label="Busca global" title="Busca Global (Ctrl+K)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer ml-1">
           <i data-lucide="search" class="w-5 h-5"></i>
@@ -1438,6 +1457,30 @@
 
     <!-- Barra de Navegação Rápida entre Módulos -->
     <nav id="app-quick-nav" class="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar"></nav>
+
+    <!-- Resumo do Caixa Diário (Etapa 3) -->
+    <div id="cash-summary-section" class="hidden mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+        <span class="text-xs uppercase tracking-wider text-slate-400">Status & Saldo do Turno</span>
+        <p id="cash-saldo-val" class="text-2xl font-semibold text-white mt-1">R$ 0,00</p>
+        <span id="cash-status-sub" class="text-xs text-slate-400 block mt-0.5">Caixa fechado</span>
+      </div>
+      <div class="bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+        <span class="text-xs uppercase tracking-wider text-slate-400">Entradas PIX</span>
+        <p id="cash-pix-val" class="text-2xl font-semibold text-white mt-1">R$ 0,00</p>
+        <span class="text-xs text-slate-400 block mt-0.5">Recebido no turno</span>
+      </div>
+      <div class="bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+        <span class="text-xs uppercase tracking-wider text-slate-400">Entradas Cartão</span>
+        <p id="cash-card-val" class="text-2xl font-semibold text-white mt-1">R$ 0,00</p>
+        <span class="text-xs text-slate-400 block mt-0.5">Crédito / Débito</span>
+      </div>
+      <div class="bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+        <span class="text-xs uppercase tracking-wider text-slate-400">Dinheiro / Sangrias</span>
+        <p id="cash-money-val" class="text-2xl font-semibold text-white mt-1">R$ 0,00</p>
+        <span id="cash-sangria-sub" class="text-xs text-slate-400 block mt-0.5">Sangrias/Saídas: R$ 0,00</span>
+      </div>
+    </div>
 
     <!-- Bloco de KPIs legado (oculto) -->
     <div id="app-dashboard-kpis" class="hidden"></div>
@@ -2271,6 +2314,20 @@
   <!-- ================= LÓGICA E ESTADO DA APLICAÇÃO ================= -->
   <script>
     const API_BASE = '/api/v1';
+    // Debounce de lucide.createIcons para evitar re-escaneamento repetido do DOM
+    if (typeof window !== 'undefined' && typeof lucide !== 'undefined' && !lucide.__debounced) {
+      const _origCreateIcons = lucide.createIcons.bind(lucide);
+      let _lucideRaf = null;
+      lucide.createIcons = function(opts) {
+        if (opts) return _origCreateIcons(opts);
+        if (_lucideRaf) return;
+        _lucideRaf = requestAnimationFrame(() => {
+          _lucideRaf = null;
+          _origCreateIcons();
+        });
+      };
+      lucide.__debounced = true;
+    }
     function escHtml(v) {
       return String(v == null ? '' : v)
         .replace(/&/g, '&amp;')
@@ -2359,9 +2416,13 @@
       { id: 4, name: "Limpeza de pele",    description: "Facial profunda",             duration: 75, price: 180 },
     ];
 
-    // Estado de Orçamentos e Estoque
+    // Estado de Orçamentos, Estoque, Retenção, Caixa, Recorrentes e Pacotes
     let quotes = [];
     let inventoryItems = [];
+    let retentionItems = [];
+    let cashRegisterData = { session: null, totals: {}, movements: [], history: [] };
+    let recurringEntries = [];
+    let clientPackages = [];
 
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
@@ -2715,10 +2776,13 @@
     async function syncWithBackend() {
       if (!token) return;
       try {
-        // Obter usuário logado + perfil (ADMIN / OPERATOR)
-        const meRes = await apiFetch('/auth/me');
-        if (meRes.ok) {
-          currentUser = await meRes.json();
+        // 1 único request consolidado (/operations/bootstrap) substituindo 15 chamadas separadas
+        const bootRes = await apiFetch('/operations/bootstrap');
+        if (!bootRes.ok) return;
+        const data = await bootRes.json();
+
+        if (data.me) {
+          currentUser = data.me;
           const roleTag = currentUser.role === 'ADMIN' ? 'Admin' : 'Operador';
           document.getElementById('header-user-name').textContent = currentUser.name;
           document.getElementById('header-user-sub').textContent = `${currentUser.tenant?.name || 'Empresa'} · ${roleTag} · sair`;
@@ -2726,34 +2790,22 @@
           applyRolePermissions();
         }
 
-        // Buscar módulos operacionais (permitidos para ADMIN e OPERATOR)
-        const [cRes, sRes, aRes, tRes, supRes, qRes, waRes, quoRes, invRes] = await Promise.all([
-          apiFetch('/customers/'),
-          apiFetch('/services/'),
-          apiFetch('/appointments/'),
-          apiFetch('/operations/team'),
-          apiFetch('/operations/suppliers'),
-          apiFetch('/operations/queue'),
-          apiFetch('/operations/whatsapp'),
-          apiFetch('/operations/quotes'),
-          apiFetch('/operations/inventory')
-        ]);
-
-        if (cRes.ok) customers = await cRes.json();
-        if (sRes.ok) services = await sRes.json();
-        if (tRes.ok) teamMembers = await tRes.json();
-        if (supRes.ok) suppliers = await supRes.json();
-        if (qRes.ok) queueItems = await qRes.json();
-        if (waRes.ok) whatsappReminders = await waRes.json();
-        if (quoRes.ok) quotes = await quoRes.json();
-        if (invRes.ok) {
-          inventoryItems = await invRes.json();
+        if (Array.isArray(data.customers)) customers = data.customers;
+        if (Array.isArray(data.services)) services = data.services;
+        if (Array.isArray(data.team)) teamMembers = data.team;
+        if (Array.isArray(data.suppliers)) suppliers = data.suppliers;
+        if (Array.isArray(data.queue)) queueItems = data.queue;
+        if (Array.isArray(data.whatsapp)) whatsappReminders = data.whatsapp;
+        if (Array.isArray(data.quotes)) quotes = data.quotes;
+        if (Array.isArray(data.inventory)) {
+          inventoryItems = data.inventory;
           rebuildStockNotifications();
         }
+        if (Array.isArray(data.retention)) retentionItems = data.retention;
+        if (Array.isArray(data.packages)) clientPackages = data.packages;
 
-        if (aRes.ok) {
-          const list = await aRes.json();
-          appointments = list.map(a => {
+        if (Array.isArray(data.appointments)) {
+          appointments = data.appointments.map(a => {
             const dt = new Date(a.start_time);
             const datePart = a.start_time ? a.start_time.split('T')[0] : '';
             return {
@@ -2764,33 +2816,29 @@
               service: a.service?.name || 'Serviço',
               duration: a.service?.duration_minutes || 0,
               price: a.service?.price || 0,
-              status: a.status.toLowerCase()
+              notes: a.notes || '',
+              status: (a.status || 'pending').toLowerCase()
             };
           });
+          rebuildOnlineBookingNotifications();
         }
 
-        // Módulos financeiros (somente ADMIN)
         if (isAdminUser()) {
-          const [fRes, gRes] = await Promise.all([
-            apiFetch('/financial/transactions'),
-            apiFetch('/operations/goal')
-          ]);
-          if (fRes.ok) {
-            const list = await fRes.json();
-            financial = list.map(t => ({
+          if (Array.isArray(data.financial)) {
+            financial = data.financial.map(t => ({
               id: t.id,
               type: t.type === 'INCOME' ? 'receita' : 'despesa',
               category: t.category,
               rawDate: t.due_date || '',
-              due: new Date(t.due_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+              due: t.due_date ? new Date(t.due_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '-',
               method: t.payment_method || '-',
               status: t.status === 'PAID' ? 'pago' : 'pendente',
               value: Number(t.amount)
             }));
           }
-          if (gRes.ok) {
-            monthlyGoal = await gRes.json();
-          }
+          if (data.goal) monthlyGoal = data.goal;
+          if (data.cash) cashRegisterData = data.cash;
+          if (Array.isArray(data.recurring)) recurringEntries = data.recurring;
         }
 
         updateStartTiles();
@@ -2938,7 +2986,7 @@
 
     // Navegação estilo Metro (Abre App View)
     function openApp(appId, filter = null) {
-      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team'];
+      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring'];
       if (!isAdminUser() && adminOnlyApps.includes(appId)) {
         showToast('Acesso restrito ao perfil Administrador.', 'error');
         return;
@@ -2969,7 +3017,11 @@
         'reports': 'Relatórios & Fechamento Contábil',
         'suppliers': 'Fornecedores & Parceiros',
         'quotes': 'Orçamentos & Propostas',
-        'inventory': 'Estoque & Insumos'
+        'inventory': 'Estoque & Insumos',
+        'retention': 'Pós-Venda & Retenção',
+        'cash': 'Caixa Diário & Fechamento',
+        'recurring': 'Contas & Mensalidades Recorrentes',
+        'packages': 'Pacotes & Sessões por Cliente'
       };
 
       document.getElementById('start-screen').classList.add('hidden');
@@ -3017,6 +3069,7 @@
 
       // Configuração dos botões de ação rápida no topo
       const btnActionAppt = document.getElementById('btn-action-appointment');
+      const btnActionBookingLink = document.getElementById('btn-action-booking-link');
       const btnActionTrx = document.getElementById('btn-action-transaction');
       const btnActionCust = document.getElementById('btn-action-customer');
       const btnActionSrv = document.getElementById('btn-action-service');
@@ -3029,8 +3082,15 @@
       const btnActionSup = document.getElementById('btn-action-supplier');
       const btnActionQuote = document.getElementById('btn-action-quote');
       const btnActionInv = document.getElementById('btn-action-inventory');
+      const btnActionCashOpen = document.getElementById('btn-action-cash-open');
+      const btnActionCashMove = document.getElementById('btn-action-cash-move');
+      const btnActionCashClose = document.getElementById('btn-action-cash-close');
+      const btnActionRec = document.getElementById('btn-action-recurring');
+      const btnActionPkg = document.getElementById('btn-action-package');
+      const cashSection = document.getElementById('cash-summary-section');
 
       if (btnActionAppt) btnActionAppt.classList.toggle('hidden', appId !== 'dashboard' && appId !== 'appointments');
+      if (btnActionBookingLink) btnActionBookingLink.classList.toggle('hidden', appId !== 'appointments');
       if (btnActionTrx) btnActionTrx.classList.toggle('hidden', appId !== 'financial' && appId !== 'saldo');
       if (btnActionCust) btnActionCust.classList.toggle('hidden', appId !== 'customers');
       if (btnActionSrv) btnActionSrv.classList.toggle('hidden', appId !== 'services');
@@ -3043,6 +3103,16 @@
       if (btnActionSup) btnActionSup.classList.toggle('hidden', appId !== 'suppliers');
       if (btnActionQuote) btnActionQuote.classList.toggle('hidden', appId !== 'quotes');
       if (btnActionInv) btnActionInv.classList.toggle('hidden', appId !== 'inventory');
+      const hasOpenCash = !!(cashRegisterData && cashRegisterData.session);
+      if (btnActionCashOpen) btnActionCashOpen.classList.toggle('hidden', appId !== 'cash' || hasOpenCash);
+      if (btnActionCashMove) btnActionCashMove.classList.toggle('hidden', appId !== 'cash' || !hasOpenCash);
+      if (btnActionCashClose) btnActionCashClose.classList.toggle('hidden', appId !== 'cash' || !hasOpenCash);
+      if (btnActionRec) btnActionRec.classList.toggle('hidden', appId !== 'recurring');
+      if (btnActionPkg) btnActionPkg.classList.toggle('hidden', appId !== 'packages');
+      if (cashSection) {
+        cashSection.classList.toggle('hidden', appId !== 'cash');
+        if (appId === 'cash') updateCashSummaryCards();
+      }
 
       // TEMA OBSIDIAN UNIFICADO PARA TODAS AS SESSÕES
       appView.className = 'min-h-screen bg-[#0A0D12] text-white px-4 sm:px-6 md:px-14 pt-6 md:pt-8 pb-28 metro-enter';
@@ -3109,6 +3179,18 @@
           } else if (appId === 'inventory') {
             document.getElementById('app-table-title').textContent = 'Controle de Estoque & Insumos';
             tableSubtitle.textContent = 'Saldo em tempo real com alerta automático no sino ao atingir o mínimo';
+          } else if (appId === 'retention') {
+            document.getElementById('app-table-title').textContent = 'Radar de Pós-Venda & Retenção';
+            tableSubtitle.textContent = 'Clientes inativos (30+ dias) e acompanhamento pós-atendimento em 1 clique no WhatsApp';
+          } else if (appId === 'cash') {
+            document.getElementById('app-table-title').textContent = 'Movimentações do Caixa Diário';
+            tableSubtitle.textContent = 'Abertura com troco, entradas, saídas, sangrias, suprimentos e fechamento do turno';
+          } else if (appId === 'recurring') {
+            document.getElementById('app-table-title').textContent = 'Contas & Mensalidades Recorrentes';
+            tableSubtitle.textContent = 'Cadastre 1 vez e gere os lançamentos mensais no Financeiro com 1 clique';
+          } else if (appId === 'packages') {
+            document.getElementById('app-table-title').textContent = 'Pacotes & Controle de Sessões';
+            tableSubtitle.textContent = 'Acompanhamento de sessões utilizadas e saldo restante por cliente';
           } else if (appId === 'saldo') {
             document.getElementById('app-table-title').textContent = 'Balanço de Movimentações';
             tableSubtitle.textContent = 'Demonstrativo consolidado de Receitas e Despesas';
@@ -3994,6 +4076,220 @@
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
                 <button onclick="openEditInventoryDialog(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">Editar</button>
                 ${isAdminUser() ? `<button onclick="deleteInventoryConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>` : ''}
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // 13. PÓS-VENDA & RETENÇÃO (WHATSAPP EM 1 CLIQUE)
+      else if (appId === 'retention') {
+        let listToRender = retentionItems;
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(r =>
+            (r.customer && r.customer.toLowerCase().includes(tableSearchTerm)) ||
+            (r.last_service && r.last_service.toLowerCase().includes(tableSearchTerm)) ||
+            (r.label && r.label.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} oportunidade(s) de retenção`;
+
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Cliente</th>
+            <th class="py-3 pr-4">WhatsApp</th>
+            <th class="py-3 pr-4">Oportunidade</th>
+            <th class="py-3 pr-4">Último Serviço</th>
+            <th class="py-3 pr-4">Última Data</th>
+            <th class="py-3 pr-4 text-right">Ação</th>
+          </tr>
+        `;
+
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">Nenhum cliente encontrado para pós-venda no momento.</td></tr>`;
+          return;
+        }
+
+        listToRender.forEach(r => {
+          const isInactive = r.category === 'inativo';
+          const badge = isInactive
+            ? `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-amber-500/15 text-amber-400 border-amber-500/30">${escHtml(r.label)}</span>`
+            : `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">${escHtml(r.label)}</span>`;
+          const rawId = `'${r.id}'`;
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4 font-medium text-white">${escHtml(r.customer)}</td>
+              <td class="py-3.5 pr-4 font-mono text-xs text-slate-300">${escHtml(r.phone || '—')}</td>
+              <td class="py-3.5 pr-4">${badge}</td>
+              <td class="py-3.5 pr-4 text-slate-300">${escHtml(r.last_service)}</td>
+              <td class="py-3.5 pr-4 text-slate-400 text-xs">${escHtml(r.last_date)}</td>
+              <td class="py-3.5 pr-4 text-right whitespace-nowrap">
+                <button onclick="sendRetentionWhatsApp(${rawId})" class="text-xs text-[#25D366] hover:underline font-medium">Enviar WhatsApp</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // 14. CAIXA DIÁRIO (ETAPA 3)
+      else if (appId === 'cash') {
+        const sess = cashRegisterData && cashRegisterData.session;
+        if (sess) {
+          const moves = cashRegisterData.movements || [];
+          if (counterEl) counterEl.textContent = `${moves.length} movimentação(ões) neste turno`;
+          thead.innerHTML = `
+            <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+              <th class="py-3 pr-4">Hora</th>
+              <th class="py-3 pr-4">Tipo</th>
+              <th class="py-3 pr-4">Descrição</th>
+              <th class="py-3 pr-4">Forma</th>
+              <th class="py-3 pr-4 text-right">Valor</th>
+            </tr>
+          `;
+          if (moves.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400">Caixa aberto com ${brl(sess.opening_balance)}. Nenhuma movimentação registrada ainda.</td></tr>`;
+            return;
+          }
+          const kindLabels = { entrada: 'Entrada', suprimento: 'Suprimento', saida: 'Saída', sangria: 'Sangria' };
+          moves.forEach(m => {
+            const isPos = m.kind === 'entrada' || m.kind === 'suprimento';
+            tbody.innerHTML += `
+              <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                <td class="py-3.5 pr-4 font-mono text-xs text-slate-400">${escHtml(m.time)}</td>
+                <td class="py-3.5 pr-4 text-xs font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${kindLabels[m.kind] || m.kind}</td>
+                <td class="py-3.5 pr-4 font-medium text-white">${escHtml(m.description)}</td>
+                <td class="py-3.5 pr-4 text-slate-300 text-xs">${escHtml(m.payment_method)}</td>
+                <td class="py-3.5 pr-4 text-right font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : '-'} ${brl(m.amount)}</td>
+              </tr>
+            `;
+          });
+        } else {
+          const hist = (cashRegisterData && cashRegisterData.history) || [];
+          if (counterEl) counterEl.textContent = `${hist.length} fechamento(s) anterior(es)`;
+          thead.innerHTML = `
+            <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+              <th class="py-3 pr-4">Responsável</th>
+              <th class="py-3 pr-4">Abertura</th>
+              <th class="py-3 pr-4">Fechamento</th>
+              <th class="py-3 pr-4 text-right">Troco Inicial</th>
+              <th class="py-3 pr-4 text-right">Saldo Final</th>
+            </tr>
+          `;
+          if (hist.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400">Caixa fechado. Clique em <strong>Abrir Caixa</strong> no topo para iniciar o turno do dia.</td></tr>`;
+            return;
+          }
+          hist.forEach(h => {
+            tbody.innerHTML += `
+              <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                <td class="py-3.5 pr-4 font-medium text-white">${escHtml(h.opened_by)}</td>
+                <td class="py-3.5 pr-4 text-xs text-slate-300">${escHtml(h.opened_at)}</td>
+                <td class="py-3.5 pr-4 text-xs text-slate-300">${escHtml(h.closed_at)}</td>
+                <td class="py-3.5 pr-4 text-right text-slate-300">${brl(h.opening_balance)}</td>
+                <td class="py-3.5 pr-4 text-right font-bold text-white">${brl(h.closing_balance)}</td>
+              </tr>
+            `;
+          });
+        }
+      }
+
+      // 15. CONTAS & MENSALIDADES RECORRENTES (ETAPA 4)
+      else if (appId === 'recurring') {
+        let listToRender = recurringEntries;
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(r =>
+            (r.title && r.title.toLowerCase().includes(tableSearchTerm)) ||
+            (r.customer_name && r.customer_name.toLowerCase().includes(tableSearchTerm)) ||
+            (r.category && r.category.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} recorrência(s) cadastrada(s)`;
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Tipo</th>
+            <th class="py-3 pr-4">Descrição / Plano</th>
+            <th class="py-3 pr-4">Cliente / Fornecedor</th>
+            <th class="py-3 pr-4 text-center">Dia Venc.</th>
+            <th class="py-3 pr-4">Último Gerado</th>
+            <th class="py-3 pr-4 text-right">Valor</th>
+            <th class="py-3 pr-4 text-right">Ações</th>
+          </tr>
+        `;
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Nenhuma conta ou mensalidade recorrente cadastrada.</td></tr>`;
+          return;
+        }
+        listToRender.forEach(r => {
+          const isInc = r.type === 'INCOME';
+          const rawId = `'${r.id}'`;
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4 text-xs font-semibold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? 'Receita' : 'Despesa'}</td>
+              <td class="py-3.5 pr-4 font-medium text-white">${escHtml(r.title)} <span class="block text-[11px] text-slate-400">${escHtml(r.category)} · ${escHtml(r.payment_method)}</span></td>
+              <td class="py-3.5 pr-4 text-slate-300">${escHtml(r.customer_name || '—')}</td>
+              <td class="py-3.5 pr-4 text-center font-mono text-xs text-white">Dia ${r.due_day}</td>
+              <td class="py-3.5 pr-4 text-xs text-slate-400">${escHtml(r.last_generated_month || 'Ainda não gerado')}</td>
+              <td class="py-3.5 pr-4 text-right font-bold text-white">${isInc ? '+' : '-'} ${brl(r.amount)}</td>
+              <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
+                <button onclick="generateRecurringAction(${rawId})" class="text-xs text-[#72A824] hover:underline font-medium">Gerar Mês</button>
+                <button onclick="deleteRecurringConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // 16. PACOTES & SESSÕES POR CLIENTE (ETAPA 5)
+      else if (appId === 'packages') {
+        let listToRender = clientPackages;
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(p =>
+            (p.customer_name && p.customer_name.toLowerCase().includes(tableSearchTerm)) ||
+            (p.service_name && p.service_name.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} pacote(s) cadastrado(s)`;
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Cliente</th>
+            <th class="py-3 pr-4">Serviço / Pacote</th>
+            <th class="py-3 pr-4 text-center">Sessões (Usadas / Total)</th>
+            <th class="py-3 pr-4">Validade</th>
+            <th class="py-3 pr-4">Status</th>
+            <th class="py-3 pr-4 text-right">Valor</th>
+            <th class="py-3 pr-4 text-right">Ações</th>
+          </tr>
+        `;
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Nenhum pacote de sessões cadastrado.</td></tr>`;
+          return;
+        }
+        listToRender.forEach(p => {
+          const rawId = `'${p.id}'`;
+          const pct = Math.min(100, Math.round((p.used_sessions / (p.total_sessions || 1)) * 100));
+          const done = p.remaining_sessions === 0;
+          const badge = done
+            ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">Concluído</span>'
+            : `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-sky-500/15 text-sky-400 border-sky-500/30">${p.remaining_sessions} restante(s)</span>`;
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4 font-medium text-white">${escHtml(p.customer_name)}</td>
+              <td class="py-3.5 pr-4 text-slate-300">${escHtml(p.service_name)}</td>
+              <td class="py-3.5 pr-4 text-center">
+                <div class="inline-flex items-center gap-2">
+                  <button onclick="consumePackageAction(${rawId}, -1)" class="w-6 h-6 rounded border border-white/15 bg-white/5 hover:bg-white/15 text-xs font-bold cursor-pointer">-</button>
+                  <span class="font-semibold text-white min-w-[58px]">${p.used_sessions} / ${p.total_sessions}</span>
+                  <button onclick="consumePackageAction(${rawId}, 1)" class="w-6 h-6 rounded border border-white/15 bg-white/5 hover:bg-white/15 text-xs font-bold cursor-pointer">+</button>
+                </div>
+                <div class="w-28 mx-auto bg-white/10 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                  <div class="bg-[#56A3C2] h-full rounded-full" style="width:${pct}%"></div>
+                </div>
+              </td>
+              <td class="py-3.5 pr-4 text-xs text-slate-400">${escHtml(p.expires_at || '—')}</td>
+              <td class="py-3.5 pr-4">${badge}</td>
+              <td class="py-3.5 pr-4 text-right font-bold text-white">${brl(p.total_price)}</td>
+              <td class="py-3.5 pr-4 text-right whitespace-nowrap">
+                ${isAdminUser() ? `<button onclick="deletePackageConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>` : '<span class="text-xs text-slate-500">—</span>'}
               </td>
             </tr>
           `;
@@ -5950,7 +6246,10 @@
         ...(isAdm ? [{ id: 'dashboard', label: 'Dashboard' }] : []),
         { id: 'appointments', label: 'Agenda' },
         ...(isAdm ? [{ id: 'financial', label: 'Financeiro' }] : []),
+        ...(isAdm ? [{ id: 'cash', label: 'Caixa' }] : []),
+        ...(isAdm ? [{ id: 'recurring', label: 'Recorrentes' }] : []),
         { id: 'quotes', label: 'Orçamentos' },
+        { id: 'packages', label: 'Pacotes' },
         { id: 'inventory', label: 'Estoque' },
         { id: 'queue', label: 'Fila' },
         { id: 'customers', label: 'Clientes' },
@@ -5958,6 +6257,7 @@
         { id: 'suppliers', label: 'Fornecedores' },
         { id: 'services', label: 'Serviços' },
         { id: 'whatsapp', label: 'WhatsApp' },
+        { id: 'retention', label: 'Retenção' },
         ...(isAdm ? [{ id: 'reports', label: 'DRE' }] : []),
       ];
       nav.innerHTML = items.map(it => {
@@ -6307,6 +6607,199 @@
       renderNotificationsList();
     }
 
+    // =========================================================================
+    // ETAPA 2: PÓS-VENDA & RETENÇÃO WHATSAPP
+    // =========================================================================
+    function sendRetentionWhatsApp(customerId) {
+      const item = retentionItems.find(r => r.id === customerId);
+      if (!item) return;
+      const digits = (item.phone || '').replace(/\D/g, '');
+      if (!digits) {
+        showToast('Cliente sem telefone/WhatsApp cadastrado.', 'error');
+        return;
+      }
+      const fullPhone = digits.startsWith('55') ? digits : ('55' + digits);
+      const url = `https://wa.me/${fullPhone}?text=${encodeURIComponent(item.suggested_message || '')}`;
+      window.open(url, '_blank');
+      showToast(`WhatsApp aberto para ${item.customer}!`, 'success');
+    }
+
+    // =========================================================================
+    // ETAPA 3: CONTROLE DE CAIXA DIÁRIO
+    // =========================================================================
+    function updateCashSummaryCards() {
+      const sess = cashRegisterData && cashRegisterData.session;
+      const t = (cashRegisterData && cashRegisterData.totals) || {};
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('cash-saldo-val', brl(t.saldo_atual || 0));
+      setTxt('cash-status-sub', sess ? `Aberto por ${sess.opened_by} (${sess.opened_at}) · Troco ${brl(sess.opening_balance)}` : 'Caixa fechado');
+      setTxt('cash-pix-val', brl(t.pix || 0));
+      setTxt('cash-card-val', brl(t.cartao || 0));
+      setTxt('cash-money-val', brl(t.dinheiro || 0));
+      setTxt('cash-sangria-sub', `Sangrias/Saídas: ${brl((t.sangria || 0) + (t.saida || 0))}`);
+      const hasOpen = !!sess;
+      const bOpen = document.getElementById('btn-action-cash-open');
+      const bMove = document.getElementById('btn-action-cash-move');
+      const bClose = document.getElementById('btn-action-cash-close');
+      if (currentApp === 'cash') {
+        if (bOpen) bOpen.classList.toggle('hidden', hasOpen);
+        if (bMove) bMove.classList.toggle('hidden', !hasOpen);
+        if (bClose) bClose.classList.toggle('hidden', !hasOpen);
+      }
+    }
+
+    async function openCashRegisterAction() {
+      const valStr = prompt('Informe o valor de troco inicial para abrir o caixa (R$):', '100.00');
+      if (valStr === null) return;
+      const opening = parseFloat(valStr.replace(',', '.')) || 0;
+      const res = await apiFetch('/operations/cash/open', { method: 'POST', body: JSON.stringify({ opening_balance: opening }) });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.detail || 'Erro ao abrir caixa.', 'error');
+        return;
+      }
+      cashRegisterData = await res.json();
+      updateCashSummaryCards();
+      renderAppTable('cash');
+      showToast('Caixa aberto com sucesso!', 'success');
+    }
+
+    function openCashMoveDialog() {
+      document.getElementById('form-cash-move').reset();
+      document.getElementById('modal-cash-move').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeCashMoveDialog() { document.getElementById('modal-cash-move').classList.add('hidden'); }
+
+    async function handleSaveCashMove(e) {
+      e.preventDefault();
+      const payload = {
+        kind: document.getElementById('cash-move-kind').value,
+        payment_method: document.getElementById('cash-move-method').value,
+        description: document.getElementById('cash-move-desc').value.trim(),
+        amount: parseFloat(document.getElementById('cash-move-amount').value || '0') || 0
+      };
+      const res = await apiFetch('/operations/cash/move', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao registrar movimentação.', 'error'); return; }
+      cashRegisterData = await res.json();
+      closeCashMoveDialog();
+      updateCashSummaryCards();
+      renderAppTable('cash');
+      showToast('Movimentação registrada no caixa!', 'success');
+    }
+
+    async function closeCashRegisterAction() {
+      if (!confirm('Confirma o fechamento do caixa deste turno?')) return;
+      const res = await apiFetch('/operations/cash/close', { method: 'POST', body: JSON.stringify({ notes: 'Fechamento normal' }) });
+      if (!res.ok) { showToast('Erro ao fechar caixa.', 'error'); return; }
+      cashRegisterData = await res.json();
+      updateCashSummaryCards();
+      renderAppTable('cash');
+      showToast('Caixa fechado com sucesso!', 'success');
+    }
+
+    // =========================================================================
+    // ETAPA 4: CONTAS & MENSALIDADES RECORRENTES
+    // =========================================================================
+    function openRecurringDialog() {
+      document.getElementById('form-recurring').reset();
+      document.getElementById('rec-due-day').value = '10';
+      document.getElementById('modal-recurring').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeRecurringDialog() { document.getElementById('modal-recurring').classList.add('hidden'); }
+
+    async function handleSaveRecurring(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('rec-title').value.trim(),
+        type: document.getElementById('rec-type').value,
+        category: document.getElementById('rec-category').value.trim() || 'Mensalidade',
+        customer_name: document.getElementById('rec-customer').value.trim(),
+        amount: parseFloat(document.getElementById('rec-amount').value || '0') || 0,
+        due_day: parseInt(document.getElementById('rec-due-day').value || '10', 10),
+        payment_method: document.getElementById('rec-method').value
+      };
+      const res = await apiFetch('/operations/recurring', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao salvar recorrência.', 'error'); return; }
+      recurringEntries.push(await res.json());
+      closeRecurringDialog();
+      if (currentApp === 'recurring') renderAppTable('recurring');
+      showToast('Recorrência cadastrada!', 'success');
+    }
+
+    async function generateRecurringAction(id) {
+      const res = await apiFetch(`/operations/recurring/${id}/generate`, { method: 'POST' });
+      if (!res.ok) { showToast('Erro ao gerar lançamento do mês.', 'error'); return; }
+      const data = await res.json();
+      recurringEntries = recurringEntries.map(x => x.id === id ? data.recurring : x);
+      await syncWithBackend();
+      if (currentApp === 'recurring') renderAppTable('recurring');
+      showToast('Lançamento do mês gerado automaticamente no Financeiro!', 'success');
+    }
+
+    async function deleteRecurringConfirm(id) {
+      if (!confirm('Excluir esta recorrência?')) return;
+      const res = await apiFetch(`/operations/recurring/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        recurringEntries = recurringEntries.filter(x => x.id !== id);
+        if (currentApp === 'recurring') renderAppTable('recurring');
+        showToast('Recorrência removida.', 'info');
+      }
+    }
+
+    // =========================================================================
+    // ETAPA 5: PACOTES & SESSÕES POR CLIENTE
+    // =========================================================================
+    function openPackageDialog() {
+      document.getElementById('form-package').reset();
+      document.getElementById('pkg-total').value = '10';
+      document.getElementById('pkg-used').value = '0';
+      const cList = document.getElementById('pkg-customer-list');
+      if (cList) cList.innerHTML = customers.map(c => `<option value="${escHtml(c.name)}">`).join('');
+      const sList = document.getElementById('pkg-service-list');
+      if (sList) sList.innerHTML = services.map(s => `<option value="${escHtml(s.name)}">`).join('');
+      document.getElementById('modal-package').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closePackageDialog() { document.getElementById('modal-package').classList.add('hidden'); }
+
+    async function handleSavePackage(e) {
+      e.preventDefault();
+      const payload = {
+        customer_name: document.getElementById('pkg-customer').value.trim(),
+        service_name: document.getElementById('pkg-service').value.trim(),
+        total_sessions: parseInt(document.getElementById('pkg-total').value || '10', 10),
+        used_sessions: parseInt(document.getElementById('pkg-used').value || '0', 10),
+        total_price: parseFloat(document.getElementById('pkg-price').value || '0') || 0,
+        expires_at: document.getElementById('pkg-expires').value
+      };
+      const res = await apiFetch('/operations/packages', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao salvar pacote.', 'error'); return; }
+      clientPackages.unshift(await res.json());
+      closePackageDialog();
+      if (currentApp === 'packages') renderAppTable('packages');
+      showToast('Pacote cadastrado com sucesso!', 'success');
+    }
+
+    async function consumePackageAction(id, delta) {
+      const res = await apiFetch(`/operations/packages/${id}/consume`, { method: 'PATCH', body: JSON.stringify({ delta }) });
+      if (!res.ok) return;
+      const updated = await res.json();
+      clientPackages = clientPackages.map(x => x.id === id ? updated : x);
+      if (currentApp === 'packages') renderAppTable('packages');
+    }
+
+    async function deletePackageConfirm(id) {
+      if (!confirm('Excluir este pacote?')) return;
+      const res = await apiFetch(`/operations/packages/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        clientPackages = clientPackages.filter(x => x.id !== id);
+        if (currentApp === 'packages') renderAppTable('packages');
+        showToast('Pacote excluído.', 'info');
+      }
+    }
+
     function openInventoryDialog() {
       editingInventoryId = null;
       document.getElementById('inv-modal-title').textContent = 'Novo Item de Estoque';
@@ -6438,6 +6931,10 @@
         ...(isAdm ? [{ label: 'Equipe & Profissionais', sub: 'Escala, comissões e acessos', app: 'team' }] : []),
         { label: 'Fornecedores', sub: 'Parceiros comerciais', app: 'suppliers' },
         { label: 'Serviços', sub: 'Catálogo e tabela de preços', app: 'services' },
+        { label: 'Pós-Venda & Retenção', sub: 'Clientes inativos e retorno via WhatsApp', app: 'retention' },
+        ...(isAdm ? [{ label: 'Caixa Diário', sub: 'Abertura, movimentações e fechamento do dia', app: 'cash' }] : []),
+        ...(isAdm ? [{ label: 'Contas Recorrentes', sub: 'Mensalidades e despesas fixas', app: 'recurring' }] : []),
+        { label: 'Pacotes & Sessões', sub: 'Saldo de sessões por cliente', app: 'packages' },
       ];
 
       if (!q) {
@@ -6515,6 +7012,233 @@
         closeGlobalSearch();
       }
     });
+
+    // =========================================================================
+    // ETAPA 1: LINK PÚBLICO DE AUTO-AGENDAMENTO (/agendar) + AVISO NO SINO
+    // =========================================================================
+    function copyPublicBookingLink() {
+      const slug = (currentUser && currentUser.tenant && currentUser.tenant.slug) ? '/' + currentUser.tenant.slug : '';
+      const url = window.location.origin + '/agendar' + slug;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Link de auto-agendamento copiado! Abrindo prévia...', 'success');
+        }).catch(() => {});
+      }
+      window.open(url, '_blank');
+    }
+
+    function rebuildOnlineBookingNotifications() {
+      systemNotifications = systemNotifications.filter(n => n.type !== 'online_booking');
+      const onlinePending = (appointments || []).filter(a => (a.status === 'pendente' || a.status === 'pending') && (a.notes || '').includes('Agendamento Online'));
+      onlinePending.slice(0, 5).forEach((a, idx) => {
+        systemNotifications.unshift({
+          id: 8500 + idx,
+          type: 'online_booking',
+          icon: 'calendar-plus',
+          iconBg: 'bg-sky-500/15 text-sky-400',
+          title: `Novo agendamento online: ${a.customer}`,
+          message: `${a.service} em ${a.date} às ${a.time} aguardando confirmação.`,
+          time: 'Auto-agendamento',
+          read: false,
+          actionApp: 'appointments'
+        });
+      });
+      updateNotificationBadges();
+      renderNotificationsList();
+    }
+
+    // =========================================================================
+    // ETAPA 2: PÓS-VENDA & RETENÇÃO WHATSAPP
+    // =========================================================================
+    function sendRetentionWhatsApp(customerId) {
+      const item = retentionItems.find(r => r.id === customerId);
+      if (!item) return;
+      const digits = (item.phone || '').replace(/\D/g, '');
+      if (!digits) {
+        showToast('Cliente sem telefone/WhatsApp cadastrado.', 'error');
+        return;
+      }
+      const fullPhone = digits.startsWith('55') ? digits : ('55' + digits);
+      const url = `https://wa.me/${fullPhone}?text=${encodeURIComponent(item.suggested_message || '')}`;
+      window.open(url, '_blank');
+      showToast(`WhatsApp aberto para ${item.customer}!`, 'success');
+    }
+
+    // =========================================================================
+    // ETAPA 3: CONTROLE DE CAIXA DIÁRIO
+    // =========================================================================
+    function updateCashSummaryCards() {
+      const sess = cashRegisterData && cashRegisterData.session;
+      const t = (cashRegisterData && cashRegisterData.totals) || {};
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('cash-saldo-val', brl(t.saldo_atual || 0));
+      setTxt('cash-status-sub', sess ? `Aberto por ${sess.opened_by} (${sess.opened_at}) · Troco ${brl(sess.opening_balance)}` : 'Caixa fechado');
+      setTxt('cash-pix-val', brl(t.pix || 0));
+      setTxt('cash-card-val', brl(t.cartao || 0));
+      setTxt('cash-money-val', brl(t.dinheiro || 0));
+      setTxt('cash-sangria-sub', `Sangrias/Saídas: ${brl((t.sangria || 0) + (t.saida || 0))}`);
+      const hasOpen = !!sess;
+      const bOpen = document.getElementById('btn-action-cash-open');
+      const bMove = document.getElementById('btn-action-cash-move');
+      const bClose = document.getElementById('btn-action-cash-close');
+      if (currentApp === 'cash') {
+        if (bOpen) bOpen.classList.toggle('hidden', hasOpen);
+        if (bMove) bMove.classList.toggle('hidden', !hasOpen);
+        if (bClose) bClose.classList.toggle('hidden', !hasOpen);
+      }
+    }
+
+    async function openCashRegisterAction() {
+      const valStr = prompt('Informe o valor de troco inicial para abrir o caixa (R$):', '100.00');
+      if (valStr === null) return;
+      const opening = parseFloat(valStr.replace(',', '.')) || 0;
+      const res = await apiFetch('/operations/cash/open', { method: 'POST', body: JSON.stringify({ opening_balance: opening }) });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.detail || 'Erro ao abrir caixa.', 'error');
+        return;
+      }
+      cashRegisterData = await res.json();
+      updateCashSummaryCards();
+      renderAppTable('cash');
+      showToast('Caixa aberto com sucesso!', 'success');
+    }
+
+    function openCashMoveDialog() {
+      document.getElementById('form-cash-move').reset();
+      document.getElementById('modal-cash-move').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeCashMoveDialog() { document.getElementById('modal-cash-move').classList.add('hidden'); }
+
+    async function handleSaveCashMove(e) {
+      e.preventDefault();
+      const payload = {
+        kind: document.getElementById('cash-move-kind').value,
+        payment_method: document.getElementById('cash-move-method').value,
+        description: document.getElementById('cash-move-desc').value.trim(),
+        amount: parseFloat(document.getElementById('cash-move-amount').value || '0') || 0
+      };
+      const res = await apiFetch('/operations/cash/move', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao registrar movimentação.', 'error'); return; }
+      cashRegisterData = await res.json();
+      closeCashMoveDialog();
+      updateCashSummaryCards();
+      renderAppTable('cash');
+      showToast('Movimentação registrada no caixa!', 'success');
+    }
+
+    async function closeCashRegisterAction() {
+      if (!confirm('Confirma o fechamento do caixa deste turno?')) return;
+      const res = await apiFetch('/operations/cash/close', { method: 'POST', body: JSON.stringify({ notes: 'Fechamento normal' }) });
+      if (!res.ok) { showToast('Erro ao fechar caixa.', 'error'); return; }
+      cashRegisterData = await res.json();
+      updateCashSummaryCards();
+      renderAppTable('cash');
+      showToast('Caixa fechado com sucesso!', 'success');
+    }
+
+    // =========================================================================
+    // ETAPA 4: CONTAS & MENSALIDADES RECORRENTES
+    // =========================================================================
+    function openRecurringDialog() {
+      document.getElementById('form-recurring').reset();
+      document.getElementById('rec-due-day').value = '10';
+      document.getElementById('modal-recurring').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeRecurringDialog() { document.getElementById('modal-recurring').classList.add('hidden'); }
+
+    async function handleSaveRecurring(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('rec-title').value.trim(),
+        type: document.getElementById('rec-type').value,
+        category: document.getElementById('rec-category').value.trim() || 'Mensalidade',
+        customer_name: document.getElementById('rec-customer').value.trim(),
+        amount: parseFloat(document.getElementById('rec-amount').value || '0') || 0,
+        due_day: parseInt(document.getElementById('rec-due-day').value || '10', 10),
+        payment_method: document.getElementById('rec-method').value
+      };
+      const res = await apiFetch('/operations/recurring', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao salvar recorrência.', 'error'); return; }
+      recurringEntries.push(await res.json());
+      closeRecurringDialog();
+      if (currentApp === 'recurring') renderAppTable('recurring');
+      showToast('Recorrência cadastrada!', 'success');
+    }
+
+    async function generateRecurringAction(id) {
+      const res = await apiFetch(`/operations/recurring/${id}/generate`, { method: 'POST' });
+      if (!res.ok) { showToast('Erro ao gerar lançamento do mês.', 'error'); return; }
+      const data = await res.json();
+      recurringEntries = recurringEntries.map(x => x.id === id ? data.recurring : x);
+      await syncWithBackend();
+      if (currentApp === 'recurring') renderAppTable('recurring');
+      showToast('Lançamento do mês gerado automaticamente no Financeiro!', 'success');
+    }
+
+    async function deleteRecurringConfirm(id) {
+      if (!confirm('Excluir esta recorrência?')) return;
+      const res = await apiFetch(`/operations/recurring/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        recurringEntries = recurringEntries.filter(x => x.id !== id);
+        if (currentApp === 'recurring') renderAppTable('recurring');
+        showToast('Recorrência removida.', 'info');
+      }
+    }
+
+    // =========================================================================
+    // ETAPA 5: PACOTES & SESSÕES POR CLIENTE
+    // =========================================================================
+    function openPackageDialog() {
+      document.getElementById('form-package').reset();
+      document.getElementById('pkg-total').value = '10';
+      document.getElementById('pkg-used').value = '0';
+      const cList = document.getElementById('pkg-customer-list');
+      if (cList) cList.innerHTML = customers.map(c => `<option value="${escHtml(c.name)}">`).join('');
+      const sList = document.getElementById('pkg-service-list');
+      if (sList) sList.innerHTML = services.map(s => `<option value="${escHtml(s.name)}">`).join('');
+      document.getElementById('modal-package').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closePackageDialog() { document.getElementById('modal-package').classList.add('hidden'); }
+
+    async function handleSavePackage(e) {
+      e.preventDefault();
+      const payload = {
+        customer_name: document.getElementById('pkg-customer').value.trim(),
+        service_name: document.getElementById('pkg-service').value.trim(),
+        total_sessions: parseInt(document.getElementById('pkg-total').value || '10', 10),
+        used_sessions: parseInt(document.getElementById('pkg-used').value || '0', 10),
+        total_price: parseFloat(document.getElementById('pkg-price').value || '0') || 0,
+        expires_at: document.getElementById('pkg-expires').value
+      };
+      const res = await apiFetch('/operations/packages', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao salvar pacote.', 'error'); return; }
+      clientPackages.unshift(await res.json());
+      closePackageDialog();
+      if (currentApp === 'packages') renderAppTable('packages');
+      showToast('Pacote cadastrado com sucesso!', 'success');
+    }
+
+    async function consumePackageAction(id, delta) {
+      const res = await apiFetch(`/operations/packages/${id}/consume`, { method: 'PATCH', body: JSON.stringify({ delta }) });
+      if (!res.ok) return;
+      const updated = await res.json();
+      clientPackages = clientPackages.map(x => x.id === id ? updated : x);
+      if (currentApp === 'packages') renderAppTable('packages');
+    }
+
+    async function deletePackageConfirm(id) {
+      if (!confirm('Excluir este pacote?')) return;
+      const res = await apiFetch(`/operations/packages/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        clientPackages = clientPackages.filter(x => x.id !== id);
+        if (currentApp === 'packages') renderAppTable('packages');
+        showToast('Pacote excluído.', 'info');
+      }
+    }
 
 </script>
 
@@ -6784,6 +7508,149 @@
         <div class="flex items-center justify-end gap-3 pt-4">
           <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Salvar Item</button>
           <button type="button" onclick="closeInventoryDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MOVIMENTAR CAIXA DIÁRIO ================= -->
+  <div id="modal-cash-move" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-md bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-normal text-white tracking-tight">Movimentar Caixa</h3>
+        <button type="button" onclick="closeCashMoveDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form id="form-cash-move" onsubmit="handleSaveCashMove(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">TIPO</label>
+            <select id="cash-move-kind" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+              <option value="entrada">Entrada</option>
+              <option value="suprimento">Suprimento (+)</option>
+              <option value="saida">Saída (-)</option>
+              <option value="sangria">Sangria (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">FORMA</label>
+            <select id="cash-move-method" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+              <option value="PIX">PIX</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">DESCRIÇÃO *</label>
+          <input id="cash-move-desc" type="text" required placeholder="Ex: Pagamento atendimento / Troco" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">VALOR (R$) *</label>
+          <input id="cash-move-amount" type="number" step="0.01" min="0.01" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Registrar</button>
+          <button type="button" onclick="closeCashMoveDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CONTA / MENSALIDADE RECORRENTE ================= -->
+  <div id="modal-recurring" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-normal text-white tracking-tight">Nova Conta / Mensalidade Recorrente</h3>
+        <button type="button" onclick="closeRecurringDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form id="form-recurring" onsubmit="handleSaveRecurring(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">TIPO</label>
+            <select id="rec-type" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+              <option value="INCOME">Receita / Mensalidade</option>
+              <option value="EXPENSE">Despesa Fixa</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CATEGORIA</label>
+            <input id="rec-category" type="text" placeholder="Mensalidades, Aluguel..." class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">DESCRIÇÃO / PLANO *</label>
+          <input id="rec-title" type="text" required placeholder="Ex: Plano Mensal VIP / Aluguel" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CLIENTE / FORNECEDOR</label>
+          <input id="rec-customer" type="text" placeholder="Opcional" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">VALOR (R$) *</label>
+            <input id="rec-amount" type="number" step="0.01" min="0.01" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">DIA VENC.</label>
+            <input id="rec-due-day" type="number" min="1" max="28" value="10" required class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">FORMA</label>
+            <select id="rec-method" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+              <option value="PIX">PIX</option>
+              <option value="BOLETO">Boleto</option>
+              <option value="CARTAO">Cartão</option>
+              <option value="DEBITO">Débito</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Salvar Recorrência</button>
+          <button type="button" onclick="closeRecurringDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PACOTE / SESSÕES ================= -->
+  <div id="modal-package" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-normal text-white tracking-tight">Novo Pacote de Sessões</h3>
+        <button type="button" onclick="closePackageDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form id="form-package" onsubmit="handleSavePackage(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">CLIENTE *</label>
+          <input id="pkg-customer" list="pkg-customer-list" type="text" required placeholder="Nome do cliente" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          <datalist id="pkg-customer-list"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">SERVIÇO / PACOTE *</label>
+          <input id="pkg-service" list="pkg-service-list" type="text" required placeholder="Ex: Pacote 10 Sessões" class="w-full bg-white text-slate-900 px-3.5 py-2.5 rounded-lg text-sm outline-none">
+          <datalist id="pkg-service-list"></datalist>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">SESSÕES</label>
+            <input id="pkg-total" type="number" min="1" value="10" required class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">JÁ USADAS</label>
+            <input id="pkg-used" type="number" min="0" value="0" required class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">VALOR (R$)</label>
+            <input id="pkg-price" type="number" step="0.01" min="0" value="0" class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-semibold text-white mb-1.5">VALIDADE</label>
+            <input id="pkg-expires" type="date" class="w-full bg-white text-slate-900 px-3 py-2.5 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-4">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Salvar Pacote</button>
+          <button type="button" onclick="closePackageDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
         </div>
       </form>
     </div>

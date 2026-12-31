@@ -107,3 +107,63 @@ class InventoryItem(Base):
     supplier_name = Column(String(160), nullable=True)
     status = Column(String(30), nullable=False, default="ativo")
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class CashRegisterSession(Base):
+    __tablename__ = "cash_register_sessions"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    opened_by = Column(String(120), nullable=False, default="Administrador")
+    opened_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    closed_at = Column(DateTime, nullable=True)
+    opening_balance = Column(Numeric(12, 2), nullable=False, default=0)
+    closing_balance = Column(Numeric(12, 2), nullable=True)
+    status = Column(String(20), nullable=False, default="aberto")  # aberto, fechado
+    notes = Column(Text, nullable=True)
+
+
+class CashMovement(Base):
+    __tablename__ = "cash_movements"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    session_id = Column(String(36), ForeignKey("cash_register_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind = Column(String(20), nullable=False, default="entrada")  # entrada, saida, sangria, suprimento
+    payment_method = Column(String(30), nullable=False, default="PIX")
+    description = Column(String(200), nullable=False)
+    amount = Column(Numeric(12, 2), nullable=False, default=0)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class RecurringEntry(Base):
+    __tablename__ = "recurring_entries"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(180), nullable=False)
+    type = Column(String(20), nullable=False, default="INCOME")  # INCOME, EXPENSE
+    category = Column(String(120), nullable=False, default="Mensalidade")
+    customer_name = Column(String(160), nullable=True)
+    amount = Column(Numeric(12, 2), nullable=False, default=0)
+    due_day = Column(Integer, nullable=False, default=10)
+    payment_method = Column(String(30), nullable=False, default="PIX")
+    status = Column(String(20), nullable=False, default="ativo")  # ativo, pausado
+    last_generated_month = Column(String(10), nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class ClientPackage(Base):
+    __tablename__ = "client_packages"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    customer_name = Column(String(160), nullable=False)
+    service_name = Column(String(180), nullable=False)
+    total_sessions = Column(Integer, nullable=False, default=10)
+    used_sessions = Column(Integer, nullable=False, default=0)
+    total_price = Column(Numeric(12, 2), nullable=False, default=0)
+    expires_at = Column(String(20), nullable=True)
+    status = Column(String(20), nullable=False, default="ativo")  # ativo, concluido
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

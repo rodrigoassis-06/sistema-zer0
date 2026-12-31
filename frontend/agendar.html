@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendamento Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: "Inter", system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#F4F3EF] text-[#2B2A29] min-h-screen flex flex-col">
+
+  <!-- Cabeçalho -->
+  <header class="bg-white border-b border-[#E5E2DA] px-4 sm:px-6 py-4">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 id="pub-company-name" class="text-lg sm:text-xl font-semibold text-[#2B2A29]">Agendamento Online</h1>
+        <p class="text-xs text-[#6E6B65]">Escolha o serviço, a data e o melhor horário disponível</p>
+      </div>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#F4F3EF] border border-[#E5E2DA] text-[#3A3A3A]">Online 24h</span>
+    </div>
+  </header>
+
+  <!-- Conteúdo -->
+  <main class="flex-1 px-4 sm:px-6 py-6 sm:py-8">
+    <div class="max-w-2xl mx-auto">
+
+      <div id="pub-alert" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm"></div>
+
+      <!-- Fluxo de Agendamento -->
+      <div id="booking-flow" class="space-y-5">
+
+        <!-- Passo 1: Serviço -->
+        <section class="bg-white border border-[#E5E2DA] rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-full bg-[#3A3A3A] text-white text-xs font-semibold flex items-center justify-center">1</span>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-[#2B2A29]">Escolha o serviço</h2>
+          </div>
+          <div id="pub-services-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="text-xs text-[#6E6B65]">Carregando serviços...</div>
+          </div>
+        </section>
+
+        <!-- Passo 2: Data e Horário -->
+        <section class="bg-white border border-[#E5E2DA] rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-full bg-[#3A3A3A] text-white text-xs font-semibold flex items-center justify-center">2</span>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-[#2B2A29]">Data e horário livre</h2>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs font-medium text-[#6E6B65] mb-1">Selecione a data</label>
+            <input id="pub-date" type="date" onchange="loadAvailableSlots()" class="w-full sm:w-60 bg-[#F4F3EF] border border-[#E5E2DA] rounded-xl px-3.5 py-2.5 text-sm text-[#2B2A29] outline-none focus:border-[#56A3C2]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E6B65] mb-2">Horários disponíveis</label>
+            <div id="pub-slots-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              <p class="col-span-full text-xs text-[#6E6B65]">Selecione um serviço e uma data para ver os horários.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Passo 3: Seus Dados -->
+        <section class="bg-white border border-[#E5E2DA] rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-full bg-[#3A3A3A] text-white text-xs font-semibold flex items-center justify-center">3</span>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-[#2B2A29]">Seus dados para confirmação</h2>
+          </div>
+          <form id="pub-booking-form" onsubmit="submitPublicBooking(event)" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[#6E6B65] mb-1">Nome completo *</label>
+                <input id="pub-name" type="text" required placeholder="Seu nome" class="w-full bg-[#F4F3EF] border border-[#E5E2DA] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#56A3C2]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#6E6B65] mb-1">WhatsApp *</label>
+                <input id="pub-phone" type="tel" required placeholder="(11) 99999-9999" class="w-full bg-[#F4F3EF] border border-[#E5E2DA] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#56A3C2]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-[#6E6B65] mb-1">E-mail (opcional)</label>
+                <input id="pub-email" type="email" placeholder="voce@email.com" class="w-full bg-[#F4F3EF] border border-[#E5E2DA] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#56A3C2]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#6E6B65] mb-1">Observação (opcional)</label>
+                <input id="pub-notes" type="text" placeholder="Alguma preferência?" class="w-full bg-[#F4F3EF] border border-[#E5E2DA] rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[#56A3C2]" />
+              </div>
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <div id="pub-summary-line" class="text-xs text-[#6E6B65]">Selecione serviço e horário acima.</div>
+              <button id="pub-submit-btn" type="submit" class="bg-[#3A3A3A] hover:bg-[#2B2A29] text-white font-medium px-6 py-3 rounded-xl text-sm transition-colors cursor-pointer shrink-0">
+                Confirmar Agendamento
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </div>
+
+      <!-- Tela de Sucesso -->
+      <div id="booking-success" class="hidden bg-white border border-[#E5E2DA] rounded-2xl p-8 text-center shadow-sm space-y-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-xl font-semibold text-[#2B2A29]">Agendamento solicitado com sucesso</h2>
+        <p class="text-sm text-[#6E6B65]">Recebemos sua reserva e nossa equipe entrará em contato para confirmar.</p>
+        <div id="pub-success-details" class="max-w-sm mx-auto bg-[#F4F3EF] border border-[#E5E2DA] rounded-xl p-4 text-left text-sm space-y-1.5"></div>
+        <div class="pt-2">
+          <button onclick="resetPublicBooking()" class="px-5 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2B2A29] text-white text-sm font-medium cursor-pointer">
+            Fazer outro agendamento
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function brl(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const tenantSlug = pathParts.length >= 2 && pathParts[0] === 'agendar' ? pathParts[1] : '';
+    let pubServices = [];
+    let selectedServiceId = null;
+    let selectedTime = null;
+
+    function showAlert(msg) {
+      const el = document.getElementById('pub-alert');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSummary() {
+      const el = document.getElementById('pub-summary-line');
+      const srv = pubServices.find(s => s.id === selectedServiceId);
+      const dt = document.getElementById('pub-date').value;
+      if (!srv || !selectedTime) {
+        el.textContent = 'Selecione serviço e horário acima.';
+        return;
+      }
+      el.innerHTML = `<strong>${esc(srv.name)}</strong> · ${esc(dt)} às <strong>${esc(selectedTime)}</strong> (${brl(srv.price)})`;
+    }
+
+    function selectService(id) {
+      selectedServiceId = id;
+      selectedTime = null;
+      renderServices();
+      loadAvailableSlots();
+      updateSummary();
+    }
+
+    function selectSlot(slot) {
+      selectedTime = slot;
+      document.querySelectorAll('.slot-btn').forEach(b => {
+        const active = b.dataset.slot === slot;
+        b.className = active
+          ? 'slot-btn py-2 px-3 rounded-xl text-xs font-semibold bg-[#56A3C2] text-white border border-[#4893B1] cursor-pointer'
+          : 'slot-btn py-2 px-3 rounded-xl text-xs font-medium bg-[#F4F3EF] hover:bg-[#E8E5DD] text-[#2B2A29] border border-[#E5E2DA] cursor-pointer';
+      });
+      updateSummary();
+    }
+
+    function renderServices() {
+      const box = document.getElementById('pub-services-list');
+      if (!pubServices.length) {
+        box.innerHTML = '<p class="text-xs text-[#6E6B65]">Nenhum serviço disponível no momento.</p>';
+        return;
+      }
+      box.innerHTML = pubServices.map(s => {
+        const active = s.id === selectedServiceId;
+        const cls = active
+          ? 'border-2 border-[#56A3C2] bg-[#56A3C2]/10'
+          : 'border border-[#E5E2DA] bg-[#F4F3EF]/60 hover:bg-[#ECEAE3]';
+        return `
+          <button type="button" onclick="selectService('${esc(s.id)}')" class="text-left p-3.5 rounded-xl transition-all cursor-pointer ${cls}">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-semibold text-sm text-[#2B2A29]">${esc(s.name)}</span>
+              <span class="text-xs font-bold text-[#3A3A3A] shrink-0">${brl(s.price)}</span>
+            </div>
+            <p class="text-xs text-[#6E6B65] mt-1">${s.duration_minutes} min${s.description ? ' · ' + esc(s.description) : ''}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function loadAvailableSlots() {
+      const dt = document.getElementById('pub-date').value;
+      const grid = document.getElementById('pub-slots-grid');
+      if (!dt || !selectedServiceId) return;
+      grid.innerHTML = '<p class="col-span-full text-xs text-[#6E6B65]">Consultando horários livres...</p>';
+      try {
+        const q = new URLSearchParams({ date: dt, service_id: selectedServiceId });
+        if (tenantSlug) q.set('slug', tenantSlug);
+        const res = await fetch('/api/v1/public/booking/slots?' + q.toString());
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Erro ao buscar horários');
+        if (!data.slots || !data.slots.length) {
+          grid.innerHTML = '<p class="col-span-full text-xs text-[#6E6B65]">Nenhum horário livre nesta data. Escolha outro dia.</p>';
+          return;
+        }
+        grid.innerHTML = data.slots.map(t => `
+          <button type="button" data-slot="${esc(t)}" onclick="selectSlot('${esc(t)}')" class="slot-btn py-2 px-3 rounded-xl text-xs font-medium bg-[#F4F3EF] hover:bg-[#E8E5DD] text-[#2B2A29] border border-[#E5E2DA] cursor-pointer">${esc(t)}</button>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-rose-600">${esc(err.message)}</p>`;
+      }
+    }
+
+    async function submitPublicBooking(e) {
+      e.preventDefault();
+      showAlert('');
+      if (!selectedServiceId) return showAlert('Selecione um serviço no Passo 1.');
+      if (!selectedTime) return showAlert('Selecione um horário livre no Passo 2.');
+      const btn = document.getElementById('pub-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Agendando...';
+      try {
+        const res = await fetch('/api/v1/public/booking/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug: tenantSlug || null,
+            service_id: selectedServiceId,
+            date: document.getElementById('pub-date').value,
+            time: selectedTime,
+            customer_name: document.getElementById('pub-name').value.trim(),
+            customer_phone: document.getElementById('pub-phone').value.trim(),
+            customer_email: document.getElementById('pub-email').value.trim(),
+            notes: document.getElementById('pub-notes').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Não foi possível concluir o agendamento.');
+        document.getElementById('booking-flow').classList.add('hidden');
+        document.getElementById('booking-success').classList.remove('hidden');
+        document.getElementById('pub-success-details').innerHTML = `
+          <div><strong>Protocolo:</strong> #${esc(data.protocol)}</div>
+          <div><strong>Serviço:</strong> ${esc(data.service_name)} (${brl(data.price)})</div>
+          <div><strong>Data e hora:</strong> ${esc(data.date)} às ${esc(data.time)}</div>
+          <div><strong>Cliente:</strong> ${esc(data.customer_name)}</div>
+        `;
+        lucide.createIcons();
+      } catch (err) {
+        showAlert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Agendamento';
+      }
+    }
+
+    function resetPublicBooking() {
+      selectedTime = null;
+      document.getElementById('pub-booking-form').reset();
+      document.getElementById('booking-success').classList.add('hidden');
+      document.getElementById('booking-flow').classList.remove('hidden');
+      loadAvailableSlots();
+      updateSummary();
+    }
+
+    (async function init() {
+      const todayIso = new Date().toISOString().split('T')[0];
+      const dtInp = document.getElementById('pub-date');
+      dtInp.min = todayIso;
+      dtInp.value = todayIso;
+      try {
+        const q = tenantSlug ? ('?slug=' + encodeURIComponent(tenantSlug)) : '';
+        const res = await fetch('/api/v1/public/booking/info' + q);
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById('pub-company-name').textContent = data.company_name + ' · Agendamento Online';
+          document.title = 'Agendar · ' + data.company_name;
+          pubServices = data.services || [];
+          if (pubServices.length) selectedServiceId = pubServices[0].id;
+          renderServices();
+          loadAvailableSlots();
+        }
+      } catch (e) {
+        showAlert('Não foi possível carregar os serviços agora.');
+      }
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

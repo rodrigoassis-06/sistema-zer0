@@ -1,6 +1,7 @@
 import os
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from app.core.config import settings
@@ -34,6 +35,8 @@ app = FastAPI(
 raw_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
 allowed_origins = [o.strip() for o in raw_origins.split(",") if o.strip()] if raw_origins else ["*"]
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -64,6 +67,14 @@ if os.path.exists(frontend_path):
         if os.path.exists(index_file):
             return FileResponse(index_file)
         return health_check()
+
+    @app.get("/agendar")
+    @app.get("/agendar/{tenant_slug}")
+    def serve_public_booking(tenant_slug: str = ""):
+        agendar_file = os.path.join(frontend_path, "agendar.html")
+        if os.path.exists(agendar_file):
+            return FileResponse(agendar_file)
+        return serve_frontend_root()
 
     @app.get("/catalogo")
     @app.get("/revista")

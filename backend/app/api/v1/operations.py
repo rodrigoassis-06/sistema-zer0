@@ -1,13 +1,17 @@
 import json
-from datetime import datetime, date, timezone
+from datetime import datetime, date, timezone, timedelta
 from decimal import Decimal
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_db, get_current_user, require_roles
+from app.models.tenant import Tenant
 from app.models.user import User
+from app.models.customer import Customer
+from app.models.service import Service
+from app.models.appointment import Appointment
 from app.models.transaction import Transaction
 from app.models.operations import (
     TeamMember,
@@ -17,6 +21,10 @@ from app.models.operations import (
     WhatsAppReminder,
     Quote,
     InventoryItem,
+    CashRegisterSession,
+    CashMovement,
+    RecurringEntry,
+    ClientPackage,
 )
 
 router = APIRouter(prefix="/operations", tags=["Operações & Equipe"])
@@ -731,3 +739,582 @@ def delete_inventory_item(
     db.delete(item)
     db.commit()
     return None
+
+
+# ================= PÓS-VENDA & RETENÇÃO (INATIVOS + RETORNO WHATSAPP) =================
+@router.get("/retention")
+def get_retention_radar(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    customers = db.query(Customer).filter(Customer.tenant_id == current_user.tenant_id).order_by(Customer.name.asc()).all()
+    appts = (
+        db.query(Appointment)
+        .filter(Appointment.tenant_id == current_user.tenant_id, Appointment.status != "CANCELLED")
+        .order_by(Appointment.start_time.desc())
+        .all()
+    )
+    last_appt_by_customer = {}
+    for a in appts:
+        if a.customer_id not in last_appt_by_customer:
+            last_appt_by_customer[a.customer_id] = a
+
+    now = datetime.now()
+    items = []
+    for c in customers:
+        last_a = last_appt_by_customer.get(c.id)
+        if not last_a:
+            items.append({
+                "id": c.id,
+                "customer": c.name,
+                "phone": c.phone or "",
+                "category": "inativo",
+                "label": "Sem agendamento recente",
+                "days_since": 30,
+                "last_service": "Primeiro retorno / Reativação",
+                "last_date": "—",
+                "suggested_message": f"Olá {c.name.split()[0]}, tudo bem? Faz tempo que não conversamos! Gostaria de agendar um novo horário conosco esta semana?",
+            })
+        else:
+            delta_days = (now.date() - last_a.start_time.date()).days
+            srv_name = last_a.service.name if last_a.service else "Atendimento"
+            if delta_days >= 30:
+                items.append({
+                    "id": c.id,
+                    "customer": c.name,
+                    "phone": c.phone or "",
+                    "category": "inativo",
+                    "label": f"Inativo há {delta_days} dias",
+                    "days_since": delta_days,
+                    "last_service": srv_name,
+                    "last_date": last_a.start_time.strftime("%d/%m/%Y"),
+                    "suggested_message": f"Olá {c.name.split()[0]}, tudo bem? Já faz {delta_days} dias desde seu último atendimento ({srv_name}). Temos horários livres esta semana, deseja agendar seu retorno?",
+                })
+            else:
+                items.append({
+                    "id": c.id,
+                    "customer": c.name,
+                    "phone": c.phone or "",
+                    "category": "pos_venda",
+                    "label": "Pós-venda / Acompanhamento",
+                    "days_since": max(0, delta_days),
+                    "last_service": srv_name,
+                    "last_date": last_a.start_time.strftime("%d/%m/%Y"),
+                    "suggested_message": f"Olá {c.name.split()[0]}! Passando para saber como foi sua experiência no serviço de {srv_name}. Estamos à disposição sempre que precisar!",
+                })
+    return items
+
+
+# ================= ETAPA 3: CONTROLE DE CAIXA DIÁRIO =================
+class CashOpenIn(BaseModel):
+    opening_balance: float = 0.0
+    notes: Optional[str] = ""
+
+
+class CashMoveIn(BaseModel):
+    kind: str = "entrada"  # entrada, saida, sangria, suprimento
+    payment_method: str = "PIX"
+    description: str
+    amount: float
+
+
+class CashCloseIn(BaseModel):
+    notes: Optional[str] = ""
+
+
+def _build_cash_summary(db: Session, tenant_id: str):
+    sess = (
+        db.query(CashRegisterSession)
+        .filter(CashRegisterSession.tenant_id == tenant_id, CashRegisterSession.status == "aberto")
+        .order_by(CashRegisterSession.opened_at.desc())
+        .first()
+    )
+    history = (
+        db.query(CashRegisterSession)
+        .filter(CashRegisterSession.tenant_id == tenant_id, CashRegisterSession.status == "fechado")
+        .order_by(CashRegisterSession.closed_at.desc())
+        .limit(10)
+        .all()
+    )
+    movements = []
+    totals = {"entrada": 0.0, "saida": 0.0, "sangria": 0.0, "suprimento": 0.0, "pix": 0.0, "cartao": 0.0, "dinheiro": 0.0, "saldo_atual": 0.0}
+    if sess:
+        rows = (
+            db.query(CashMovement)
+            .filter(CashMovement.session_id == sess.id)
+            .order_by(CashMovement.created_at.desc())
+            .all()
+        )
+        totals["saldo_atual"] = float(sess.opening_balance or 0)
+        for m in rows:
+            val = float(m.amount or 0)
+            if m.kind in totals:
+                totals[m.kind] += val
+            if m.kind in ("entrada", "suprimento"):
+                totals["saldo_atual"] += val
+            else:
+                totals["saldo_atual"] -= val
+            pm = (m.payment_method or "").lower()
+            if m.kind == "entrada":
+                if "pix" in pm:
+                    totals["pix"] += val
+                elif "cart" in pm or "créd" in pm or "déb" in pm:
+                    totals["cartao"] += val
+                else:
+                    totals["dinheiro"] += val
+            movements.append({
+                "id": m.id,
+                "kind": m.kind,
+                "payment_method": m.payment_method,
+                "description": m.description,
+                "amount": val,
+                "time": m.created_at.strftime("%H:%M") if m.created_at else "",
+            })
+    return {
+        "session": {
+            "id": sess.id,
+            "opened_by": sess.opened_by,
+            "opened_at": sess.opened_at.strftime("%d/%m/%Y %H:%M") if sess.opened_at else "",
+            "opening_balance": float(sess.opening_balance or 0),
+            "status": sess.status,
+            "notes": sess.notes or "",
+        } if sess else None,
+        "totals": totals,
+        "movements": movements,
+        "history": [
+            {
+                "id": h.id,
+                "opened_by": h.opened_by,
+                "opened_at": h.opened_at.strftime("%d/%m/%Y %H:%M") if h.opened_at else "",
+                "closed_at": h.closed_at.strftime("%d/%m/%Y %H:%M") if h.closed_at else "",
+                "opening_balance": float(h.opening_balance or 0),
+                "closing_balance": float(h.closing_balance or 0),
+                "notes": h.notes or "",
+            }
+            for h in history
+        ],
+    }
+
+
+@router.get("/cash")
+def get_cash_register(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    return _build_cash_summary(db, current_user.tenant_id)
+
+
+@router.post("/cash/open", status_code=status.HTTP_201_CREATED)
+def open_cash_register(
+    payload: CashOpenIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    existing = (
+        db.query(CashRegisterSession)
+        .filter(CashRegisterSession.tenant_id == current_user.tenant_id, CashRegisterSession.status == "aberto")
+        .first()
+    )
+    if existing:
+        raise HTTPException(status_code=400, detail="Já existe um caixa aberto. Feche-o antes de abrir um novo turno.")
+    sess = CashRegisterSession(
+        tenant_id=current_user.tenant_id,
+        opened_by=current_user.name,
+        opening_balance=Decimal(str(payload.opening_balance or 0)),
+        status="aberto",
+        notes=(payload.notes or "").strip(),
+    )
+    db.add(sess)
+    db.commit()
+    return _build_cash_summary(db, current_user.tenant_id)
+
+
+@router.post("/cash/move", status_code=status.HTTP_201_CREATED)
+def add_cash_movement(
+    payload: CashMoveIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    sess = (
+        db.query(CashRegisterSession)
+        .filter(CashRegisterSession.tenant_id == current_user.tenant_id, CashRegisterSession.status == "aberto")
+        .first()
+    )
+    if not sess:
+        raise HTTPException(status_code=400, detail="Abra o caixa antes de registrar movimentações.")
+    mv = CashMovement(
+        tenant_id=current_user.tenant_id,
+        session_id=sess.id,
+        kind=payload.kind if payload.kind in ("entrada", "saida", "sangria", "suprimento") else "entrada",
+        payment_method=payload.payment_method or "PIX",
+        description=payload.description.strip(),
+        amount=Decimal(str(abs(payload.amount))),
+    )
+    db.add(mv)
+    db.commit()
+    return _build_cash_summary(db, current_user.tenant_id)
+
+
+@router.post("/cash/close")
+def close_cash_register(
+    payload: CashCloseIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    sess = (
+        db.query(CashRegisterSession)
+        .filter(CashRegisterSession.tenant_id == current_user.tenant_id, CashRegisterSession.status == "aberto")
+        .first()
+    )
+    if not sess:
+        raise HTTPException(status_code=400, detail="Nenhum caixa aberto encontrado.")
+    summary = _build_cash_summary(db, current_user.tenant_id)
+    sess.closing_balance = Decimal(str(summary["totals"]["saldo_atual"]))
+    sess.closed_at = datetime.now(timezone.utc)
+    sess.status = "fechado"
+    if payload.notes:
+        sess.notes = payload.notes.strip()
+    db.commit()
+    return _build_cash_summary(db, current_user.tenant_id)
+
+
+# ================= ETAPA 4: CONTAS & MENSALIDADES RECORRENTES =================
+class RecurringIn(BaseModel):
+    title: str
+    type: str = "INCOME"  # INCOME, EXPENSE
+    category: str = "Mensalidade"
+    customer_name: Optional[str] = ""
+    amount: float
+    due_day: int = 10
+    payment_method: str = "PIX"
+    status: str = "ativo"
+
+
+def _serialize_recurring(r: RecurringEntry):
+    return {
+        "id": r.id,
+        "title": r.title,
+        "type": r.type,
+        "category": r.category,
+        "customer_name": r.customer_name or "",
+        "amount": float(r.amount or 0),
+        "due_day": r.due_day,
+        "payment_method": r.payment_method,
+        "status": r.status,
+        "last_generated_month": r.last_generated_month or "",
+    }
+
+
+@router.get("/recurring")
+def list_recurring(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    rows = db.query(RecurringEntry).filter(RecurringEntry.tenant_id == current_user.tenant_id).order_by(RecurringEntry.due_day.asc()).all()
+    return [_serialize_recurring(r) for r in rows]
+
+
+@router.post("/recurring", status_code=status.HTTP_201_CREATED)
+def create_recurring(
+    payload: RecurringIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    item = RecurringEntry(
+        tenant_id=current_user.tenant_id,
+        title=payload.title.strip(),
+        type="EXPENSE" if payload.type.upper() == "EXPENSE" else "INCOME",
+        category=payload.category.strip() or "Mensalidade",
+        customer_name=(payload.customer_name or "").strip(),
+        amount=Decimal(str(abs(payload.amount))),
+        due_day=max(1, min(28, int(payload.due_day))),
+        payment_method=payload.payment_method or "PIX",
+        status=payload.status or "ativo",
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return _serialize_recurring(item)
+
+
+@router.post("/recurring/{entry_id}/generate")
+def generate_recurring_transaction(
+    entry_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    item = db.query(RecurringEntry).filter(RecurringEntry.id == entry_id, RecurringEntry.tenant_id == current_user.tenant_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Recorrência não encontrada")
+    today = date.today()
+    month_key = today.strftime("%Y-%m")
+    due_dt = date(today.year, today.month, max(1, min(28, item.due_day)))
+    trx = Transaction(
+        tenant_id=current_user.tenant_id,
+        type=item.type,
+        category=item.category,
+        amount=item.amount,
+        due_date=due_dt,
+        payment_date=None,
+        status="PENDING",
+        payment_method=item.payment_method or "PIX",
+        notes=f"Recorrente ({month_key}) · {item.title}" + (f" · {item.customer_name}" if item.customer_name else ""),
+    )
+    db.add(trx)
+    item.last_generated_month = month_key
+    db.commit()
+    db.refresh(item)
+    return {"recurring": _serialize_recurring(item), "transaction_id": trx.id}
+
+
+@router.delete("/recurring/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_recurring(
+    entry_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    item = db.query(RecurringEntry).filter(RecurringEntry.id == entry_id, RecurringEntry.tenant_id == current_user.tenant_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Recorrência não encontrada")
+    db.delete(item)
+    db.commit()
+    return None
+
+
+# ================= ETAPA 5: CONTROLE DE PACOTES / SESSÕES =================
+class PackageIn(BaseModel):
+    customer_name: str
+    service_name: str
+    total_sessions: int = 10
+    used_sessions: int = 0
+    total_price: float = 0.0
+    expires_at: Optional[str] = ""
+    notes: Optional[str] = ""
+
+
+class PackageConsumeIn(BaseModel):
+    delta: int = 1
+
+
+def _serialize_package(p: ClientPackage):
+    remaining = max(0, int(p.total_sessions) - int(p.used_sessions))
+    return {
+        "id": p.id,
+        "customer_name": p.customer_name,
+        "service_name": p.service_name,
+        "total_sessions": p.total_sessions,
+        "used_sessions": p.used_sessions,
+        "remaining_sessions": remaining,
+        "total_price": float(p.total_price or 0),
+        "expires_at": p.expires_at or "",
+        "status": "concluido" if remaining == 0 else p.status,
+        "notes": p.notes or "",
+    }
+
+
+@router.get("/packages")
+def list_packages(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = db.query(ClientPackage).filter(ClientPackage.tenant_id == current_user.tenant_id).order_by(ClientPackage.created_at.desc()).all()
+    return [_serialize_package(r) for r in rows]
+
+
+@router.post("/packages", status_code=status.HTTP_201_CREATED)
+def create_package(
+    payload: PackageIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    total = max(1, int(payload.total_sessions))
+    used = max(0, min(total, int(payload.used_sessions)))
+    item = ClientPackage(
+        tenant_id=current_user.tenant_id,
+        customer_name=payload.customer_name.strip(),
+        service_name=payload.service_name.strip(),
+        total_sessions=total,
+        used_sessions=used,
+        total_price=Decimal(str(payload.total_price or 0)),
+        expires_at=(payload.expires_at or "").strip(),
+        status="concluido" if used >= total else "ativo",
+        notes=(payload.notes or "").strip(),
+    )
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return _serialize_package(item)
+
+
+@router.patch("/packages/{pkg_id}/consume")
+def consume_package_session(
+    pkg_id: str,
+    payload: PackageConsumeIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    item = db.query(ClientPackage).filter(ClientPackage.id == pkg_id, ClientPackage.tenant_id == current_user.tenant_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Pacote não encontrado")
+    item.used_sessions = max(0, min(item.total_sessions, item.used_sessions + payload.delta))
+    item.status = "concluido" if item.used_sessions >= item.total_sessions else "ativo"
+    db.commit()
+    db.refresh(item)
+    return _serialize_package(item)
+
+
+@router.delete("/packages/{pkg_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_package(
+    pkg_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    item = db.query(ClientPackage).filter(ClientPackage.id == pkg_id, ClientPackage.tenant_id == current_user.tenant_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Pacote não encontrado")
+    db.delete(item)
+    db.commit()
+    return None
+
+
+# ================= BOOTSTRAP CONSOLIDADO (15 REQUESTS -> 1 ÚNICO REQUEST) =================
+@router.get("/bootstrap")
+def get_system_bootstrap(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tid = current_user.tenant_id
+    is_admin = current_user.role == "ADMIN"
+
+    tenant = db.query(Tenant).filter(Tenant.id == tid).first()
+    customers_rows = db.query(Customer).filter(Customer.tenant_id == tid).order_by(Customer.name.asc()).all()
+    services_rows = db.query(Service).filter(Service.tenant_id == tid).order_by(Service.name.asc()).all()
+    appts_rows = (
+        db.query(Appointment)
+        .options(joinedload(Appointment.customer), joinedload(Appointment.service))
+        .filter(Appointment.tenant_id == tid)
+        .order_by(Appointment.start_time.desc())
+        .all()
+    )
+    team_rows = db.query(TeamMember).filter(TeamMember.tenant_id == tid).order_by(TeamMember.created_at.asc()).all()
+    sup_rows = db.query(Supplier).filter(Supplier.tenant_id == tid).order_by(Supplier.created_at.asc()).all()
+    queue_rows = db.query(QueueItem).filter(QueueItem.tenant_id == tid).order_by(QueueItem.position.asc()).all()
+    wa_rows = db.query(WhatsAppReminder).filter(WhatsAppReminder.tenant_id == tid).order_by(WhatsAppReminder.created_at.asc()).all()
+    quote_rows = db.query(Quote).filter(Quote.tenant_id == tid).order_by(Quote.created_at.desc()).all()
+    inv_rows = db.query(InventoryItem).filter(InventoryItem.tenant_id == tid).order_by(InventoryItem.name.asc()).all()
+    pkg_rows = db.query(ClientPackage).filter(ClientPackage.tenant_id == tid).order_by(ClientPackage.created_at.desc()).all()
+
+    # Retenção calculada em memória sem query extra (zero N+1!)
+    last_appt_by_customer = {}
+    for a in appts_rows:
+        if a.status != "CANCELLED" and a.customer_id not in last_appt_by_customer:
+            last_appt_by_customer[a.customer_id] = a
+    now = datetime.now()
+    retention_list = []
+    for c in customers_rows:
+        last_a = last_appt_by_customer.get(c.id)
+        if not last_a:
+            retention_list.append({
+                "id": c.id, "customer": c.name, "phone": c.phone or "",
+                "category": "inativo", "label": "Sem agendamento recente", "days_since": 30,
+                "last_service": "Primeiro retorno / Reativação", "last_date": "—",
+                "suggested_message": f"Olá {c.name.split()[0]}, tudo bem? Faz tempo que não conversamos! Gostaria de agendar um novo horário conosco esta semana?",
+            })
+        else:
+            delta_days = (now.date() - last_a.start_time.date()).days
+            srv_name = last_a.service.name if last_a.service else "Atendimento"
+            if delta_days >= 30:
+                retention_list.append({
+                    "id": c.id, "customer": c.name, "phone": c.phone or "",
+                    "category": "inativo", "label": f"Inativo há {delta_days} dias", "days_since": delta_days,
+                    "last_service": srv_name, "last_date": last_a.start_time.strftime("%d/%m/%Y"),
+                    "suggested_message": f"Olá {c.name.split()[0]}, tudo bem? Já faz {delta_days} dias desde seu último atendimento ({srv_name}). Temos horários livres esta semana, deseja agendar seu retorno?",
+                })
+            else:
+                retention_list.append({
+                    "id": c.id, "customer": c.name, "phone": c.phone or "",
+                    "category": "pos_venda", "label": "Pós-venda / Acompanhamento", "days_since": max(0, delta_days),
+                    "last_service": srv_name, "last_date": last_a.start_time.strftime("%d/%m/%Y"),
+                    "suggested_message": f"Olá {c.name.split()[0]}! Passando para saber como foi sua experiência no serviço de {srv_name}. Estamos à disposição sempre que precisar!",
+                })
+
+    payload = {
+        "me": {
+            "id": current_user.id,
+            "name": current_user.name,
+            "email": current_user.email,
+            "role": current_user.role,
+            "tenant": {
+                "id": tenant.id if tenant else None,
+                "name": tenant.name if tenant else None,
+                "slug": tenant.slug if tenant else None,
+            },
+        },
+        "customers": [
+            {"id": c.id, "name": c.name, "phone": c.phone or "", "email": c.email or "", "document": c.document or "", "notes": c.notes or ""}
+            for c in customers_rows
+        ],
+        "services": [
+            {"id": s.id, "name": s.name, "description": s.description or "", "duration_minutes": s.duration_minutes or 45, "price": float(s.price or 0), "is_active": s.is_active}
+            for s in services_rows
+        ],
+        "appointments": [
+            {
+                "id": a.id,
+                "start_time": a.start_time.isoformat() if a.start_time else None,
+                "end_time": a.end_time.isoformat() if a.end_time else None,
+                "status": a.status,
+                "notes": a.notes or "",
+                "customer": {"id": a.customer.id, "name": a.customer.name} if a.customer else None,
+                "service": {"id": a.service.id, "name": a.service.name, "duration_minutes": a.service.duration_minutes, "price": float(a.service.price or 0)} if a.service else None,
+            }
+            for a in appts_rows
+        ],
+        "team": [
+            {
+                "id": r.id, "name": r.name, "role": r.role, "phone": r.phone or "", "email": r.email or "",
+                "commission": r.commission if is_admin else 0, "services_count": r.services_count,
+                "commission_total": float(r.commission_total or 0) if is_admin else 0.0, "status": r.status,
+            }
+            for r in team_rows
+        ],
+        "suppliers": [
+            {"id": r.id, "name": r.name, "category": r.category, "contact": r.contact or "", "phone": r.phone or "", "paymentTerms": r.payment_terms or "A Combinar", "status": r.status}
+            for r in sup_rows
+        ],
+        "queue": [
+            {"id": r.id, "position": r.position, "customer": r.customer, "service": r.service, "staff": r.staff or "A definir", "time": r.time or "", "arrival": r.arrival or "", "status": r.status}
+            for r in queue_rows
+        ],
+        "whatsapp": [
+            {"id": r.id, "customer": r.customer, "phone": r.phone, "service": r.service, "date": r.date_label or "Hoje", "time": r.time or "14:00", "status": r.status}
+            for r in wa_rows
+        ],
+        "quotes": [_serialize_quote(q) for q in quote_rows],
+        "inventory": [_serialize_inventory(i) for i in inv_rows],
+        "retention": retention_list,
+        "packages": [_serialize_package(p) for p in pkg_rows],
+    }
+
+    if is_admin:
+        trx_rows = db.query(Transaction).filter(Transaction.tenant_id == tid).order_by(Transaction.due_date.desc()).all()
+        goal = db.query(MonthlyGoal).filter(MonthlyGoal.tenant_id == tid).first()
+        rec_rows = db.query(RecurringEntry).filter(RecurringEntry.tenant_id == tid).order_by(RecurringEntry.due_day.asc()).all()
+        payload["financial"] = [
+            {
+                "id": t.id, "type": t.type, "category": t.category, "amount": float(t.amount or 0),
+                "due_date": t.due_date.isoformat() if t.due_date else None,
+                "payment_date": t.payment_date.isoformat() if t.payment_date else None,
+                "status": t.status, "payment_method": t.payment_method or "PIX", "notes": t.notes or "",
+            }
+            for t in trx_rows
+        ]
+        payload["goal"] = {
+            "targetRevenue": float(goal.target_revenue) if goal else 25000.0,
+            "targetAppts": goal.target_appts if goal else 150,
+            "workDays": goal.work_days if goal else 22,
+        }
+        payload["cash"] = _build_cash_summary(db, tid)
+        payload["recurring"] = [_serialize_recurring(r) for r in rec_rows]
+
+    return payload

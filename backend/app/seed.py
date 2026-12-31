@@ -23,6 +23,8 @@ from app.models.operations import (
     WhatsAppReminder,
     Quote,
     InventoryItem,
+    RecurringEntry,
+    ClientPackage,
 )
 
 def seed_database():
@@ -288,6 +290,23 @@ def seed_database():
                 InventoryItem(tenant_id=tenant.id, name="Papel Sulfite A4 (Resma)", sku="ESC-002", category="Escritório", unit="pct", quantity=2, min_quantity=4, unit_cost=Decimal("28.90"), supplier_name="Distribuidora Central"),
                 InventoryItem(tenant_id=tenant.id, name="Álcool 70% Higienizador 1L", sku="HIG-003", category="Higiene", unit="un", quantity=14, min_quantity=5, unit_cost=Decimal("14.00"), supplier_name="Suprimentos Pro"),
                 InventoryItem(tenant_id=tenant.id, name="Embalagem Personalizada M", sku="EMB-004", category="Embalagens", unit="pct", quantity=18, min_quantity=6, unit_cost=Decimal("35.00"), supplier_name="Embalagens Express"),
+            ])
+            db.flush()
+
+        # 9. Recorrências e Pacotes / Sessões de Exemplo
+        if db.query(RecurringEntry).filter(RecurringEntry.tenant_id == tenant.id).count() == 0:
+            db.add_all([
+                RecurringEntry(tenant_id=tenant.id, title="Plano Mensal VIP", type="INCOME", category="Mensalidades", customer_name="Carlos Eduardo Silva", amount=Decimal("450.00"), due_day=10, payment_method="PIX", status="ativo"),
+                RecurringEntry(tenant_id=tenant.id, title="Aluguel da Sala Comercial", type="EXPENSE", category="Infraestrutura", customer_name="Imobiliária Central", amount=Decimal("1800.00"), due_day=5, payment_method="BOLETO", status="ativo"),
+                RecurringEntry(tenant_id=tenant.id, title="Internet Fibra & Telefonia", type="EXPENSE", category="Infraestrutura", customer_name="Operadora Fibra", amount=Decimal("149.90"), due_day=15, payment_method="DEBITO", status="ativo"),
+            ])
+            db.flush()
+
+        if db.query(ClientPackage).filter(ClientPackage.tenant_id == tenant.id).count() == 0:
+            today = date.today()
+            db.add_all([
+                ClientPackage(tenant_id=tenant.id, customer_name="Carlos Eduardo Silva", service_name="Consultoria / Atendimento Geral", total_sessions=10, used_sessions=3, total_price=Decimal("1200.00"), expires_at=(today + timedelta(days=90)).isoformat(), status="ativo", notes="Pacote trimestral"),
+                ClientPackage(tenant_id=tenant.id, customer_name="Mariana Souza Lima", service_name="Procedimento Especializado", total_sessions=6, used_sessions=2, total_price=Decimal("1350.00"), expires_at=(today + timedelta(days=60)).isoformat(), status="ativo", notes="Sessões quinzenais"),
             ])
             db.flush()
 

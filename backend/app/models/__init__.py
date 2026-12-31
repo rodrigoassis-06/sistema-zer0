@@ -13,6 +13,10 @@ from app.models.operations import (
     WhatsAppReminder,
     Quote,
     InventoryItem,
+    CashRegisterSession,
+    CashMovement,
+    RecurringEntry,
+    ClientPackage,
 )
 
 __all__ = [
@@ -30,5 +34,9 @@ __all__ = [
     "WhatsAppReminder",
     "Quote",
     "InventoryItem",
+    "CashRegisterSession",
+    "CashMovement",
+    "RecurringEntry",
+    "ClientPackage",
 ]
 

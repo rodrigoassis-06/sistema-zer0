@@ -2271,6 +2271,14 @@
   <!-- ================= LÓGICA E ESTADO DA APLICAÇÃO ================= -->
   <script>
     const API_BASE = '/api/v1';
+    function escHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
     let token = null;
     let currentUser = null;
     let currentApp = null;
@@ -3903,11 +3911,11 @@
             : (q.status === 'recusado' ? 'bg-rose-500/15 text-rose-400 border-rose-500/30' : 'bg-sky-500/15 text-sky-400 border-sky-500/30');
           tbody.innerHTML += `
             <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
-              <td class="py-3.5 pr-4 font-mono text-xs font-semibold text-sky-400">${q.code}</td>
-              <td class="py-3.5 pr-4 font-medium text-white">${q.customer_name}</td>
-              <td class="py-3.5 pr-4 text-slate-300">${q.title}</td>
-              <td class="py-3.5 pr-4 text-slate-400 text-xs">${q.valid_until || '—'}</td>
-              <td class="py-3.5 pr-4"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusCls}">${qStatusLabels[q.status] || q.status}</span></td>
+              <td class="py-3.5 pr-4 font-mono text-xs font-semibold text-sky-400">${escHtml(q.code)}</td>
+              <td class="py-3.5 pr-4 font-medium text-white">${escHtml(q.customer_name)}</td>
+              <td class="py-3.5 pr-4 text-slate-300">${escHtml(q.title)}</td>
+              <td class="py-3.5 pr-4 text-slate-400 text-xs">${escHtml(q.valid_until || '—')}</td>
+              <td class="py-3.5 pr-4"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusCls}">${escHtml(qStatusLabels[q.status] || q.status)}</span></td>
               <td class="py-3.5 pr-4 text-right font-bold text-white">${brl(q.total_amount)}</td>
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
                 <button onclick="openQuotePrint(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">PDF</button>
@@ -3968,19 +3976,19 @@
           tbody.innerHTML += `
             <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
               <td class="py-3.5 pr-4">
-                <span class="font-medium text-white block">${item.name}</span>
-                ${item.sku ? `<span class="text-[11px] font-mono text-slate-400">${item.sku}</span>` : ''}
+                <span class="font-medium text-white block">${escHtml(item.name)}</span>
+                ${item.sku ? `<span class="text-[11px] font-mono text-slate-400">${escHtml(item.sku)}</span>` : ''}
               </td>
-              <td class="py-3.5 pr-4 text-slate-300">${item.category}</td>
-              <td class="py-3.5 pr-4 text-slate-400">${item.supplier_name || '—'}</td>
+              <td class="py-3.5 pr-4 text-slate-300">${escHtml(item.category)}</td>
+              <td class="py-3.5 pr-4 text-slate-400">${escHtml(item.supplier_name || '—')}</td>
               <td class="py-3.5 pr-4 text-right font-medium text-white">${brl(item.unit_cost)}</td>
               <td class="py-3.5 pr-4 text-center whitespace-nowrap">
                 <div class="inline-flex items-center gap-2">
                   <button onclick="adjustInventoryStock(${rawId}, -1)" class="w-6 h-6 rounded border border-white/15 bg-white/5 hover:bg-white/15 text-xs font-bold cursor-pointer">-</button>
-                  <span class="font-semibold ${low ? 'text-rose-400' : 'text-white'} min-w-[54px] text-center">${item.quantity} ${item.unit}</span>
+                  <span class="font-semibold ${low ? 'text-rose-400' : 'text-white'} min-w-[54px] text-center">${item.quantity} ${escHtml(item.unit)}</span>
                   <button onclick="adjustInventoryStock(${rawId}, 1)" class="w-6 h-6 rounded border border-white/15 bg-white/5 hover:bg-white/15 text-xs font-bold cursor-pointer">+</button>
                 </div>
-                <span class="block text-[10px] text-slate-400 mt-0.5">mín: ${item.min_quantity} ${item.unit}</span>
+                <span class="block text-[10px] text-slate-400 mt-0.5">mín: ${item.min_quantity} ${escHtml(item.unit)}</span>
               </td>
               <td class="py-3.5 pr-4">${badge}</td>
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
@@ -6469,17 +6477,17 @@
       }
 
       if (results.length === 0) {
-        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Nenhum resultado encontrado para "<strong>${rawQuery}</strong>".</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Nenhum resultado encontrado para "<strong>${escHtml(rawQuery)}</strong>".</div>`;
         return;
       }
 
       container.innerHTML = results.map(r => `
-        <button type="button" onclick="selectGlobalSearchResult('${r.app}', '${(r.term || '').replace(/'/g, "\\'")}')" class="w-full px-4 py-2.5 hover:bg-white/10 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer">
+        <button type="button" onclick="selectGlobalSearchResult('${r.app}', '${escHtml(r.term || '').replace(/'/g, "\\'")}')" class="w-full px-4 py-2.5 hover:bg-white/10 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer">
           <div class="min-w-0">
-            <span class="text-sm font-medium text-white block truncate">${r.title}</span>
-            <span class="text-xs text-slate-400 block truncate">${r.sub}</span>
+            <span class="text-sm font-medium text-white block truncate">${escHtml(r.title)}</span>
+            <span class="text-xs text-slate-400 block truncate">${escHtml(r.sub)}</span>
           </div>
-          <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-slate-300 shrink-0">${r.group}</span>
+          <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-slate-300 shrink-0">${escHtml(r.group)}</span>
         </button>
       `).join('');
     }

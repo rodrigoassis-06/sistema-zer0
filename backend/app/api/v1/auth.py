@@ -1,5 +1,8 @@
+import os
 import re
-from fastapi import APIRouter, Depends, HTTPException, status
+import time
+from collections import defaultdict
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -12,6 +15,34 @@ from app.schemas.auth import Token, LoginRequest, RegisterRequest
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
+# Rate limiter em memória contra força bruta no login (máx. 8 falhas / 60s por IP+email)
+_LOGIN_FAILURES: dict[str, list[float]] = defaultdict(list)
+_RATE_LIMIT_WINDOW_SEC = 60
+_RATE_LIMIT_MAX_ATTEMPTS = 8
+
+
+def _check_login_rate_limit(key: str):
+    now = time.monotonic()
+    recent = [t for t in _LOGIN_FAILURES[key] if now - t < _RATE_LIMIT_WINDOW_SEC]
+    _LOGIN_FAILURES[key] = recent
+    if len(recent) >= _RATE_LIMIT_MAX_ATTEMPTS:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Muitas tentativas de login. Aguarde 1 minuto e tente novamente.",
+        )
+
+
+def _record_login_failure(key: str):
+    _LOGIN_FAILURES[key].append(time.monotonic())
+
+
+def _clear_login_failures(key: str):
+    _LOGIN_FAILURES.pop(key, None)
+
+
+def _demo_seed_enabled() -> bool:
+    return os.getenv("ENABLE_DEMO_SEED", "1").strip() != "0"
+
 def slugify(text: str) -> str:
     slug = re.sub(r"[^\w\s-]", "", text.lower()).strip()
     slug = re.sub(r"[\s_-]+", "-", slug)
@@ -19,6 +50,11 @@ def slugify(text: str) -> str:
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 def register(request: RegisterRequest, db: Session = Depends(get_db)):
+    if os.getenv("ALLOW_PUBLIC_REGISTER", "1").strip() == "0":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cadastro público desativado neste ambiente.",
+        )
     base_slug = slugify(request.company_name) or "empresa"
     slug = base_slug
     counter = 1
@@ -57,12 +93,16 @@ def register(request: RegisterRequest, db: Session = Depends(get_db)):
     )
 
 @router.post("/login", response_model=Token)
-def login(request: LoginRequest, db: Session = Depends(get_db)):
+def login(request: LoginRequest, http_request: Request, db: Session = Depends(get_db)):
     clean_email = request.email.strip().lower()
+    client_ip = (http_request.client.host if http_request.client else "unknown")
+    rate_key = f"{client_ip}:{clean_email}"
+    _check_login_rate_limit(rate_key)
+
     user = db.query(User).filter(User.email == clean_email).first()
 
-    # Fallback auto-seed se o banco estiver vazio ou usuário demo estiver faltando
-    if not user and (clean_email in ["admin@demo.com", "operador@demo.com", "teste@demo.com", "teste@teste.com"] or db.query(User).count() == 0):
+    # Fallback auto-seed apenas quando ENABLE_DEMO_SEED != 0
+    if not user and _demo_seed_enabled() and (clean_email in ["admin@demo.com", "operador@demo.com", "teste@demo.com", "teste@teste.com"] or db.query(User).count() == 0):
         try:
             from app.seed import seed_database
             seed_database()
@@ -71,6 +111,7 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
             pass
 
     if not user or not verify_password(request.password, user.password_hash):
+        _record_login_failure(rate_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-mail ou senha incorretos"
@@ -78,6 +119,7 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Usuário inativo")
 
+    _clear_login_failures(rate_key)
     token = create_access_token(subject=user.id, tenant_id=user.tenant_id, role=user.role)
     return Token(
         access_token=token,
@@ -88,13 +130,20 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
     )
 
 @router.post("/token", response_model=Token)
-def login_for_swagger(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == form_data.username).first()
+def login_for_swagger(http_request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    clean_email = (form_data.username or "").strip().lower()
+    client_ip = (http_request.client.host if http_request.client else "unknown")
+    rate_key = f"{client_ip}:{clean_email}"
+    _check_login_rate_limit(rate_key)
+
+    user = db.query(User).filter(User.email == clean_email).first()
     if not user or not verify_password(form_data.password, user.password_hash):
+        _record_login_failure(rate_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credenciais inválidas"
         )
+    _clear_login_failures(rate_key)
     token = create_access_token(subject=user.id, tenant_id=user.tenant_id, role=user.role)
     return Token(
         access_token=token,

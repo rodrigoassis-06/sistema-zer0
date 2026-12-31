@@ -1,5 +1,5 @@
 import os
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -11,29 +11,46 @@ from app.api.v1 import api_router
 # Auto-create tables on startup (especially convenient for local SQLite / rapid setup)
 Base.metadata.create_all(bind=engine)
 
-# Auto-seed initial demo & test data on startup (creates demo/teste accounts automatically)
-try:
-    from app.seed import seed_database
-    seed_database()
-except Exception as e:
-    print(f"[*] Aviso ao semear banco inicial: {e}")
+# Auto-seed initial demo & test data on startup apenas quando ENABLE_DEMO_SEED != "0"
+if os.getenv("ENABLE_DEMO_SEED", "1").strip() != "0":
+    try:
+        from app.seed import seed_database
+        seed_database()
+    except Exception as e:
+        print(f"[*] Aviso ao semear banco inicial: {e}")
+
+is_prod = os.getenv("PRODUCTION", "0").strip() == "1"
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Sistema 0: Base Starter com Agendamento e Controle Financeiro Multi-tenant",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc"
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json",
 )
 
-# Enable CORS for frontend integrations
+# CORS configurável via ALLOWED_ORIGINS (ex: "https://sistema-zer0.onrender.com")
+raw_origins = os.getenv("ALLOWED_ORIGINS", "").strip()
+allowed_origins = [o.strip() for o in raw_origins.split(",") if o.strip()] if raw_origins else ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=(allowed_origins != ["*"]),
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 

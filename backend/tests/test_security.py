@@ -149,5 +149,26 @@ def test_agent_owner_only_and_webhook_whitelist():
     assert body["action"] == "consultar_financeiro"
     assert "Resumo Financeiro" in body["reply"]
 
+    # 4. Webhook nativo da Evolution API (messages.upsert) aceita dono e ignora número desconhecido
+    evo_payload = {
+        "event": "messages.upsert",
+        "data": {
+            "key": {"remoteJid": "5511988880001@s.whatsapp.net", "fromMe": False},
+            "message": {"conversation": "estoque baixo"},
+        },
+    }
+    r_evo = client.post("/api/v1/agent/webhook/evolution", json=evo_payload)
+    assert r_evo.status_code == 200 and r_evo.json()["authorized"] is True and r_evo.json()["action"] == "consultar_estoque_baixo"
+
+    evo_unknown = {
+        "event": "messages.upsert",
+        "data": {
+            "key": {"remoteJid": "5511900009999@s.whatsapp.net", "fromMe": False},
+            "message": {"conversation": "financeiro"},
+        },
+    }
+    r_evo_unauth = client.post("/api/v1/agent/webhook/evolution", json=evo_unknown)
+    assert r_evo_unauth.status_code == 200 and r_evo_unauth.json()["authorized"] is False
+
     # Limpa número de teste
     assert client.delete(f"/api/v1/agent/phones/{phone_id}", headers=adm_headers).status_code == 204

@@ -1,7 +1,8 @@
 import json
 import os
 import re
-from typing import Optional
+from typing import Any, Dict, Optional
+import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -224,3 +225,96 @@ def agent_whatsapp_webhook(
         "action": result.get("action"),
         "reply": result.get("reply"),
     }
+
+
+def _send_evolution_reply(phone: str, text: str) -> bool:
+    """Envia a resposta de volta no WhatsApp do dono via Evolution API (quando configurada na VPS)."""
+    base_url = os.getenv("EVOLUTION_API_URL", "").strip().rstrip("/")
+    api_key = os.getenv("EVOLUTION_API_KEY", "").strip()
+    instance = os.getenv("EVOLUTION_INSTANCE", "").strip()
+    if not (base_url and api_key and instance):
+        return False
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.post(
+                f"{base_url}/message/sendText/{instance}",
+                headers={"apikey": api_key, "Content-Type": "application/json"},
+                json={"number": phone, "text": text},
+            )
+            return resp.status_code in (200, 201)
+    except Exception:
+        return False
+
+
+@router.post("/webhook/evolution")
+def agent_evolution_webhook(
+    payload: Dict[str, Any],
+    x_agent_secret: Optional[str] = Header(default=None, alias="X-Agent-Secret"),
+    db: Session = Depends(get_db),
+):
+    """
+    Webhook nativo para Evolution API v2 (evento messages.upsert).
+    Ignora mensagens enviadas pelo próprio bot, valida lista branca do Dono e responde no WhatsApp.
+    """
+    expected_secret = os.getenv("AGENT_WEBHOOK_SECRET", "").strip()
+    if expected_secret and x_agent_secret != expected_secret:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Chave de webhook inválida.")
+
+    event = str(payload.get("event", "")).lower()
+    if event and event != "messages.upsert":
+        return {"ignored": True, "reason": f"event={event}"}
+
+    data = payload.get("data") or {}
+    key = data.get("key") or {}
+    if key.get("fromMe"):
+        return {"ignored": True, "reason": "fromMe"}
+
+    remote_jid = str(key.get("remoteJid") or "")
+    if not remote_jid or "@g.us" in remote_jid:
+        return {"ignored": True, "reason": "group_or_empty"}
+
+    raw_phone = remote_jid.split("@")[0]
+    norm_phone = normalize_phone(raw_phone)
+    msg = data.get("message") or {}
+    text = (
+        msg.get("conversation")
+        or (msg.get("extendedTextMessage") or {}).get("text")
+        or ""
+    ).strip()
+    if not text:
+        return {"ignored": True, "reason": "non_text_message"}
+
+    auth_phone = (
+        db.query(AgentAuthorizedPhone)
+        .filter(AgentAuthorizedPhone.phone_normalized == norm_phone, AgentAuthorizedPhone.is_active == True)
+        .first()
+    )
+    if not auth_phone:
+        db.add(AgentMessageLog(
+            tenant_id=None,
+            phone_normalized=norm_phone or "desconhecido",
+            provider="evolution",
+            incoming_text=text[:300],
+            intent_action="blocked_unauthorized",
+            reply_text="Número não autorizado.",
+            status="blocked",
+        ))
+        db.commit()
+        return {"authorized": False, "ignored": True}
+
+    result = route_owner_message(db, auth_phone.tenant_id, text)
+    reply_text = result.get("reply", "")
+    sent = _send_evolution_reply(norm_phone, reply_text)
+
+    db.add(AgentMessageLog(
+        tenant_id=auth_phone.tenant_id,
+        phone_normalized=norm_phone,
+        provider="evolution",
+        incoming_text=text,
+        intent_action=result.get("action", "unknown"),
+        tool_result_json=json.dumps(result.get("data", {}), ensure_ascii=False),
+        reply_text=reply_text,
+        status="ok",
+    ))
+    db.commit()
+    return {"authorized": True, "action": result.get("action"), "reply": reply_text, "whatsapp_sent": sent}

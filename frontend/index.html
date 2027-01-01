@@ -1600,6 +1600,9 @@
         <button id="btn-action-fiscal-pack" onclick="downloadAccountantPack()" class="hidden flex items-center gap-2 bg-[#FCD97B] text-slate-950 font-medium hover:opacity-90 px-3.5 py-2 transition-opacity shadow-sm rounded-lg cursor-pointer">
           <i data-lucide="archive" class="h-4 w-4"></i> Pacote Contador (.zip)
         </button>
+        <button id="btn-action-lgpd-backup" onclick="downloadLgpdBackupZip()" class="hidden flex items-center gap-2 bg-[#FCD97B] text-slate-950 font-medium hover:opacity-90 px-3.5 py-2 transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="shield-check" class="h-4 w-4"></i> Exportar Backup LGPD (.zip)
+        </button>
         <!-- Busca Global na tela interna -->
         <button id="btn-global-search-app" onclick="openGlobalSearch()" aria-label="Busca global" title="Busca Global (Ctrl+K)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer ml-1">
           <i data-lucide="search" class="w-5 h-5"></i>
@@ -2687,6 +2690,7 @@
     let selectedCategoryFilter = '';
     let fiscalData = { profile: null, summary: {}, invoices: [] };
     let purchaseOrders = [];
+    let auditLogs = [];
 
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
@@ -3303,7 +3307,7 @@
 
     // Navegação estilo Metro (Abre App View)
     function openApp(appId, filter = null) {
-      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent', 'fiscal', 'purchases'];
+      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent', 'fiscal', 'purchases', 'audit'];
       if (!isAdminUser() && adminOnlyApps.includes(appId)) {
         showToast('Acesso restrito ao perfil Administrador.', 'error');
         return;
@@ -3341,7 +3345,8 @@
         'packages': 'Pacotes & Sessões por Cliente',
         'agent': 'Agente WhatsApp do Dono',
         'fiscal': 'Módulo Fiscal & Tributário',
-        'purchases': 'Ordens de Compra'
+        'purchases': 'Ordens de Compra',
+        'audit': 'Auditoria & Governança (LGPD)'
       };
 
       document.getElementById('start-screen').classList.add('hidden');
@@ -3416,6 +3421,7 @@
       const btnActionFiscalIssue = document.getElementById('btn-action-fiscal-issue');
       const btnActionFiscalConfig = document.getElementById('btn-action-fiscal-config');
       const btnActionFiscalPack = document.getElementById('btn-action-fiscal-pack');
+      const btnActionLgpdBackup = document.getElementById('btn-action-lgpd-backup');
       const cashSection = document.getElementById('cash-summary-section');
       const fiscalSection = document.getElementById('fiscal-summary-section');
       const agentSection = document.getElementById('agent-view-section');
@@ -3449,6 +3455,7 @@
       if (btnActionFiscalIssue) btnActionFiscalIssue.classList.toggle('hidden', appId !== 'fiscal' || !isAdminUser());
       if (btnActionFiscalConfig) btnActionFiscalConfig.classList.toggle('hidden', appId !== 'fiscal' || !isAdminUser());
       if (btnActionFiscalPack) btnActionFiscalPack.classList.toggle('hidden', appId !== 'fiscal' || !isAdminUser());
+      if (btnActionLgpdBackup) btnActionLgpdBackup.classList.toggle('hidden', appId !== 'audit' || !isAdminUser());
       if (cashSection) {
         cashSection.classList.toggle('hidden', appId !== 'cash');
         if (appId === 'cash') updateCashSummaryCards();
@@ -3552,6 +3559,10 @@
             document.getElementById('app-table-title').textContent = 'Ordens de Compra para Fornecedores';
             tableSubtitle.textContent = 'Cotações, pedidos de reposição e recebimento integrado ao Estoque e Contas a Pagar';
             loadPurchaseOrders();
+          } else if (appId === 'audit') {
+            document.getElementById('app-table-title').textContent = 'Log de Auditoria Global & Backup LGPD';
+            tableSubtitle.textContent = 'Histórico imutável de ações críticas por usuário e exportação completa da base';
+            loadAuditLogs();
           } else if (appId === 'saldo') {
             document.getElementById('app-table-title').textContent = 'Balanço de Movimentações';
             tableSubtitle.textContent = 'Demonstrativo consolidado de Receitas e Despesas';
@@ -4767,6 +4778,44 @@
           `;
         });
       }
+
+      // 19. LOG DE AUDITORIA GLOBAL (BLOCO D)
+      else if (appId === 'audit') {
+        let listToRender = auditLogs || [];
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(a =>
+            (a.user_name && a.user_name.toLowerCase().includes(tableSearchTerm)) ||
+            (a.action && a.action.toLowerCase().includes(tableSearchTerm)) ||
+            (a.entity && a.entity.toLowerCase().includes(tableSearchTerm)) ||
+            (a.details && a.details.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} evento(s) registrado(s)`;
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Data / Hora</th>
+            <th class="py-3 pr-4">Usuário</th>
+            <th class="py-3 pr-4">Ação</th>
+            <th class="py-3 pr-4">Módulo / Entidade</th>
+            <th class="py-3 pr-4">Detalhes</th>
+          </tr>
+        `;
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400">Nenhum evento de auditoria registrado ainda.</td></tr>`;
+          return;
+        }
+        listToRender.forEach(a => {
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4 font-mono text-xs text-slate-400">${escHtml(a.created_at)}</td>
+              <td class="py-3.5 pr-4 font-medium text-white">${escHtml(a.user_name)}</td>
+              <td class="py-3.5 pr-4"><span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-white/5 text-slate-200 border-white/15">${escHtml(a.action)}</span></td>
+              <td class="py-3.5 pr-4 text-slate-300 text-xs">${escHtml(a.entity)}</td>
+              <td class="py-3.5 pr-4 text-slate-300 text-xs">${escHtml(a.details)}</td>
+            </tr>
+          `;
+        });
+      }
     }
 
     async function confirmAppointment(id) {
@@ -4830,7 +4879,7 @@
     // Dialogs / Modais estilo Windows 8 Charms
     function handleUserHeaderClick() {
       if (currentUser || token) {
-        if (confirm('Deseja sair do sistema?')) logout();
+        openAccountSecurityDialog();
       } else {
         openAuthDialog();
       }
@@ -6738,6 +6787,7 @@
         ...(isAdm ? [{ id: 'reports', label: 'DRE' }] : []),
         ...(isAdm ? [{ id: 'fiscal', label: 'Fiscal' }] : []),
         ...(isAdm ? [{ id: 'agent', label: 'Agente' }] : []),
+        ...(isAdm ? [{ id: 'audit', label: 'Auditoria' }] : []),
       ];
       nav.innerHTML = items.map(it => {
         const active = (activeAppId === it.id) || (it.id === 'financial' && activeAppId === 'saldo');
@@ -7546,6 +7596,7 @@
         ...(isAdm ? [{ label: 'Agente WhatsApp do Dono', sub: 'Números autorizados, webhook e simulador', app: 'agent' }] : []),
         ...(isAdm ? [{ label: 'Módulo Fiscal (NF-e / NFS-e)', sub: 'Emissão de notas, tributação e Pacote do Contador', app: 'fiscal' }] : []),
         ...(isAdm ? [{ label: 'Ordens de Compra', sub: 'Pedidos para fornecedores e entrada no estoque', app: 'purchases' }] : []),
+        ...(isAdm ? [{ label: 'Auditoria & Backup LGPD', sub: 'Histórico de ações críticas e exportação ZIP', app: 'audit' }] : []),
       ];
 
       if (!q) {
@@ -8708,6 +8759,69 @@
       w.document.close();
     }
 
+    // =========================================================================
+    // BLOCO D: AUDITORIA GLOBAL, TROCA DE SENHA & BACKUP LGPD (.ZIP)
+    // =========================================================================
+    async function loadAuditLogs() {
+      try {
+        const res = await apiFetch('/operations/audit-logs');
+        if (res.ok) {
+          auditLogs = await res.json();
+          if (currentApp === 'audit') renderAppTable('audit');
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    async function downloadLgpdBackupZip() {
+      const res = await apiFetch('/operations/backup-export');
+      if (!res.ok) { showToast('Erro ao gerar backup LGPD.', 'error'); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_lgpd_${new Date().toISOString().slice(0, 10)}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup completo LGPD (.zip) baixado com sucesso!', 'success');
+      if (currentApp === 'audit') loadAuditLogs();
+    }
+
+    function openAccountSecurityDialog() {
+      const nameEl = document.getElementById('acc-user-name');
+      const emailEl = document.getElementById('acc-user-email');
+      const adminBox = document.getElementById('acc-admin-shortcuts');
+      if (nameEl) nameEl.textContent = (currentUser && currentUser.name) || 'Usuário';
+      if (emailEl) emailEl.textContent = `${(currentUser && currentUser.email) || ''} · ${isAdminUser() ? 'Administrador' : 'Operador'}`;
+      if (adminBox) adminBox.classList.toggle('hidden', !isAdminUser());
+      const f = document.getElementById('form-change-password');
+      if (f) f.reset();
+      document.getElementById('modal-account-security').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeAccountSecurityDialog() { document.getElementById('modal-account-security').classList.add('hidden'); }
+
+    async function handleChangeOwnPassword(e) {
+      e.preventDefault();
+      const cur = document.getElementById('pwd-current').value;
+      const nw = document.getElementById('pwd-new').value;
+      const conf = document.getElementById('pwd-confirm').value;
+      if (nw !== conf) {
+        showToast('A confirmação da nova senha não confere.', 'error');
+        return;
+      }
+      const res = await apiFetch('/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ current_password: cur, new_password: nw })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(d.detail || 'Erro ao alterar senha.', 'error');
+        return;
+      }
+      document.getElementById('form-change-password').reset();
+      showToast('Senha alterada com sucesso!', 'success');
+    }
+
 </script>
 
   <!-- ================= TOAST NOTIFICATIONS ================= -->
@@ -9440,6 +9554,36 @@
           <button type="button" onclick="closePurchaseOrderDialog()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-sm cursor-pointer">Cancelar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: MINHA CONTA, TROCAR SENHA & LGPD (BLOCO D) ================= -->
+  <div id="modal-account-security" onclick="if(event.target===this) closeAccountSecurityDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-md bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+        <div>
+          <h3 id="acc-user-name" class="text-xl font-semibold text-white">Usuário</h3>
+          <p id="acc-user-email" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeAccountSecurityDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+
+      <form id="form-change-password" onsubmit="handleChangeOwnPassword(event)" class="space-y-3 pb-5 mb-5 border-b border-white/10">
+        <span class="block text-xs uppercase tracking-wider font-semibold text-sky-400">Alterar Minha Senha</span>
+        <input id="pwd-current" type="password" required placeholder="Senha atual" class="w-full bg-white text-slate-900 px-3.5 py-2 rounded-lg text-sm outline-none">
+        <input id="pwd-new" type="password" required minlength="6" placeholder="Nova senha (mín. 6 caracteres)" class="w-full bg-white text-slate-900 px-3.5 py-2 rounded-lg text-sm outline-none">
+        <input id="pwd-confirm" type="password" required minlength="6" placeholder="Confirmar nova senha" class="w-full bg-white text-slate-900 px-3.5 py-2 rounded-lg text-sm outline-none">
+        <button type="submit" class="w-full bg-tile-blue hover:opacity-90 text-white font-medium py-2.5 rounded-lg text-xs cursor-pointer">Atualizar Senha</button>
+      </form>
+
+      <div id="acc-admin-shortcuts" class="grid grid-cols-2 gap-2 mb-4">
+        <button type="button" onclick="closeAccountSecurityDialog(); openApp('audit');" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 cursor-pointer">Log de Auditoria</button>
+        <button type="button" onclick="downloadLgpdBackupZip()" class="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 cursor-pointer">Backup LGPD (.zip)</button>
+      </div>
+
+      <button type="button" onclick="closeAccountSecurityDialog(); logout();" class="w-full py-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium cursor-pointer">
+        Sair do Sistema
+      </button>
     </div>
   </div>
 

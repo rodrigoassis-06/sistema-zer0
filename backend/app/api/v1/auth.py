@@ -169,6 +169,35 @@ def read_current_user(current_user: User = Depends(get_current_user), db: Sessio
     }
 
 
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@router.post("/change-password")
+def change_own_password(
+    payload: ChangePasswordIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Senha atual incorreta.")
+    if len((payload.new_password or "").strip()) < 6:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A nova senha deve ter pelo menos 6 caracteres.")
+    current_user.password_hash = get_password_hash(payload.new_password.strip())
+    from app.models.operations import AuditLog
+    db.add(AuditLog(
+        tenant_id=current_user.tenant_id,
+        user_id=current_user.id,
+        user_name=current_user.name,
+        action="PASSWORD_CHANGE",
+        entity="Conta & Segurança",
+        details=f"Usuário {current_user.email} alterou a própria senha.",
+    ))
+    db.commit()
+    return {"message": "Senha alterada com sucesso!"}
+
+
 class CreateTenantUserRequest(BaseModel):
     name: str
     email: EmailStr

@@ -207,3 +207,17 @@ class PurchaseOrder(Base):
     status = Column(String(20), nullable=False, default="pendente")  # pendente, recebida, cancelada
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class AuditLog(Base):
+    """Log de Auditoria Global (Governança & LGPD): registra ações críticas por usuário."""
+    __tablename__ = "audit_logs"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(String(36), nullable=True)
+    user_name = Column(String(150), nullable=False, default="Sistema")
+    action = Column(String(40), nullable=False)  # CREATE, UPDATE, DELETE, CANCEL, IMPORT, BACKUP, PASSWORD_CHANGE
+    entity = Column(String(80), nullable=False)  # Financeiro, Nota Fiscal, Estoque, Usuário, Backup LGPD
+    details = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

@@ -20,6 +20,7 @@ from app.models.operations import (
     NpsReview,
     FinancialCategory,
     PurchaseOrder,
+    AuditLog,
 )
 from app.models.agent import AgentAuthorizedPhone, AgentMessageLog
 from app.models.fiscal import FiscalProfile, FiscalInvoice
@@ -46,6 +47,7 @@ __all__ = [
     "NpsReview",
     "FinancialCategory",
     "PurchaseOrder",
+    "AuditLog",
     "AgentAuthorizedPhone",
     "AgentMessageLog",
     "FiscalProfile",

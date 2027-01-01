@@ -10,6 +10,7 @@ from app.api.deps import get_db, require_roles
 from app.models.user import User
 from app.models.tenant import Tenant
 from app.models.fiscal import FiscalProfile, FiscalInvoice
+from app.models.operations import AuditLog
 from app.services.fiscal_service import (
     estimate_tax,
     generate_access_key,
@@ -236,6 +237,14 @@ def issue_fiscal_invoice(
         notes=(payload.notes or "").strip(),
     )
     db.add(inv)
+    db.add(AuditLog(
+        tenant_id=current_user.tenant_id,
+        user_id=current_user.id,
+        user_name=current_user.name,
+        action="ISSUE",
+        entity="Nota Fiscal",
+        details=f"Emitiu {dtype} #{next_num:06d} para {payload.customer_name.strip()} (R$ {total_amt:.2f})",
+    ))
     db.commit()
     db.refresh(inv)
     return _serialize_invoice(inv)
@@ -251,6 +260,14 @@ def cancel_fiscal_invoice(
     if not inv:
         raise HTTPException(status_code=404, detail="Nota fiscal não encontrada")
     inv.status = "cancelada"
+    db.add(AuditLog(
+        tenant_id=current_user.tenant_id,
+        user_id=current_user.id,
+        user_name=current_user.name,
+        action="CANCEL",
+        entity="Nota Fiscal",
+        details=f"Cancelou {inv.doc_type} #{inv.number:06d} ({inv.customer_name})",
+    ))
     db.commit()
     db.refresh(inv)
     return _serialize_invoice(inv)

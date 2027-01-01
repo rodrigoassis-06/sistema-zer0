@@ -1,9 +1,11 @@
+import io
 import json
+import zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, date, timezone, timedelta
 from decimal import Decimal
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, joinedload
 
@@ -29,7 +31,9 @@ from app.models.operations import (
     NpsReview,
     FinancialCategory,
     PurchaseOrder,
+    AuditLog,
 )
+from app.models.fiscal import FiscalInvoice
 
 router = APIRouter(prefix="/operations", tags=["Operações & Equipe"])
 
@@ -1883,6 +1887,94 @@ def delete_purchase_order(
     po = db.query(PurchaseOrder).filter(PurchaseOrder.id == po_id, PurchaseOrder.tenant_id == current_user.tenant_id).first()
     if not po:
         raise HTTPException(status_code=404, detail="Ordem de compra não encontrada")
+    db.add(AuditLog(
+        tenant_id=current_user.tenant_id,
+        user_id=current_user.id,
+        user_name=current_user.name,
+        action="DELETE",
+        entity="Ordem de Compra",
+        details=f"Excluiu ordem {po.code} ({po.supplier_name})",
+    ))
     db.delete(po)
     db.commit()
     return None
+
+
+# ================= BLOCO D: AUDITORIA GLOBAL & BACKUP LGPD (.ZIP) =================
+@router.get("/audit-logs")
+def list_audit_logs(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    rows = (
+        db.query(AuditLog)
+        .filter(AuditLog.tenant_id == current_user.tenant_id)
+        .order_by(AuditLog.created_at.desc())
+        .limit(100)
+        .all()
+    )
+    return [
+        {
+            "id": r.id,
+            "user_name": r.user_name,
+            "action": r.action,
+            "entity": r.entity,
+            "details": r.details or "",
+            "created_at": r.created_at.strftime("%d/%m/%Y %H:%M") if r.created_at else "",
+        }
+        for r in rows
+    ]
+
+
+@router.get("/backup-export")
+def export_lgpd_backup_zip(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    tid = current_user.tenant_id
+    today_str = date.today().isoformat()
+
+    def _csv(headers, rows_list):
+        lines = [";".join(headers)]
+        for row in rows_list:
+            lines.append(";".join(str(v if v is not None else "").replace(";", ",").replace("\n", " ") for v in row))
+        return ("\ufeff" + "\n".join(lines)).encode("utf-8")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        custs = db.query(Customer).filter(Customer.tenant_id == tid).all()
+        zf.writestr("clientes.csv", _csv(["Nome", "Telefone", "Email", "Documento", "Observacoes"], [[c.name, c.phone, c.email, c.document, c.notes] for c in custs]))
+
+        srvs = db.query(Service).filter(Service.tenant_id == tid).all()
+        zf.writestr("servicos.csv", _csv(["Nome", "Duracao_Min", "Preco", "Ativo"], [[s.name, s.duration_minutes, s.price, s.is_active] for s in srvs]))
+
+        trxs = db.query(Transaction).filter(Transaction.tenant_id == tid).all()
+        zf.writestr("financeiro.csv", _csv(["Tipo", "Categoria", "Valor", "Vencimento", "Status", "Forma", "Notas"], [[t.type, t.category, t.amount, t.due_date, t.status, t.payment_method, t.notes] for t in trxs]))
+
+        invs = db.query(InventoryItem).filter(InventoryItem.tenant_id == tid).all()
+        zf.writestr("estoque.csv", _csv(["Item", "SKU", "Categoria", "Qtd", "Minimo", "Unidade", "Custo", "Fornecedor"], [[i.name, i.sku, i.category, i.quantity, i.min_quantity, i.unit, i.unit_cost, i.supplier_name] for i in invs]))
+
+        quos = db.query(Quote).filter(Quote.tenant_id == tid).all()
+        zf.writestr("orcamentos.csv", _csv(["Codigo", "Cliente", "Titulo", "Status", "Total", "Validade"], [[q.code, q.customer_name, q.title, q.status, q.total_amount, q.valid_until] for q in quos]))
+
+        fiscs = db.query(FiscalInvoice).filter(FiscalInvoice.tenant_id == tid).all()
+        zf.writestr("notas_fiscais.csv", _csv(["Tipo", "Numero", "Chave", "Cliente", "Status", "Valor", "Tributo"], [[f.doc_type, f.number, f.access_key, f.customer_name, f.status, f.total_amount, f.estimated_tax_amount] for f in fiscs]))
+
+        auds = db.query(AuditLog).filter(AuditLog.tenant_id == tid).order_by(AuditLog.created_at.desc()).limit(200).all()
+        zf.writestr("auditoria.csv", _csv(["Data", "Usuario", "Acao", "Entidade", "Detalhes"], [[a.created_at, a.user_name, a.action, a.entity, a.details] for a in auds]))
+
+    db.add(AuditLog(
+        tenant_id=tid,
+        user_id=current_user.id,
+        user_name=current_user.name,
+        action="BACKUP",
+        entity="Backup LGPD",
+        details=f"Exportou backup completo da base ({today_str})",
+    ))
+    db.commit()
+
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="backup_lgpd_{today_str}.zip"'},
+    )

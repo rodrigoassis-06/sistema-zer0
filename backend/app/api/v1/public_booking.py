@@ -12,6 +12,7 @@ from app.models.service import Service
 from app.models.customer import Customer
 from app.models.appointment import Appointment
 from app.models.user import User
+from app.models.operations import NpsReview
 
 router = APIRouter(prefix="/public/booking", tags=["Auto-Agendamento Público"])
 
@@ -226,4 +227,47 @@ def create_public_booking(
         "time": payload.time,
         "customer_name": customer.name,
         "status": appt.status,
+    }
+
+
+class PublicNpsIn(BaseModel):
+    slug: Optional[str] = None
+    customer_name: str
+    service_name: Optional[str] = ""
+    score: int
+    comment: Optional[str] = ""
+
+
+@router.post("/nps", status_code=status.HTTP_201_CREATED)
+def submit_public_nps(
+    payload: PublicNpsIn,
+    http_request: Request,
+    db: Session = Depends(get_db),
+):
+    ip = http_request.client.host if http_request.client else "unknown"
+    _check_public_rate_limit(ip)
+    tenant = _resolve_tenant(db, payload.slug)
+
+    clean_name = (payload.customer_name or "").strip()
+    if len(clean_name) < 2:
+        raise HTTPException(status_code=400, detail="Informe seu nome para enviar a avaliação.")
+    score = max(1, min(5, int(payload.score)))
+
+    cust = db.query(Customer).filter(Customer.tenant_id == tenant.id, Customer.name.ilike(clean_name)).first()
+    review = NpsReview(
+        tenant_id=tenant.id,
+        customer_id=cust.id if cust else None,
+        customer_name=clean_name,
+        service_name=(payload.service_name or "").strip(),
+        score=score,
+        comment=(payload.comment or "").strip()[:500],
+    )
+    db.add(review)
+    db.commit()
+    db.refresh(review)
+    return {
+        "id": review.id,
+        "company_name": tenant.name,
+        "score": review.score,
+        "message": "Avaliação registrada com sucesso!",
     }

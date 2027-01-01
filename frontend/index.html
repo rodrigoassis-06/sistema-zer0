@@ -2489,6 +2489,7 @@
     let cashRegisterData = { session: null, totals: {}, movements: [], history: [] };
     let recurringEntries = [];
     let clientPackages = [];
+    let npsSummaryData = { count: 0, average: 0, reviews: [] };
 
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
@@ -2869,6 +2870,7 @@
         }
         if (Array.isArray(data.retention)) retentionItems = data.retention;
         if (Array.isArray(data.packages)) clientPackages = data.packages;
+        if (data.nps) npsSummaryData = data.nps;
 
         if (Array.isArray(data.appointments)) {
           appointments = data.appointments.map(a => {
@@ -3458,6 +3460,8 @@
           } else if (isConfirmed) {
             actions += `<button onclick="completeAppointment(${rawId})" class="text-xs text-white hover:underline font-semibold">Concluir</button>`;
             actions += `<button onclick="cancelAppointment(${rawId})" class="text-xs text-slate-400 hover:text-white">Cancelar</button>`;
+          } else if (isCompleted) {
+            actions += `<button onclick="sendNpsWhatsApp('${escHtml(a.customer || '').replace(/'/g, "\\'")}', '${escHtml(a.service || '').replace(/'/g, "\\'")}')" class="text-xs text-[#25D366] hover:underline font-medium">NPS</button>`;
           }
           actions += `<button onclick="deleteAppointmentConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>`;
           actions += '</div>';
@@ -3594,6 +3598,7 @@
               <td class="py-3.5 pr-4 text-slate-300">${c.email || '—'}</td>
               <td class="py-3.5 pr-4 text-slate-400 text-xs">${c.notes || '—'}</td>
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
+                <button onclick="openCustomer360(${rawId})" class="text-xs text-emerald-400 hover:underline font-medium">Ficha 360°</button>
                 <button onclick="openEditCustomerDialog(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">Editar</button>
                 <button onclick="deleteCustomerConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>
               </td>
@@ -5017,6 +5022,10 @@
         renderCalendar();
       } else if (currentApp) {
         renderAppTable(currentApp);
+      }
+      // Fase 1: Lista de Espera Inteligente — sugere encaixe automático quando um horário vaga
+      if (item) {
+        showWaitlistFitSuggestion(item);
       }
     }
 
@@ -7578,6 +7587,170 @@
       await loadAgentPanelData();
     }
 
+    // =========================================================================
+    // FASE 1: FICHA 360° DO CLIENTE, AVALIAÇÃO NPS E ENCAIXE INTELIGENTE
+    // =========================================================================
+    async function openCustomer360(customerId) {
+      const modal = document.getElementById('modal-customer-360');
+      const body = document.getElementById('customer-360-body');
+      if (!modal || !body) return;
+      modal.classList.remove('hidden');
+      body.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Carregando histórico 360° do cliente...</div>';
+      try {
+        const res = await apiFetch(`/operations/customers/${customerId}/history`);
+        if (!res.ok) throw new Error('Não foi possível carregar o histórico.');
+        const d = await res.json();
+        const c = d.customer || {};
+        const s = d.summary || {};
+        const npsLabel = s.nps_average != null ? `${s.nps_average} / 5` : 'Sem nota';
+
+        const apptsHtml = (d.appointments || []).length
+          ? d.appointments.map(a => `<div class="py-2 flex items-center justify-between text-xs border-b border-white/5"><span><strong class="text-white">${escHtml(a.service)}</strong> · ${escHtml(a.date)}</span><span class="text-slate-300">${brl(a.price)} · ${escHtml(a.status)}</span></div>`).join('')
+          : '<p class="text-xs text-slate-400 py-2">Nenhum atendimento registrado.</p>';
+
+        const pkgsHtml = (d.packages || []).length
+          ? d.packages.map(p => `<div class="py-2 flex items-center justify-between text-xs border-b border-white/5"><span><strong class="text-white">${escHtml(p.service_name)}</strong></span><span class="text-sky-400 font-semibold">${p.used_sessions}/${p.total_sessions} usadas (${p.remaining_sessions} rest.)</span></div>`).join('')
+          : '<p class="text-xs text-slate-400 py-2">Nenhum pacote ativo.</p>';
+
+        const quotesHtml = (d.quotes || []).length
+          ? d.quotes.map(q => `<div class="py-2 flex items-center justify-between text-xs border-b border-white/5"><span><strong class="text-white">${escHtml(q.code)}</strong> · ${escHtml(q.title)}</span><span class="text-slate-300">${brl(q.total_amount)} (${escHtml(q.status)})</span></div>`).join('')
+          : '<p class="text-xs text-slate-400 py-2">Nenhum orçamento emitido.</p>';
+
+        const reviewsHtml = (d.reviews || []).length
+          ? d.reviews.map(r => `<div class="py-2 text-xs border-b border-white/5"><div class="flex justify-between"><strong class="text-emerald-400">Nota ${r.score}/5</strong><span class="text-slate-400">${escHtml(r.created_at)}</span></div>${r.comment ? `<p class="text-slate-300 mt-0.5">${escHtml(r.comment)}</p>` : ''}</div>`).join('')
+          : '<p class="text-xs text-slate-400 py-2">Nenhuma avaliação NPS recebida ainda.</p>';
+
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
+            <div>
+              <h4 class="text-xl font-semibold text-white">${escHtml(c.name)}</h4>
+              <p class="text-xs text-slate-400 mt-0.5">${escHtml(c.phone || 'Sem telefone')} ${c.email ? '· ' + escHtml(c.email) : ''}</p>
+              ${c.notes ? `<p class="text-xs text-slate-300 mt-1">${escHtml(c.notes)}</p>` : ''}
+            </div>
+            <button type="button" onclick="sendNpsWhatsApp('${escHtml(c.name || '').replace(/'/g, "\\'")}', '', '${escHtml(c.phone || '').replace(/'/g, "\\'")}')" class="bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] text-xs font-medium px-4 py-2 rounded-lg cursor-pointer shrink-0">
+              Enviar Avaliação NPS no WhatsApp
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+              <span class="text-[10px] uppercase text-slate-400">Atendimentos</span>
+              <p class="text-lg font-semibold text-white mt-0.5">${s.appointments_count || 0}</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+              <span class="text-[10px] uppercase text-slate-400">Pacotes Ativos</span>
+              <p class="text-lg font-semibold text-white mt-0.5">${s.active_packages || 0}</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+              <span class="text-[10px] uppercase text-slate-400">Total Pago</span>
+              <p class="text-lg font-semibold text-white mt-0.5">${isAdminUser() ? brl(s.total_paid || 0) : '—'}</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+              <span class="text-[10px] uppercase text-slate-400">Satisfação NPS</span>
+              <p class="text-lg font-semibold text-emerald-400 mt-0.5">${npsLabel}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+              <h5 class="text-xs uppercase tracking-wider font-semibold text-slate-300 mb-2">Histórico de Atendimentos</h5>
+              <div class="max-h-40 overflow-y-auto custom-scrollbar">${apptsHtml}</div>
+            </div>
+            <div class="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+              <h5 class="text-xs uppercase tracking-wider font-semibold text-slate-300 mb-2">Pacotes & Sessões</h5>
+              <div class="max-h-40 overflow-y-auto custom-scrollbar">${pkgsHtml}</div>
+            </div>
+            <div class="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+              <h5 class="text-xs uppercase tracking-wider font-semibold text-slate-300 mb-2">Orçamentos</h5>
+              <div class="max-h-36 overflow-y-auto custom-scrollbar">${quotesHtml}</div>
+            </div>
+            <div class="bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+              <h5 class="text-xs uppercase tracking-wider font-semibold text-slate-300 mb-2">Avaliações NPS</h5>
+              <div class="max-h-36 overflow-y-auto custom-scrollbar">${reviewsHtml}</div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        body.innerHTML = `<div class="py-8 text-center text-sm text-rose-400">${escHtml(err.message)}</div>`;
+      }
+    }
+
+    function closeCustomer360() {
+      const m = document.getElementById('modal-customer-360');
+      if (m) m.classList.add('hidden');
+    }
+
+    function sendNpsWhatsApp(customerName, serviceName = '', explicitPhone = '') {
+      const cust = customers.find(c => (c.name || '').toLowerCase() === (customerName || '').toLowerCase());
+      const rawPhone = explicitPhone || (cust && cust.phone) || '';
+      const slug = (currentUser && currentUser.tenant && currentUser.tenant.slug) ? '/' + currentUser.tenant.slug : '';
+      const q = new URLSearchParams();
+      if (customerName) q.set('cliente', customerName);
+      if (serviceName) q.set('servico', serviceName);
+      const link = `${window.location.origin}/avaliar${slug}${q.toString() ? '?' + q.toString() : ''}`;
+      const msg = `Olá ${(customerName || '').split(' ')[0] || ''}! Obrigado pelo atendimento${serviceName ? ' (' + serviceName + ')' : ''}. Pode nos avaliar em 15 segundos neste link? ${link}`;
+
+      const digits = rawPhone.replace(/\D/g, '');
+      if (digits.length >= 10) {
+        const full = digits.startsWith('55') ? digits : ('55' + digits);
+        window.open(`https://wa.me/${full}?text=${encodeURIComponent(msg)}`, '_blank');
+        showToast('Link de avaliação NPS aberto no WhatsApp!', 'success');
+      } else {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).catch(() => {});
+        }
+        window.open(link, '_blank');
+        showToast('Link de avaliação NPS copiado e aberto!', 'info');
+      }
+    }
+
+    function showWaitlistFitSuggestion(cancelledAppt) {
+      const waiting = (queueItems || []).filter(q => q.status === 'aguardando');
+      if (!waiting.length) return;
+      const modal = document.getElementById('modal-waitlist-fit');
+      const info = document.getElementById('waitlist-fit-slot');
+      const list = document.getElementById('waitlist-fit-list');
+      if (!modal || !info || !list) return;
+
+      info.textContent = `Vaga liberada: ${cancelledAppt.date || 'Hoje'} às ${cancelledAppt.time || '--:--'} (${cancelledAppt.service || 'Atendimento'})`;
+      list.innerHTML = waiting.slice(0, 5).map(w => {
+        const cust = customers.find(c => (c.name || '').toLowerCase() === (w.customer || '').toLowerCase());
+        const phone = (cust && cust.phone) || '';
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-medium text-white block">${escHtml(w.customer)}</span>
+              <span class="text-xs text-slate-400">${escHtml(w.service)} · Chegada/Preferência: ${escHtml(w.time || w.arrival || '—')}</span>
+            </div>
+            <button type="button" onclick="notifyWaitlistSlot('${escHtml(w.customer).replace(/'/g, "\\'")}', '${escHtml(phone).replace(/'/g, "\\'")}', '${escHtml(cancelledAppt.date || 'hoje')}', '${escHtml(cancelledAppt.time || '')}', '${escHtml(cancelledAppt.service || w.service)}')" class="text-xs text-[#25D366] hover:underline font-medium shrink-0 cursor-pointer">
+              Avisar no WhatsApp
+            </button>
+          </div>
+        `;
+      }).join('');
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeWaitlistFit() {
+      const m = document.getElementById('modal-waitlist-fit');
+      if (m) m.classList.add('hidden');
+    }
+
+    function notifyWaitlistSlot(name, phone, dateStr, timeStr, serviceName) {
+      const msg = `Olá ${(name || '').split(' ')[0]}! Acabou de surgir uma vaga na agenda (${dateStr} às ${timeStr}) para ${serviceName}. Gostaria que eu encaixasse você neste horário?`;
+      const digits = (phone || '').replace(/\D/g, '');
+      if (digits.length >= 10) {
+        const full = digits.startsWith('55') ? digits : ('55' + digits);
+        window.open(`https://wa.me/${full}?text=${encodeURIComponent(msg)}`, '_blank');
+        showToast(`Convite de encaixe aberto no WhatsApp para ${name}!`, 'success');
+      } else {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).catch(() => {});
+        }
+        showToast('Mensagem de encaixe copiada para a área de transferência!', 'info');
+      }
+      closeWaitlistFit();
+    }
+
 </script>
 
   <!-- ================= TOAST NOTIFICATIONS ================= -->
@@ -7991,6 +8164,35 @@
           <button type="button" onclick="closePackageDialog()" class="border border-white text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: FICHA 360° DO CLIENTE (FASE 1) ================= -->
+  <div id="modal-customer-360" onclick="if(event.target===this) closeCustomer360()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-3xl bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xs uppercase tracking-wider font-semibold text-sky-400">Prontuário & Histórico Unificado</span>
+        <button type="button" onclick="closeCustomer360()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <div id="customer-360-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ENCAIXE INTELIGENTE (LISTA DE ESPERA) ================= -->
+  <div id="modal-waitlist-fit" onclick="if(event.target===this) closeWaitlistFit()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400">Lista de Espera Inteligente</span>
+          <h3 class="text-xl font-normal text-white mt-0.5">Sugestão de Encaixe</h3>
+        </div>
+        <button type="button" onclick="closeWaitlistFit()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <p id="waitlist-fit-slot" class="text-xs text-slate-300 bg-white/5 border border-white/10 rounded-lg px-3 py-2 mb-4"></p>
+      <div id="waitlist-fit-list" class="divide-y divide-white/10"></div>
+      <div class="flex justify-end pt-4">
+        <button type="button" onclick="closeWaitlistFit()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-xs cursor-pointer">Fechar</button>
+      </div>
     </div>
   </div>
 

@@ -25,6 +25,7 @@ from app.models.operations import (
     CashMovement,
     RecurringEntry,
     ClientPackage,
+    NpsReview,
 )
 
 router = APIRouter(prefix="/operations", tags=["Operações & Equipe"])
@@ -1317,4 +1318,142 @@ def get_system_bootstrap(
         payload["cash"] = _build_cash_summary(db, tid)
         payload["recurring"] = [_serialize_recurring(r) for r in rec_rows]
 
+    nps_rows = db.query(NpsReview).filter(NpsReview.tenant_id == tid).order_by(NpsReview.created_at.desc()).all()
+    payload["nps"] = {
+        "count": len(nps_rows),
+        "average": round(sum(r.score for r in nps_rows) / len(nps_rows), 1) if nps_rows else 0.0,
+        "reviews": [
+            {
+                "id": r.id,
+                "customer_name": r.customer_name,
+                "service_name": r.service_name or "",
+                "score": r.score,
+                "comment": r.comment or "",
+                "created_at": r.created_at.strftime("%d/%m/%Y") if r.created_at else "",
+            }
+            for r in nps_rows[:30]
+        ],
+    }
+
     return payload
+
+
+# ================= FASE 1: FICHA 360° DO CLIENTE + NPS =================
+@router.get("/customers/{customer_id}/history")
+def get_customer_360_history(
+    customer_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tid = current_user.tenant_id
+    cust = db.query(Customer).filter(Customer.id == customer_id, Customer.tenant_id == tid).first()
+    if not cust:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+
+    appts = (
+        db.query(Appointment)
+        .options(joinedload(Appointment.service))
+        .filter(Appointment.tenant_id == tid, Appointment.customer_id == cust.id)
+        .order_by(Appointment.start_time.desc())
+        .all()
+    )
+    cname_low = (cust.name or "").strip().lower()
+    quotes_all = db.query(Quote).filter(Quote.tenant_id == tid).order_by(Quote.created_at.desc()).all()
+    cust_quotes = [q for q in quotes_all if (q.customer_name or "").strip().lower() == cname_low]
+
+    pkgs_all = db.query(ClientPackage).filter(ClientPackage.tenant_id == tid).order_by(ClientPackage.created_at.desc()).all()
+    cust_pkgs = [p for p in pkgs_all if (p.customer_name or "").strip().lower() == cname_low]
+
+    nps_rows = (
+        db.query(NpsReview)
+        .filter(NpsReview.tenant_id == tid)
+        .order_by(NpsReview.created_at.desc())
+        .all()
+    )
+    cust_nps = [r for r in nps_rows if r.customer_id == cust.id or (r.customer_name or "").strip().lower() == cname_low]
+
+    trxs = []
+    total_paid = 0.0
+    if current_user.role == "ADMIN":
+        trx_rows = (
+            db.query(Transaction)
+            .filter(Transaction.tenant_id == tid, Transaction.customer_id == cust.id)
+            .order_by(Transaction.due_date.desc())
+            .all()
+        )
+        for t in trx_rows:
+            if t.type == "INCOME" and t.status == "PAID":
+                total_paid += float(t.amount or 0)
+            trxs.append({
+                "id": t.id,
+                "category": t.category,
+                "amount": float(t.amount or 0),
+                "due_date": t.due_date.strftime("%d/%m/%Y") if t.due_date else "",
+                "status": t.status,
+                "payment_method": t.payment_method or "PIX",
+            })
+
+    return {
+        "customer": {
+            "id": cust.id,
+            "name": cust.name,
+            "phone": cust.phone or "",
+            "email": cust.email or "",
+            "document": cust.document or "",
+            "notes": cust.notes or "",
+        },
+        "summary": {
+            "appointments_count": len(appts),
+            "quotes_count": len(cust_quotes),
+            "active_packages": sum(1 for p in cust_pkgs if p.used_sessions < p.total_sessions),
+            "total_paid": total_paid,
+            "nps_average": round(sum(r.score for r in cust_nps) / len(cust_nps), 1) if cust_nps else None,
+        },
+        "appointments": [
+            {
+                "id": a.id,
+                "date": a.start_time.strftime("%d/%m/%Y %H:%M") if a.start_time else "",
+                "service": a.service.name if a.service else "Atendimento",
+                "price": float(a.service.price or 0) if a.service else 0.0,
+                "status": a.status,
+                "notes": a.notes or "",
+            }
+            for a in appts[:20]
+        ],
+        "quotes": [_serialize_quote(q) for q in cust_quotes[:10]],
+        "packages": [_serialize_package(p) for p in cust_pkgs[:10]],
+        "transactions": trxs[:15],
+        "reviews": [
+            {
+                "id": r.id,
+                "service_name": r.service_name or "",
+                "score": r.score,
+                "comment": r.comment or "",
+                "created_at": r.created_at.strftime("%d/%m/%Y") if r.created_at else "",
+            }
+            for r in cust_nps[:10]
+        ],
+    }
+
+
+@router.get("/nps")
+def list_nps_reviews(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = db.query(NpsReview).filter(NpsReview.tenant_id == current_user.tenant_id).order_by(NpsReview.created_at.desc()).all()
+    return {
+        "count": len(rows),
+        "average": round(sum(r.score for r in rows) / len(rows), 1) if rows else 0.0,
+        "reviews": [
+            {
+                "id": r.id,
+                "customer_name": r.customer_name,
+                "service_name": r.service_name or "",
+                "score": r.score,
+                "comment": r.comment or "",
+                "created_at": r.created_at.strftime("%d/%m/%Y") if r.created_at else "",
+            }
+            for r in rows[:50]
+        ],
+    }

@@ -76,6 +76,14 @@ if os.path.exists(frontend_path):
             return FileResponse(agendar_file)
         return serve_frontend_root()
 
+    @app.get("/avaliar")
+    @app.get("/avaliar/{tenant_slug}")
+    def serve_public_nps(tenant_slug: str = ""):
+        avaliar_file = os.path.join(frontend_path, "avaliar.html")
+        if os.path.exists(avaliar_file):
+            return FileResponse(avaliar_file)
+        return serve_frontend_root()
+
     @app.get("/catalogo")
     @app.get("/revista")
     def serve_catalogo():

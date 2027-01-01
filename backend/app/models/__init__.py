@@ -17,6 +17,7 @@ from app.models.operations import (
     CashMovement,
     RecurringEntry,
     ClientPackage,
+    NpsReview,
 )
 from app.models.agent import AgentAuthorizedPhone, AgentMessageLog
 
@@ -39,6 +40,7 @@ __all__ = [
     "CashMovement",
     "RecurringEntry",
     "ClientPackage",
+    "NpsReview",
     "AgentAuthorizedPhone",
     "AgentMessageLog",
 ]

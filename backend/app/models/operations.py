@@ -167,3 +167,16 @@ class ClientPackage(Base):
     status = Column(String(20), nullable=False, default="ativo")  # ativo, concluido
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class NpsReview(Base):
+    __tablename__ = "nps_reviews"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    customer_id = Column(String(36), ForeignKey("customers.id", ondelete="SET NULL"), nullable=True, index=True)
+    customer_name = Column(String(160), nullable=False)
+    service_name = Column(String(180), nullable=True)
+    score = Column(Integer, nullable=False, default=5)  # 1 a 5
+    comment = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

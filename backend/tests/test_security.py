@@ -122,3 +122,32 @@ def test_login_rate_limiting_blocks_brute_force():
     r_blocked = client.post("/api/v1/auth/login", json={"email": target_email, "password": "wrong"})
     assert r_blocked.status_code == 429
     _LOGIN_FAILURES.clear()
+
+
+def test_agent_owner_only_and_webhook_whitelist():
+    # 1. OPERATOR não pode acessar painel nem simulador do Agente do Dono
+    op_token = _login("operador@demo.com", "admin123")
+    op_headers = {"Authorization": f"Bearer {op_token}"}
+    assert client.get("/api/v1/agent/phones", headers=op_headers).status_code == 403
+    assert client.post("/api/v1/agent/simulate", headers=op_headers, json={"text": "financeiro"}).status_code == 403
+
+    # 2. Número desconhecido no webhook é bloqueado com 403 (zero vazamento)
+    r_unauth = client.post("/api/v1/agent/webhook", json={"phone": "11900001111", "text": "financeiro"})
+    assert r_unauth.status_code == 403
+
+    # 3. ADMIN cadastra número autorizado -> webhook aceita e responde consulta real -> limpa número
+    adm_token = _login("admin@demo.com", "admin123")
+    adm_headers = {"Authorization": f"Bearer {adm_token}"}
+    r_add = client.post("/api/v1/agent/phones", headers=adm_headers, json={"label": "Teste Dono", "phone": "11988880001"})
+    assert r_add.status_code == 201
+    phone_id = r_add.json()["id"]
+
+    r_ok = client.post("/api/v1/agent/webhook", json={"phone": "11988880001", "text": "quanto faturei?"})
+    assert r_ok.status_code == 200
+    body = r_ok.json()
+    assert body["authorized"] is True
+    assert body["action"] == "consultar_financeiro"
+    assert "Resumo Financeiro" in body["reply"]
+
+    # Limpa número de teste
+    assert client.delete(f"/api/v1/agent/phones/{phone_id}", headers=adm_headers).status_code == 204

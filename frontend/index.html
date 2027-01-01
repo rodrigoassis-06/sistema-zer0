@@ -438,6 +438,7 @@
     body.theme-light #app-view #saldo-summary-section > div,
     body.theme-light #app-view #team-summary-section > div,
     body.theme-light #app-view #cash-summary-section > div,
+    body.theme-light #app-view #agent-view-section .agent-card,
     body.theme-light #app-view #appointments-calendar-section,
     body.theme-light #app-view #dashboard-view-section .bg-\[\#1A1D24\] {
       background-color: #FFFFFF !important;
@@ -1457,6 +1458,71 @@
 
     <!-- Barra de Navegação Rápida entre Módulos -->
     <nav id="app-quick-nav" class="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar"></nav>
+
+    <!-- ================= PAINEL DO AGENTE WHATSAPP DO DONO (ALICERCE — SOMENTE ADMIN) ================= -->
+    <div id="agent-view-section" class="hidden mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Coluna Esquerda: Números Autorizados + Webhook + Ferramentas -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="agent-card bg-[#1A1D24] border border-white/10 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-white">Números Autorizados do Dono</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Apenas os números cadastrados abaixo podem consultar ou registrar dados pelo WhatsApp.</p>
+          </div>
+          <form onsubmit="handleAddAgentPhone(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="agent-phone-label" type="text" placeholder="Rótulo (ex: Celular Dono)" class="sm:col-span-5 bg-white text-slate-900 px-3 py-2 rounded-lg text-xs outline-none border border-slate-200">
+            <input id="agent-phone-number" type="tel" required placeholder="DDD + Número (11999998888)" class="sm:col-span-5 bg-white text-slate-900 px-3 py-2 rounded-lg text-xs outline-none border border-slate-200">
+            <button type="submit" class="sm:col-span-2 bg-tile-blue hover:opacity-90 text-white font-medium px-3 py-2 rounded-lg text-xs cursor-pointer">Salvar</button>
+          </form>
+          <div id="agent-phones-list" class="divide-y divide-white/10 text-sm"></div>
+        </div>
+
+        <div class="agent-card bg-[#1A1D24] border border-white/10 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-white">Webhook de Integração</h2>
+            <button type="button" onclick="copyAgentWebhookUrl()" class="text-xs text-sky-400 hover:underline font-medium cursor-pointer">Copiar URL</button>
+          </div>
+          <p class="text-xs text-slate-400">Compatível com Evolution API, Meta Cloud API, Z-API e n8n. Envie o header <code class="font-mono text-slate-300">X-Agent-Secret</code> se configurado no Render.</p>
+          <div id="agent-webhook-url" class="bg-black/30 border border-white/10 rounded-lg px-3 py-2 font-mono text-xs text-slate-300 break-all"></div>
+          <div class="pt-2">
+            <span class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-2">Ferramentas Ativas no Alicerce</span>
+            <div id="agent-tools-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Simulador do Agente + Auditoria -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="agent-card bg-[#1A1D24] border border-white/10 rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <div>
+              <h2 class="text-base font-semibold text-white">Simulador do Agente (Teste Real no Banco)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Teste consultas e registros como se estivesse no WhatsApp do dono.</p>
+            </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">Ativo</span>
+          </div>
+
+          <!-- Atalhos rápidos de teste -->
+          <div class="flex flex-wrap gap-1.5 py-3">
+            <button type="button" onclick="runAgentQuickCmd('financeiro')" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">financeiro</button>
+            <button type="button" onclick="runAgentQuickCmd('agenda hoje')" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">agenda hoje</button>
+            <button type="button" onclick="runAgentQuickCmd('estoque baixo')" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">estoque baixo</button>
+            <button type="button" onclick="runAgentQuickCmd('fila')" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">fila</button>
+            <button type="button" onclick="runAgentQuickCmd('ajuda')" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">ajuda</button>
+          </div>
+
+          <!-- Janela de conversa / histórico auditado -->
+          <div id="agent-chat-feed" class="h-[300px] overflow-y-auto space-y-3 p-3 rounded-xl bg-black/25 border border-white/10 custom-scrollbar text-xs">
+            <div class="text-slate-400">Envie um comando abaixo para testar (ex: "financeiro", "despesa 120 internet pix", "cadastrar cliente Maria 11988887777").</div>
+          </div>
+
+          <!-- Input -->
+          <form onsubmit="handleSimulateAgentSubmit(event)" class="mt-3 flex items-center gap-2">
+            <input id="agent-sim-input" type="text" required placeholder="Digite como no WhatsApp... ex: despesa 150 energia pix" class="flex-1 bg-white text-slate-900 px-3.5 py-2.5 rounded-xl text-sm outline-none border border-slate-200">
+            <button type="submit" class="bg-tile-blue hover:opacity-90 text-white font-medium px-5 py-2.5 rounded-xl text-sm cursor-pointer">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </div>
 
     <!-- Resumo do Caixa Diário (Etapa 3) -->
     <div id="cash-summary-section" class="hidden mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2986,7 +3052,7 @@
 
     // Navegação estilo Metro (Abre App View)
     function openApp(appId, filter = null) {
-      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring'];
+      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent'];
       if (!isAdminUser() && adminOnlyApps.includes(appId)) {
         showToast('Acesso restrito ao perfil Administrador.', 'error');
         return;
@@ -3021,7 +3087,8 @@
         'retention': 'Pós-Venda & Retenção',
         'cash': 'Caixa Diário & Fechamento',
         'recurring': 'Contas & Mensalidades Recorrentes',
-        'packages': 'Pacotes & Sessões por Cliente'
+        'packages': 'Pacotes & Sessões por Cliente',
+        'agent': 'Agente WhatsApp do Dono'
       };
 
       document.getElementById('start-screen').classList.add('hidden');
@@ -3088,6 +3155,7 @@
       const btnActionRec = document.getElementById('btn-action-recurring');
       const btnActionPkg = document.getElementById('btn-action-package');
       const cashSection = document.getElementById('cash-summary-section');
+      const agentSection = document.getElementById('agent-view-section');
 
       if (btnActionAppt) btnActionAppt.classList.toggle('hidden', appId !== 'dashboard' && appId !== 'appointments');
       if (btnActionBookingLink) btnActionBookingLink.classList.toggle('hidden', appId !== 'appointments');
@@ -3113,6 +3181,9 @@
         cashSection.classList.toggle('hidden', appId !== 'cash');
         if (appId === 'cash') updateCashSummaryCards();
       }
+      if (agentSection) {
+        agentSection.classList.toggle('hidden', appId !== 'agent');
+      }
 
       // TEMA OBSIDIAN UNIFICADO PARA TODAS AS SESSÕES
       appView.className = 'min-h-screen bg-[#0A0D12] text-white px-4 sm:px-6 md:px-14 pt-6 md:pt-8 pb-28 metro-enter';
@@ -3123,7 +3194,14 @@
       if (teamSection) teamSection.classList.toggle('hidden', appId !== 'team');
       if (saldoSection) saldoSection.classList.toggle('hidden', appId !== 'saldo' && appId !== 'financial');
 
-      if (appId === 'dashboard') {
+      if (appId === 'agent') {
+        if (dashSection) dashSection.classList.add('hidden');
+        if (kpisBox) kpisBox.classList.add('hidden');
+        if (calendarSection) calendarSection.classList.add('hidden');
+        if (tableSection) tableSection.classList.add('hidden');
+        if (btnBackCal) btnBackCal.classList.add('hidden');
+        loadAgentPanelData();
+      } else if (appId === 'dashboard') {
         if (dashSection) dashSection.classList.remove('hidden');
         if (kpisBox) kpisBox.classList.add('hidden');
         if (actionsBox) actionsBox.classList.remove('hidden');
@@ -6259,6 +6337,7 @@
         { id: 'whatsapp', label: 'WhatsApp' },
         { id: 'retention', label: 'Retenção' },
         ...(isAdm ? [{ id: 'reports', label: 'DRE' }] : []),
+        ...(isAdm ? [{ id: 'agent', label: 'Agente' }] : []),
       ];
       nav.innerHTML = items.map(it => {
         const active = (activeAppId === it.id) || (it.id === 'financial' && activeAppId === 'saldo');
@@ -6800,6 +6879,135 @@
       }
     }
 
+    // =========================================================================
+    // ALICERCE DO AGENTE WHATSAPP DO DONO (ADMIN)
+    // =========================================================================
+    async function loadAgentPanelData() {
+      const whEl = document.getElementById('agent-webhook-url');
+      if (whEl) whEl.textContent = `${window.location.origin}/api/v1/agent/webhook`;
+      try {
+        const [pRes, tRes, lRes] = await Promise.all([
+          apiFetch('/agent/phones'),
+          apiFetch('/agent/tools'),
+          apiFetch('/agent/logs')
+        ]);
+        if (pRes.ok) renderAgentPhones(await pRes.json());
+        if (tRes.ok) renderAgentTools(await tRes.json());
+        if (lRes.ok) renderAgentLogs(await lRes.json());
+      } catch (e) {
+        console.warn('Erro ao carregar painel do agente:', e);
+      }
+    }
+
+    function renderAgentPhones(list) {
+      const el = document.getElementById('agent-phones-list');
+      if (!el) return;
+      if (!list || !list.length) {
+        el.innerHTML = '<div class="py-4 text-xs text-slate-400">Nenhum número autorizado cadastrado ainda. Cadastre o WhatsApp do dono acima.</div>';
+        return;
+      }
+      el.innerHTML = list.map(p => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-medium text-white text-xs block">${escHtml(p.label)}</span>
+            <span class="font-mono text-xs text-slate-400">+${escHtml(p.phone)}</span>
+          </div>
+          <button type="button" onclick="deleteAgentPhone('${p.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Remover</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAgentTools(tools) {
+      const el = document.getElementById('agent-tools-list');
+      if (!el) return;
+      el.innerHTML = (tools || []).map(t => `
+        <span title="${escHtml(t.description)}" class="text-[11px] px-2 py-0.5 rounded-md border ${t.kind === 'registro' ? 'bg-sky-500/10 text-sky-400 border-sky-500/25' : 'bg-white/5 text-slate-300 border-white/10'}">${escHtml(t.name)}</span>
+      `).join('');
+    }
+
+    function renderAgentLogs(logs) {
+      const feed = document.getElementById('agent-chat-feed');
+      if (!feed) return;
+      if (!logs || !logs.length) {
+        feed.innerHTML = '<div class="text-slate-400">Envie um comando abaixo para testar (ex: "financeiro", "despesa 120 internet pix", "cadastrar cliente Maria 11988887777").</div>';
+        return;
+      }
+      const ordered = [...logs].reverse();
+      feed.innerHTML = ordered.map(l => `
+        <div class="space-y-1.5">
+          <div class="flex justify-end">
+            <div class="max-w-[85%] bg-tile-blue text-white px-3 py-2 rounded-xl rounded-br-sm">
+              <span class="block">${escHtml(l.incoming_text)}</span>
+              <span class="block text-[10px] opacity-70 mt-0.5 text-right">${escHtml(l.provider)} · ${escHtml(l.created_at)}</span>
+            </div>
+          </div>
+          <div class="flex justify-start">
+            <div class="max-w-[90%] bg-white/10 border border-white/10 text-slate-100 px-3 py-2 rounded-xl rounded-bl-sm whitespace-pre-line">
+              <span class="block text-[10px] uppercase tracking-wider text-sky-400 font-semibold mb-0.5">${escHtml(l.intent_action)}</span>
+              ${escHtml(l.reply_text)}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function handleAddAgentPhone(e) {
+      e.preventDefault();
+      const label = document.getElementById('agent-phone-label').value.trim() || 'WhatsApp do Dono';
+      const phone = document.getElementById('agent-phone-number').value.trim();
+      const res = await apiFetch('/agent/phones', { method: 'POST', body: JSON.stringify({ label, phone }) });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.detail || 'Número inválido.', 'error');
+        return;
+      }
+      document.getElementById('agent-phone-label').value = '';
+      document.getElementById('agent-phone-number').value = '';
+      showToast('Número do dono autorizado com sucesso!', 'success');
+      await loadAgentPanelData();
+    }
+
+    async function deleteAgentPhone(id) {
+      if (!confirm('Remover a autorização deste número?')) return;
+      const res = await apiFetch(`/agent/phones/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('Número removido da lista branca.', 'info');
+        await loadAgentPanelData();
+      }
+    }
+
+    function copyAgentWebhookUrl() {
+      const url = `${window.location.origin}/api/v1/agent/webhook`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('URL do Webhook copiada!', 'success'));
+      }
+    }
+
+    function runAgentQuickCmd(cmd) {
+      const inp = document.getElementById('agent-sim-input');
+      if (inp) inp.value = cmd;
+      handleSimulateAgentSubmit({ preventDefault: () => {} });
+    }
+
+    async function handleSimulateAgentSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const inp = document.getElementById('agent-sim-input');
+      const text = (inp && inp.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      const res = await apiFetch('/agent/simulate', { method: 'POST', body: JSON.stringify({ text }) });
+      if (!res.ok) {
+        showToast('Erro ao executar comando no agente.', 'error');
+        return;
+      }
+      const data = await res.json();
+      if (data.action === 'registrar_lancamento' || data.action === 'cadastrar_cliente') {
+        await syncWithBackend();
+      }
+      await loadAgentPanelData();
+    }
+
     function openInventoryDialog() {
       editingInventoryId = null;
       document.getElementById('inv-modal-title').textContent = 'Novo Item de Estoque';
@@ -6935,6 +7143,7 @@
         ...(isAdm ? [{ label: 'Caixa Diário', sub: 'Abertura, movimentações e fechamento do dia', app: 'cash' }] : []),
         ...(isAdm ? [{ label: 'Contas Recorrentes', sub: 'Mensalidades e despesas fixas', app: 'recurring' }] : []),
         { label: 'Pacotes & Sessões', sub: 'Saldo de sessões por cliente', app: 'packages' },
+        ...(isAdm ? [{ label: 'Agente WhatsApp do Dono', sub: 'Números autorizados, webhook e simulador', app: 'agent' }] : []),
       ];
 
       if (!q) {
@@ -7238,6 +7447,135 @@
         if (currentApp === 'packages') renderAppTable('packages');
         showToast('Pacote excluído.', 'info');
       }
+    }
+
+    // =========================================================================
+    // ALICERCE DO AGENTE WHATSAPP DO DONO (ADMIN)
+    // =========================================================================
+    async function loadAgentPanelData() {
+      const whEl = document.getElementById('agent-webhook-url');
+      if (whEl) whEl.textContent = `${window.location.origin}/api/v1/agent/webhook`;
+      try {
+        const [pRes, tRes, lRes] = await Promise.all([
+          apiFetch('/agent/phones'),
+          apiFetch('/agent/tools'),
+          apiFetch('/agent/logs')
+        ]);
+        if (pRes.ok) renderAgentPhones(await pRes.json());
+        if (tRes.ok) renderAgentTools(await tRes.json());
+        if (lRes.ok) renderAgentLogs(await lRes.json());
+      } catch (e) {
+        console.warn('Erro ao carregar painel do agente:', e);
+      }
+    }
+
+    function renderAgentPhones(list) {
+      const el = document.getElementById('agent-phones-list');
+      if (!el) return;
+      if (!list || !list.length) {
+        el.innerHTML = '<div class="py-4 text-xs text-slate-400">Nenhum número autorizado cadastrado ainda. Cadastre o WhatsApp do dono acima.</div>';
+        return;
+      }
+      el.innerHTML = list.map(p => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-medium text-white text-xs block">${escHtml(p.label)}</span>
+            <span class="font-mono text-xs text-slate-400">+${escHtml(p.phone)}</span>
+          </div>
+          <button type="button" onclick="deleteAgentPhone('${p.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">Remover</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAgentTools(tools) {
+      const el = document.getElementById('agent-tools-list');
+      if (!el) return;
+      el.innerHTML = (tools || []).map(t => `
+        <span title="${escHtml(t.description)}" class="text-[11px] px-2 py-0.5 rounded-md border ${t.kind === 'registro' ? 'bg-sky-500/10 text-sky-400 border-sky-500/25' : 'bg-white/5 text-slate-300 border-white/10'}">${escHtml(t.name)}</span>
+      `).join('');
+    }
+
+    function renderAgentLogs(logs) {
+      const feed = document.getElementById('agent-chat-feed');
+      if (!feed) return;
+      if (!logs || !logs.length) {
+        feed.innerHTML = '<div class="text-slate-400">Envie um comando abaixo para testar (ex: "financeiro", "despesa 120 internet pix", "cadastrar cliente Maria 11988887777").</div>';
+        return;
+      }
+      const ordered = [...logs].reverse();
+      feed.innerHTML = ordered.map(l => `
+        <div class="space-y-1.5">
+          <div class="flex justify-end">
+            <div class="max-w-[85%] bg-tile-blue text-white px-3 py-2 rounded-xl rounded-br-sm">
+              <span class="block">${escHtml(l.incoming_text)}</span>
+              <span class="block text-[10px] opacity-70 mt-0.5 text-right">${escHtml(l.provider)} · ${escHtml(l.created_at)}</span>
+            </div>
+          </div>
+          <div class="flex justify-start">
+            <div class="max-w-[90%] bg-white/10 border border-white/10 text-slate-100 px-3 py-2 rounded-xl rounded-bl-sm whitespace-pre-line">
+              <span class="block text-[10px] uppercase tracking-wider text-sky-400 font-semibold mb-0.5">${escHtml(l.intent_action)}</span>
+              ${escHtml(l.reply_text)}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function handleAddAgentPhone(e) {
+      e.preventDefault();
+      const label = document.getElementById('agent-phone-label').value.trim() || 'WhatsApp do Dono';
+      const phone = document.getElementById('agent-phone-number').value.trim();
+      const res = await apiFetch('/agent/phones', { method: 'POST', body: JSON.stringify({ label, phone }) });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.detail || 'Número inválido.', 'error');
+        return;
+      }
+      document.getElementById('agent-phone-label').value = '';
+      document.getElementById('agent-phone-number').value = '';
+      showToast('Número do dono autorizado com sucesso!', 'success');
+      await loadAgentPanelData();
+    }
+
+    async function deleteAgentPhone(id) {
+      if (!confirm('Remover a autorização deste número?')) return;
+      const res = await apiFetch(`/agent/phones/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('Número removido da lista branca.', 'info');
+        await loadAgentPanelData();
+      }
+    }
+
+    function copyAgentWebhookUrl() {
+      const url = `${window.location.origin}/api/v1/agent/webhook`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('URL do Webhook copiada!', 'success'));
+      }
+    }
+
+    function runAgentQuickCmd(cmd) {
+      const inp = document.getElementById('agent-sim-input');
+      if (inp) inp.value = cmd;
+      handleSimulateAgentSubmit({ preventDefault: () => {} });
+    }
+
+    async function handleSimulateAgentSubmit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const inp = document.getElementById('agent-sim-input');
+      const text = (inp && inp.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      const res = await apiFetch('/agent/simulate', { method: 'POST', body: JSON.stringify({ text }) });
+      if (!res.ok) {
+        showToast('Erro ao executar comando no agente.', 'error');
+        return;
+      }
+      const data = await res.json();
+      if (data.action === 'registrar_lancamento' || data.action === 'cadastrar_cliente') {
+        await syncWithBackend();
+      }
+      await loadAgentPanelData();
     }
 
 </script>

@@ -21,6 +21,7 @@ from app.models.operations import (
     FinancialCategory,
 )
 from app.models.agent import AgentAuthorizedPhone, AgentMessageLog
+from app.models.fiscal import FiscalProfile, FiscalInvoice
 
 __all__ = [
     "Tenant",
@@ -45,5 +46,7 @@ __all__ = [
     "FinancialCategory",
     "AgentAuthorizedPhone",
     "AgentMessageLog",
+    "FiscalProfile",
+    "FiscalInvoice",
 ]
 

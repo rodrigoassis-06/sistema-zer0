@@ -1512,6 +1512,15 @@
         <button id="btn-action-inventory" onclick="openInventoryDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo item
         </button>
+        <button id="btn-action-inv-xml" onclick="openImportNfeXmlDialog()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer">
+          <i data-lucide="file-code" class="h-4 w-4"></i> Importar XML NF-e
+        </button>
+        <button id="btn-action-inv-abc" onclick="openInventoryAbcDialog()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer">
+          <i data-lucide="bar-chart-2" class="h-4 w-4"></i> Curva ABC
+        </button>
+        <button id="btn-action-purchase" onclick="openPurchaseOrderDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="plus" class="h-4 w-4"></i> Nova Ordem de Compra
+        </button>
         <button id="btn-action-cash-open" onclick="openCashRegisterAction()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
           <i data-lucide="unlock" class="h-4 w-4"></i> Abrir Caixa
         </button>
@@ -2622,6 +2631,7 @@
     let financialCategories = [];
     let selectedCategoryFilter = '';
     let fiscalData = { profile: null, summary: {}, invoices: [] };
+    let purchaseOrders = [];
 
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
@@ -3238,7 +3248,7 @@
 
     // Navegação estilo Metro (Abre App View)
     function openApp(appId, filter = null) {
-      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent', 'fiscal'];
+      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent', 'fiscal', 'purchases'];
       if (!isAdminUser() && adminOnlyApps.includes(appId)) {
         showToast('Acesso restrito ao perfil Administrador.', 'error');
         return;
@@ -3275,7 +3285,8 @@
         'recurring': 'Contas & Mensalidades Recorrentes',
         'packages': 'Pacotes & Sessões por Cliente',
         'agent': 'Agente WhatsApp do Dono',
-        'fiscal': 'Módulo Fiscal & Tributário'
+        'fiscal': 'Módulo Fiscal & Tributário',
+        'purchases': 'Ordens de Compra'
       };
 
       document.getElementById('start-screen').classList.add('hidden');
@@ -3339,6 +3350,9 @@
       const btnActionSup = document.getElementById('btn-action-supplier');
       const btnActionQuote = document.getElementById('btn-action-quote');
       const btnActionInv = document.getElementById('btn-action-inventory');
+      const btnActionInvXml = document.getElementById('btn-action-inv-xml');
+      const btnActionInvAbc = document.getElementById('btn-action-inv-abc');
+      const btnActionPurchase = document.getElementById('btn-action-purchase');
       const btnActionCashOpen = document.getElementById('btn-action-cash-open');
       const btnActionCashMove = document.getElementById('btn-action-cash-move');
       const btnActionCashClose = document.getElementById('btn-action-cash-close');
@@ -3368,6 +3382,9 @@
       if (btnActionSup) btnActionSup.classList.toggle('hidden', appId !== 'suppliers');
       if (btnActionQuote) btnActionQuote.classList.toggle('hidden', appId !== 'quotes');
       if (btnActionInv) btnActionInv.classList.toggle('hidden', appId !== 'inventory');
+      if (btnActionInvXml) btnActionInvXml.classList.toggle('hidden', appId !== 'inventory' || !isAdminUser());
+      if (btnActionInvAbc) btnActionInvAbc.classList.toggle('hidden', appId !== 'inventory');
+      if (btnActionPurchase) btnActionPurchase.classList.toggle('hidden', appId !== 'purchases' || !isAdminUser());
       const hasOpenCash = !!(cashRegisterData && cashRegisterData.session);
       if (btnActionCashOpen) btnActionCashOpen.classList.toggle('hidden', appId !== 'cash' || hasOpenCash);
       if (btnActionCashMove) btnActionCashMove.classList.toggle('hidden', appId !== 'cash' || !hasOpenCash);
@@ -3476,6 +3493,10 @@
           } else if (appId === 'fiscal') {
             document.getElementById('app-table-title').textContent = 'Documentos Fiscais Eletrônicos (NF-e / NFC-e / NFS-e)';
             tableSubtitle.textContent = 'Emissão, download de XML, DANFE em PDF e exportação mensal para o contador';
+          } else if (appId === 'purchases') {
+            document.getElementById('app-table-title').textContent = 'Ordens de Compra para Fornecedores';
+            tableSubtitle.textContent = 'Cotações, pedidos de reposição e recebimento integrado ao Estoque e Contas a Pagar';
+            loadPurchaseOrders();
           } else if (appId === 'saldo') {
             document.getElementById('app-table-title').textContent = 'Balanço de Movimentações';
             tableSubtitle.textContent = 'Demonstrativo consolidado de Receitas e Despesas';
@@ -4636,6 +4657,56 @@
                 <button onclick="openFiscalDanfePdf(${rawId})" class="text-xs text-emerald-400 hover:underline font-medium">DANFE PDF</button>
                 <button onclick="downloadFiscalXml(${rawId}, '${escHtml(inv.doc_type)}_${inv.number}.xml')" class="text-xs text-sky-400 hover:underline font-medium">XML</button>
                 ${isAuth ? `<button onclick="cancelFiscalInvoiceAction(${rawId})" class="text-xs text-rose-400 hover:underline">Cancelar</button>` : ''}
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // 18. ORDENS DE COMPRA (BLOCO B)
+      else if (appId === 'purchases') {
+        let listToRender = purchaseOrders || [];
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(po =>
+            (po.code && po.code.toLowerCase().includes(tableSearchTerm)) ||
+            (po.supplier_name && po.supplier_name.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} ordem(ns) de compra`;
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Código</th>
+            <th class="py-3 pr-4">Fornecedor</th>
+            <th class="py-3 pr-4">Itens</th>
+            <th class="py-3 pr-4">Previsão</th>
+            <th class="py-3 pr-4">Status</th>
+            <th class="py-3 pr-4 text-right">Total</th>
+            <th class="py-3 pr-4 text-right">Ações</th>
+          </tr>
+        `;
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Nenhuma ordem de compra cadastrada.</td></tr>`;
+          return;
+        }
+        listToRender.forEach(po => {
+          const rawId = `'${po.id}'`;
+          const received = po.status === 'recebida';
+          const badge = received
+            ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">Recebida</span>'
+            : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium border bg-amber-500/15 text-amber-400 border-amber-500/30">Pendente</span>';
+          const itemsSummary = (po.items || []).map(i => `${i.qty}${i.unit} ${i.name}`).join(', ');
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4 font-mono text-xs font-semibold text-sky-400">${escHtml(po.code)}</td>
+              <td class="py-3.5 pr-4 font-medium text-white">${escHtml(po.supplier_name)}</td>
+              <td class="py-3.5 pr-4 text-xs text-slate-300 max-w-[240px] truncate">${escHtml(itemsSummary || '—')}</td>
+              <td class="py-3.5 pr-4 text-xs text-slate-400">${escHtml(po.expected_date || '—')}</td>
+              <td class="py-3.5 pr-4">${badge}</td>
+              <td class="py-3.5 pr-4 text-right font-bold text-white">${brl(po.total_amount)}</td>
+              <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
+                <button onclick="openPurchaseOrderPdf(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">PDF</button>
+                ${!received ? `<button onclick="receivePurchaseOrderAction(${rawId})" class="text-xs text-emerald-400 hover:underline font-medium">Receber</button>` : ''}
+                <button onclick="deletePurchaseOrderConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>
               </td>
             </tr>
           `;
@@ -6601,6 +6672,7 @@
         { id: 'quotes', label: 'Orçamentos' },
         { id: 'packages', label: 'Pacotes' },
         { id: 'inventory', label: 'Estoque' },
+        ...(isAdm ? [{ id: 'purchases', label: 'Compras' }] : []),
         { id: 'queue', label: 'Fila' },
         { id: 'customers', label: 'Clientes' },
         ...(isAdm ? [{ id: 'team', label: 'Equipe' }] : []),
@@ -7418,6 +7490,7 @@
         { label: 'Pacotes & Sessões', sub: 'Saldo de sessões por cliente', app: 'packages' },
         ...(isAdm ? [{ label: 'Agente WhatsApp do Dono', sub: 'Números autorizados, webhook e simulador', app: 'agent' }] : []),
         ...(isAdm ? [{ label: 'Módulo Fiscal (NF-e / NFS-e)', sub: 'Emissão de notas, tributação e Pacote do Contador', app: 'fiscal' }] : []),
+        ...(isAdm ? [{ label: 'Ordens de Compra', sub: 'Pedidos para fornecedores e entrada no estoque', app: 'purchases' }] : []),
       ];
 
       if (!q) {
@@ -8397,6 +8470,189 @@
       w.document.close();
     }
 
+    // =========================================================================
+    // BLOCO B: IMPORTAR XML NF-e, CURVA ABC & ORDENS DE COMPRA
+    // =========================================================================
+    let loadedNfeXmlString = '';
+    function openImportNfeXmlDialog() {
+      loadedNfeXmlString = '';
+      const inp = document.getElementById('nfe-xml-file');
+      if (inp) inp.value = '';
+      const st = document.getElementById('nfe-xml-status');
+      if (st) st.textContent = 'Selecione o arquivo .xml da NF-e enviada pelo fornecedor.';
+      document.getElementById('modal-inv-xml').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeImportNfeXmlDialog() { document.getElementById('modal-inv-xml').classList.add('hidden'); }
+
+    function handleNfeXmlFileChange(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        loadedNfeXmlString = String(reader.result || '');
+        const st = document.getElementById('nfe-xml-status');
+        if (st) st.textContent = `Arquivo carregado: ${f.name} (${Math.round(f.size / 1024)} KB). Pronto para importar!`;
+      };
+      reader.readAsText(f, 'utf-8');
+    }
+
+    async function confirmImportNfeXml() {
+      if (!loadedNfeXmlString.trim()) {
+        showToast('Selecione um arquivo XML de NF-e primeiro.', 'error');
+        return;
+      }
+      const createPayable = !!document.getElementById('nfe-xml-create-payable')?.checked;
+      const res = await apiFetch('/operations/inventory/import-nfe-xml', {
+        method: 'POST',
+        body: JSON.stringify({ xml_content: loadedNfeXmlString, create_payable: createPayable })
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.detail || 'Erro ao processar XML da NF-e.', 'error');
+        return;
+      }
+      const d = await res.json();
+      closeImportNfeXmlDialog();
+      await syncWithBackend();
+      if (currentApp === 'inventory') renderAppTable('inventory');
+      showToast(`NF-e #${d.invoice_number} importada! ${d.items_processed} item(ns) somados ao estoque (${brl(d.total_amount)}).`, 'success');
+    }
+
+    async function openInventoryAbcDialog() {
+      const modal = document.getElementById('modal-inv-abc');
+      const body = document.getElementById('inv-abc-body');
+      if (!modal || !body) return;
+      modal.classList.remove('hidden');
+      body.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Calculando Curva ABC do estoque...</div>';
+      try {
+        const res = await apiFetch('/operations/inventory/abc');
+        if (!res.ok) throw new Error('Erro ao calcular Curva ABC.');
+        const d = await res.json();
+        const badgeCls = { A: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', B: 'bg-sky-500/15 text-sky-400 border-sky-500/30', C: 'bg-slate-500/15 text-slate-300 border-slate-500/30' };
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3"><span class="text-[10px] uppercase text-slate-400">Valor em Estoque</span><p class="text-base font-semibold text-white mt-0.5">${brl(d.total_stock_value)}</p></div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3"><span class="text-[10px] uppercase text-emerald-400">Classe A (80%)</span><p class="text-base font-semibold text-white mt-0.5">${d.counts.A || 0} item(ns)</p></div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3"><span class="text-[10px] uppercase text-sky-400">Classe B (15%)</span><p class="text-base font-semibold text-white mt-0.5">${d.counts.B || 0} item(ns)</p></div>
+            <div class="bg-white/5 border border-white/10 rounded-xl p-3"><span class="text-[10px] uppercase text-slate-400">Classe C (5%)</span><p class="text-base font-semibold text-white mt-0.5">${d.counts.C || 0} item(ns)</p></div>
+          </div>
+          <div class="divide-y divide-white/10 max-h-72 overflow-y-auto custom-scrollbar">
+            ${(d.items || []).map(it => `
+              <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div class="min-w-0">
+                  <span class="font-medium text-white block truncate">${escHtml(it.name)}</span>
+                  <span class="text-slate-400">${it.quantity} ${escHtml(it.unit)} × ${brl(it.unit_cost)} · Participação: ${it.share_pct}% (Acum: ${it.cumulative_pct}%)</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-semibold text-white">${brl(it.stock_value)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls[it.abc_class] || ''}">Classe ${it.abc_class}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } catch (err) {
+        body.innerHTML = `<div class="py-6 text-center text-xs text-rose-400">${escHtml(err.message)}</div>`;
+      }
+    }
+    function closeInventoryAbcDialog() { document.getElementById('modal-inv-abc').classList.add('hidden'); }
+
+    async function loadPurchaseOrders() {
+      try {
+        const res = await apiFetch('/operations/purchase-orders');
+        if (res.ok) {
+          purchaseOrders = await res.json();
+          if (currentApp === 'purchases') renderAppTable('purchases');
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    function openPurchaseOrderDialog() {
+      document.getElementById('form-purchase-order').reset();
+      const sList = document.getElementById('po-supplier-list');
+      if (sList) sList.innerHTML = suppliers.map(s => `<option value="${escHtml(s.name)}">`).join('');
+      document.getElementById('po-item-qty').value = '10';
+      document.getElementById('po-item-unit').value = 'un';
+      document.getElementById('modal-purchase-order').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closePurchaseOrderDialog() { document.getElementById('modal-purchase-order').classList.add('hidden'); }
+
+    async function handleSavePurchaseOrder(e) {
+      e.preventDefault();
+      const payload = {
+        supplier_name: document.getElementById('po-supplier').value.trim(),
+        expected_date: document.getElementById('po-expected').value,
+        notes: document.getElementById('po-notes').value.trim(),
+        items: [{
+          name: document.getElementById('po-item-name').value.trim(),
+          qty: parseInt(document.getElementById('po-item-qty').value || '1', 10),
+          unit: document.getElementById('po-item-unit').value.trim() || 'un',
+          unit_cost: parseFloat(document.getElementById('po-item-cost').value || '0') || 0,
+          batch: document.getElementById('po-item-batch').value.trim(),
+          expires_at: document.getElementById('po-item-exp').value
+        }]
+      };
+      const res = await apiFetch('/operations/purchase-orders', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao criar ordem de compra.', 'error'); return; }
+      closePurchaseOrderDialog();
+      await loadPurchaseOrders();
+      showToast('Ordem de compra criada!', 'success');
+    }
+
+    async function receivePurchaseOrderAction(id) {
+      if (!confirm('Confirmar recebimento desta compra? Os itens entrarão automaticamente no Estoque e o valor será lançado em Contas a Pagar.')) return;
+      const res = await apiFetch(`/operations/purchase-orders/${id}/receive`, { method: 'POST' });
+      if (!res.ok) { showToast('Erro ao receber compra.', 'error'); return; }
+      await syncWithBackend();
+      await loadPurchaseOrders();
+      showToast('Compra recebida! Estoque e Financeiro atualizados.', 'success');
+    }
+
+    async function deletePurchaseOrderConfirm(id) {
+      if (!confirm('Excluir esta ordem de compra?')) return;
+      const res = await apiFetch(`/operations/purchase-orders/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        purchaseOrders = purchaseOrders.filter(x => x.id !== id);
+        if (currentApp === 'purchases') renderAppTable('purchases');
+        showToast('Ordem de compra excluída.', 'info');
+      }
+    }
+
+    function openPurchaseOrderPdf(id) {
+      const po = (purchaseOrders || []).find(x => x.id === id);
+      if (!po) return;
+      const comp = (currentUser && currentUser.tenant && currentUser.tenant.name) || 'Empresa Modelo Demo';
+      const rows = (po.items || []).map(it => `
+        <tr>
+          <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${escHtml(it.name)}${it.batch ? ' (Lote: ' + escHtml(it.batch) + ')' : ''}${it.expires_at ? ' · Val: ' + escHtml(it.expires_at) : ''}</td>
+          <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:center;">${it.qty} ${escHtml(it.unit)}</td>
+          <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;">${brl(it.unit_cost)}</td>
+          <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:600;">${brl(it.qty * it.unit_cost)}</td>
+        </tr>
+      `).join('');
+      const w = window.open('', '_blank', 'width=840,height=660');
+      w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${escHtml(po.code)} - Ordem de Compra</title>
+        <style>body{font-family:Inter,system-ui,sans-serif;color:#1f2937;margin:0;padding:28px;background:#f8fafc;}.sheet{max-width:740px;margin:0 auto;background:#fff;padding:34px;border-radius:10px;border:1px solid #e5e7eb;}.no-print{max-width:740px;margin:0 auto 14px;display:flex;justify-content:flex-end;gap:10px;}.btn{padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:13px;}@media print{body{background:#fff;padding:0;}.sheet{border:none;padding:10px;}.no-print{display:none;}}</style></head><body>
+        <div class="no-print"><button class="btn" style="background:#0063B1;color:#fff;" onclick="window.print()">Imprimir / Salvar PDF</button><button class="btn" style="background:#e5e7eb;color:#111;" onclick="window.close()">Fechar</button></div>
+        <div class="sheet">
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0063B1;padding-bottom:14px;margin-bottom:20px;">
+            <div><h1 style="margin:0;font-size:19px;">${escHtml(comp)}</h1><div style="font-size:12px;color:#6b7280;">Ordem de Compra</div></div>
+            <div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:#0063B1;">${escHtml(po.code)}</div><div style="font-size:12px;color:#6b7280;">Emissão: ${escHtml(po.created_at)}</div></div>
+          </div>
+          <div style="font-size:13px;margin-bottom:16px;"><strong>Fornecedor:</strong> ${escHtml(po.supplier_name)} ${po.expected_date ? '· Previsão de entrega: ' + escHtml(po.expected_date) : ''}</div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead><tr style="background:#f3f4f6;text-align:left;font-size:11px;text-transform:uppercase;">
+              <th style="padding:8px;">Item / Lote</th><th style="padding:8px;text-align:center;">Qtd</th><th style="padding:8px;text-align:right;">Custo Unit.</th><th style="padding:8px;text-align:right;">Subtotal</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="margin-top:16px;text-align:right;font-size:16px;font-weight:700;border-top:2px solid #0063B1;padding-top:10px;">Total da Ordem: ${brl(po.total_amount)}</div>
+        </div></body></html>`);
+      w.document.close();
+    }
+
 </script>
 
   <!-- ================= TOAST NOTIFICATIONS ================= -->
@@ -9029,6 +9285,104 @@
         <div class="flex justify-end gap-3 pt-3">
           <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2.5 rounded-lg text-sm cursor-pointer">Salvar Tributação</button>
           <button type="button" onclick="closeFiscalProfileDialog()" class="border border-white/25 text-white px-5 py-2.5 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: IMPORTAR XML NF-e DE FORNECEDOR (BLOCO B) ================= -->
+  <div id="modal-inv-xml" onclick="if(event.target===this) closeImportNfeXmlDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-sky-400">Entrada Automática</span>
+          <h3 class="text-xl font-normal text-white mt-0.5">Importar XML de NF-e</h3>
+        </div>
+        <button type="button" onclick="closeImportNfeXmlDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <div class="space-y-4">
+        <input id="nfe-xml-file" type="file" accept=".xml,text/xml,application/xml" onchange="handleNfeXmlFileChange(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-tile-blue file:text-white file:cursor-pointer bg-white/5 border border-white/15 rounded-xl p-2">
+        <p id="nfe-xml-status" class="text-xs text-slate-400">Selecione o arquivo .xml da NF-e enviada pelo fornecedor.</p>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="nfe-xml-create-payable" type="checkbox" checked class="rounded">
+          Lançar automaticamente o valor total da NF-e em Contas a Pagar (Financeiro)
+        </label>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="confirmImportNfeXml()" class="bg-white text-tile-blue font-semibold px-5 py-2.5 rounded-lg text-xs cursor-pointer">Importar para Estoque</button>
+          <button type="button" onclick="closeImportNfeXmlDialog()" class="border border-white/25 text-white px-4 py-2.5 rounded-lg text-xs cursor-pointer">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CURVA ABC DO ESTOQUE (BLOCO B) ================= -->
+  <div id="modal-inv-abc" onclick="if(event.target===this) closeInventoryAbcDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-2xl bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400">Inteligência de Estoque</span>
+          <h3 class="text-xl font-normal text-white mt-0.5">Análise de Curva ABC</h3>
+        </div>
+        <button type="button" onclick="closeInventoryAbcDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <div id="inv-abc-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: NOVA ORDEM DE COMPRA (BLOCO B) ================= -->
+  <div id="modal-purchase-order" onclick="if(event.target===this) closePurchaseOrderDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-normal text-white">Nova Ordem de Compra</h3>
+        <button type="button" onclick="closePurchaseOrderDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form id="form-purchase-order" onsubmit="handleSavePurchaseOrder(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-white mb-1">FORNECEDOR *</label>
+            <input id="po-supplier" list="po-supplier-list" type="text" required placeholder="Nome do fornecedor" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+            <datalist id="po-supplier-list"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-white mb-1">PREVISÃO ENTREGA</label>
+            <input id="po-expected" type="date" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-white mb-1">ITEM / INSUMO *</label>
+          <input id="po-item-name" type="text" required placeholder="Ex: Kit Descartável Padrão" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-white mb-1">QTD</label>
+            <input id="po-item-qty" type="number" min="1" value="10" required class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-white mb-1">UNIDADE</label>
+            <input id="po-item-unit" type="text" value="un" required class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-white mb-1">CUSTO UNIT. *</label>
+            <input id="po-item-cost" type="number" step="0.01" min="0.01" required class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-white mb-1">LOTE (OPCIONAL)</label>
+            <input id="po-item-batch" type="text" placeholder="Ex: L2027-01" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-white mb-1">VALIDADE (OPCIONAL)</label>
+            <input id="po-item-exp" type="date" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-white mb-1">OBSERVAÇÕES</label>
+          <input id="po-notes" type="text" placeholder="Condições de entrega / pagamento" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-6 py-2 rounded-lg text-sm cursor-pointer">Salvar Ordem</button>
+          <button type="button" onclick="closePurchaseOrderDialog()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-sm cursor-pointer">Cancelar</button>
         </div>
       </form>
     </div>

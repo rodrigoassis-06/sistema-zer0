@@ -1,4 +1,5 @@
 import json
+import xml.etree.ElementTree as ET
 from datetime import datetime, date, timezone, timedelta
 from decimal import Decimal
 from typing import List, Optional
@@ -27,6 +28,7 @@ from app.models.operations import (
     ClientPackage,
     NpsReview,
     FinancialCategory,
+    PurchaseOrder,
 )
 
 router = APIRouter(prefix="/operations", tags=["Operações & Equipe"])
@@ -1584,5 +1586,303 @@ def delete_financial_category(
     if not cat:
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
     db.delete(cat)
+    db.commit()
+    return None
+
+
+# ================= BLOCO B: IMPORTAR XML NF-e, CURVA ABC & ORDENS DE COMPRA =================
+class NfeXmlImportIn(BaseModel):
+    xml_content: str
+    create_payable: bool = True
+
+
+def _strip_ns(tag: str) -> str:
+    return tag.split("}", 1)[-1] if "}" in tag else tag
+
+
+def _find_child_text(elem, tag_name: str, default: str = "") -> str:
+    if elem is None:
+        return default
+    for child in elem.iter():
+        if _strip_ns(child.tag) == tag_name and child.text:
+            return child.text.strip()
+    return default
+
+
+@router.post("/inventory/import-nfe-xml", status_code=status.HTTP_201_CREATED)
+def import_nfe_xml_to_inventory(
+    payload: NfeXmlImportIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    raw_xml = (payload.xml_content or "").strip()
+    if not raw_xml:
+        raise HTTPException(status_code=400, detail="Conteúdo XML vazio.")
+    try:
+        root = ET.fromstring(raw_xml)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Arquivo XML inválido ou malformado.")
+
+    tid = current_user.tenant_id
+    emit_el = next((el for el in root.iter() if _strip_ns(el.tag) == "emit"), None)
+    supplier_name = _find_child_text(emit_el, "xNome", "Fornecedor NF-e")
+    nfe_num = _find_child_text(root, "nNF", "S/N")
+
+    dets = [el for el in root.iter() if _strip_ns(el.tag) == "det"]
+    if not dets:
+        raise HTTPException(status_code=400, detail="Nenhum item (<det><prod>) encontrado no XML.")
+
+    processed = 0
+    total_computed = 0.0
+    for det in dets[:150]:
+        prod = next((el for el in det.iter() if _strip_ns(el.tag) == "prod"), None)
+        if prod is None:
+            continue
+        name = _find_child_text(prod, "xProd", "Item NF-e")[:175]
+        sku = _find_child_text(prod, "cProd", "")[:55]
+        unit = (_find_child_text(prod, "uCom", "un") or "un")[:18]
+        try:
+            qty = max(1, int(round(float(_find_child_text(prod, "qCom", "1").replace(",", ".")))))
+        except Exception:
+            qty = 1
+        try:
+            unit_cost = abs(float(_find_child_text(prod, "vUnCom", "0").replace(",", ".")))
+        except Exception:
+            unit_cost = 0.0
+
+        total_computed += qty * unit_cost
+
+        existing = None
+        if sku:
+            existing = db.query(InventoryItem).filter(InventoryItem.tenant_id == tid, InventoryItem.sku == sku).first()
+        if not existing:
+            existing = db.query(InventoryItem).filter(InventoryItem.tenant_id == tid, InventoryItem.name.ilike(name)).first()
+
+        if existing:
+            existing.quantity = int(existing.quantity or 0) + qty
+            if unit_cost > 0:
+                existing.unit_cost = Decimal(str(round(unit_cost, 2)))
+            if supplier_name:
+                existing.supplier_name = supplier_name[:155]
+            existing.updated_at = datetime.now(timezone.utc)
+        else:
+            db.add(InventoryItem(
+                tenant_id=tid,
+                name=name,
+                sku=sku,
+                category="Entrada NF-e",
+                unit=unit,
+                quantity=qty,
+                min_quantity=5,
+                unit_cost=Decimal(str(round(unit_cost, 2))),
+                supplier_name=supplier_name[:155],
+                status="ativo",
+            ))
+        processed += 1
+
+    vnf_text = _find_child_text(root, "vNF", "")
+    try:
+        invoice_total = float(vnf_text.replace(",", ".")) if vnf_text else round(total_computed, 2)
+    except Exception:
+        invoice_total = round(total_computed, 2)
+
+    trx_id = None
+    if payload.create_payable and invoice_total > 0:
+        trx = Transaction(
+            tenant_id=tid,
+            type="EXPENSE",
+            category="Compras / Estoque",
+            amount=Decimal(str(round(invoice_total, 2))),
+            due_date=date.today() + timedelta(days=30),
+            payment_date=None,
+            status="PENDING",
+            payment_method="BOLETO",
+            notes=f"NF-e #{nfe_num} · {supplier_name} ({processed} item(ns) no estoque)",
+        )
+        db.add(trx)
+        db.flush()
+        trx_id = trx.id
+
+    db.commit()
+    return {
+        "supplier": supplier_name,
+        "invoice_number": nfe_num,
+        "items_processed": processed,
+        "total_amount": round(invoice_total, 2),
+        "transaction_id": trx_id,
+    }
+
+
+@router.get("/inventory/abc")
+def get_inventory_abc_curve(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = db.query(InventoryItem).filter(InventoryItem.tenant_id == current_user.tenant_id).all()
+    enriched = []
+    grand_total = 0.0
+    for r in rows:
+        val = round(float(r.quantity or 0) * float(r.unit_cost or 0), 2)
+        grand_total += val
+        enriched.append({
+            "id": r.id,
+            "name": r.name,
+            "sku": r.sku or "",
+            "category": r.category or "Insumos",
+            "quantity": r.quantity,
+            "unit": r.unit,
+            "unit_cost": float(r.unit_cost or 0),
+            "stock_value": val,
+        })
+    enriched.sort(key=lambda x: x["stock_value"], reverse=True)
+    cum = 0.0
+    counts = {"A": 0, "B": 0, "C": 0}
+    for item in enriched:
+        share = (item["stock_value"] / grand_total * 100.0) if grand_total > 0 else 0.0
+        cum += share
+        if cum <= 80.0 or counts["A"] == 0:
+            cls = "A"
+        elif cum <= 95.0:
+            cls = "B"
+        else:
+            cls = "C"
+        counts[cls] += 1
+        item["share_pct"] = round(share, 1)
+        item["cumulative_pct"] = round(min(100.0, cum), 1)
+        item["abc_class"] = cls
+    return {"total_stock_value": round(grand_total, 2), "counts": counts, "items": enriched}
+
+
+class PurchaseOrderItemIn(BaseModel):
+    name: str
+    qty: int = 1
+    unit: str = "un"
+    unit_cost: float = 0.0
+    batch: Optional[str] = ""
+    expires_at: Optional[str] = ""
+
+
+class PurchaseOrderIn(BaseModel):
+    supplier_name: str
+    expected_date: Optional[str] = ""
+    notes: Optional[str] = ""
+    items: List[PurchaseOrderItemIn]
+
+
+def _serialize_po(po: PurchaseOrder):
+    try:
+        items = json.loads(po.items_json or "[]")
+    except Exception:
+        items = []
+    return {
+        "id": po.id,
+        "code": po.code,
+        "supplier_name": po.supplier_name,
+        "items": items,
+        "total_amount": float(po.total_amount or 0),
+        "expected_date": po.expected_date or "",
+        "status": po.status,
+        "notes": po.notes or "",
+        "created_at": po.created_at.strftime("%d/%m/%Y") if po.created_at else "",
+    }
+
+
+@router.get("/purchase-orders")
+def list_purchase_orders(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    rows = db.query(PurchaseOrder).filter(PurchaseOrder.tenant_id == current_user.tenant_id).order_by(PurchaseOrder.created_at.desc()).all()
+    return [_serialize_po(r) for r in rows]
+
+
+@router.post("/purchase-orders", status_code=status.HTTP_201_CREATED)
+def create_purchase_order(
+    payload: PurchaseOrderIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    if not payload.items:
+        raise HTTPException(status_code=400, detail="Adicione pelo menos um item na ordem de compra.")
+    count = db.query(PurchaseOrder).filter(PurchaseOrder.tenant_id == current_user.tenant_id).count()
+    code = f"OC-{count + 1:03d}"
+    items_dicts = [i.model_dump() for i in payload.items if i.name.strip()]
+    total = round(sum(int(i["qty"]) * float(i["unit_cost"]) for i in items_dicts), 2)
+    po = PurchaseOrder(
+        tenant_id=current_user.tenant_id,
+        code=code,
+        supplier_name=payload.supplier_name.strip(),
+        items_json=json.dumps(items_dicts, ensure_ascii=False),
+        total_amount=Decimal(str(total)),
+        expected_date=(payload.expected_date or "").strip(),
+        status="pendente",
+        notes=(payload.notes or "").strip(),
+    )
+    db.add(po)
+    db.commit()
+    db.refresh(po)
+    return _serialize_po(po)
+
+
+@router.post("/purchase-orders/{po_id}/receive")
+def receive_purchase_order(
+    po_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    tid = current_user.tenant_id
+    po = db.query(PurchaseOrder).filter(PurchaseOrder.id == po_id, PurchaseOrder.tenant_id == tid).first()
+    if not po:
+        raise HTTPException(status_code=404, detail="Ordem de compra não encontrada")
+    if po.status == "recebida":
+        return {"purchase_order": _serialize_po(po), "already_received": True}
+
+    items = json.loads(po.items_json or "[]")
+    for it in items:
+        name = (it.get("name") or "").strip()
+        qty = max(1, int(it.get("qty") or 1))
+        unit_cost = float(it.get("unit_cost") or 0)
+        unit = (it.get("unit") or "un").strip()
+        existing = db.query(InventoryItem).filter(InventoryItem.tenant_id == tid, InventoryItem.name.ilike(name)).first()
+        if existing:
+            existing.quantity = int(existing.quantity or 0) + qty
+            if unit_cost > 0:
+                existing.unit_cost = Decimal(str(round(unit_cost, 2)))
+            existing.updated_at = datetime.now(timezone.utc)
+        else:
+            db.add(InventoryItem(
+                tenant_id=tid, name=name, category="Ordem de Compra", unit=unit,
+                quantity=qty, min_quantity=5, unit_cost=Decimal(str(round(unit_cost, 2))),
+                supplier_name=po.supplier_name, status="ativo",
+            ))
+
+    if float(po.total_amount or 0) > 0:
+        db.add(Transaction(
+            tenant_id=tid,
+            type="EXPENSE",
+            category="Compras / Estoque",
+            amount=po.total_amount,
+            due_date=date.today() + timedelta(days=30),
+            payment_date=None,
+            status="PENDING",
+            payment_method="BOLETO",
+            notes=f"{po.code} · {po.supplier_name}",
+        ))
+    po.status = "recebida"
+    db.commit()
+    db.refresh(po)
+    return {"purchase_order": _serialize_po(po), "already_received": False}
+
+
+@router.delete("/purchase-orders/{po_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_purchase_order(
+    po_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    po = db.query(PurchaseOrder).filter(PurchaseOrder.id == po_id, PurchaseOrder.tenant_id == current_user.tenant_id).first()
+    if not po:
+        raise HTTPException(status_code=404, detail="Ordem de compra não encontrada")
+    db.delete(po)
     db.commit()
     return None

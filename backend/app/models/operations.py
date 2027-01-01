@@ -191,3 +191,19 @@ class FinancialCategory(Base):
     type = Column(String(20), nullable=False, default="EXPENSE")  # INCOME, EXPENSE
     cost_center = Column(String(80), nullable=False, default="Operacional")
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class PurchaseOrder(Base):
+    """Ordens de Compra para Fornecedores com recebimento integrado ao Estoque e Financeiro."""
+    __tablename__ = "purchase_orders"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    code = Column(String(30), nullable=False, default="OC-001")
+    supplier_name = Column(String(180), nullable=False)
+    items_json = Column(Text, nullable=False, default="[]")
+    total_amount = Column(Numeric(12, 2), nullable=False, default=0)
+    expected_date = Column(String(20), nullable=True)
+    status = Column(String(20), nullable=False, default="pendente")  # pendente, recebida, cancelada
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

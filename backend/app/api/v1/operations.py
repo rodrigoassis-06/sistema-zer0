@@ -26,6 +26,7 @@ from app.models.operations import (
     RecurringEntry,
     ClientPackage,
     NpsReview,
+    FinancialCategory,
 )
 
 router = APIRouter(prefix="/operations", tags=["Operações & Equipe"])
@@ -1317,6 +1318,11 @@ def get_system_bootstrap(
         }
         payload["cash"] = _build_cash_summary(db, tid)
         payload["recurring"] = [_serialize_recurring(r) for r in rec_rows]
+        cat_rows = db.query(FinancialCategory).filter(FinancialCategory.tenant_id == tid).order_by(FinancialCategory.name.asc()).all()
+        payload["categories"] = [
+            {"id": c.id, "name": c.name, "type": c.type, "cost_center": c.cost_center}
+            for c in cat_rows
+        ]
 
     nps_rows = db.query(NpsReview).filter(NpsReview.tenant_id == tid).order_by(NpsReview.created_at.desc()).all()
     payload["nps"] = {
@@ -1457,3 +1463,126 @@ def list_nps_reviews(
             for r in rows[:50]
         ],
     }
+
+
+# ================= FASE 2: FECHAMENTO DE COMISSÕES, IMPORTAR EXTRATO CSV & CATEGORIAS =================
+@router.post("/team/{member_id}/close-commission")
+def close_member_commission(
+    member_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    member = db.query(TeamMember).filter(TeamMember.id == member_id, TeamMember.tenant_id == current_user.tenant_id).first()
+    if not member:
+        raise HTTPException(status_code=404, detail="Colaborador não encontrado")
+    amount = float(member.commission_total or 0)
+    if amount <= 0:
+        raise HTTPException(status_code=400, detail="Não há valor de comissão pendente para lançar.")
+    today = date.today()
+    trx = Transaction(
+        tenant_id=current_user.tenant_id,
+        type="EXPENSE",
+        category="Comissões",
+        amount=Decimal(str(round(amount, 2))),
+        due_date=today,
+        payment_date=today,
+        status="PAID",
+        payment_method="PIX",
+        notes=f"Fechamento de comissão ({today.strftime('%m/%Y')}) · {member.name} ({member.role})",
+    )
+    db.add(trx)
+    db.commit()
+    db.refresh(trx)
+    return {"transaction_id": trx.id, "member_name": member.name, "amount": amount}
+
+
+class ImportCsvRowIn(BaseModel):
+    date: str  # YYYY-MM-DD
+    description: str
+    amount: float
+    type: str = "INCOME"  # INCOME or EXPENSE
+    category: str = "Extrato Bancário"
+    payment_method: str = "PIX"
+
+
+class ImportCsvBatchIn(BaseModel):
+    rows: List[ImportCsvRowIn]
+
+
+@router.post("/financial/import-csv", status_code=status.HTTP_201_CREATED)
+def import_financial_csv(
+    payload: ImportCsvBatchIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    imported = 0
+    for row in payload.rows[:200]:
+        val = abs(float(row.amount or 0))
+        if val <= 0:
+            continue
+        try:
+            dt = date.fromisoformat(row.date[:10])
+        except Exception:
+            dt = date.today()
+        trx = Transaction(
+            tenant_id=current_user.tenant_id,
+            type="EXPENSE" if row.type.upper() == "EXPENSE" else "INCOME",
+            category=(row.category or "Extrato Bancário").strip()[:100],
+            amount=Decimal(str(round(val, 2))),
+            due_date=dt,
+            payment_date=dt,
+            status="PAID",
+            payment_method=(row.payment_method or "PIX").upper()[:30],
+            notes=f"Importado CSV · {(row.description or '').strip()[:180]}",
+        )
+        db.add(trx)
+        imported += 1
+    db.commit()
+    return {"imported_count": imported}
+
+
+class CategoryIn(BaseModel):
+    name: str
+    type: str = "EXPENSE"
+    cost_center: str = "Operacional"
+
+
+@router.get("/categories")
+def list_financial_categories(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    rows = db.query(FinancialCategory).filter(FinancialCategory.tenant_id == current_user.tenant_id).order_by(FinancialCategory.name.asc()).all()
+    return [{"id": c.id, "name": c.name, "type": c.type, "cost_center": c.cost_center} for c in rows]
+
+
+@router.post("/categories", status_code=status.HTTP_201_CREATED)
+def create_financial_category(
+    payload: CategoryIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    cat = FinancialCategory(
+        tenant_id=current_user.tenant_id,
+        name=payload.name.strip(),
+        type="INCOME" if payload.type.upper() == "INCOME" else "EXPENSE",
+        cost_center=(payload.cost_center or "Operacional").strip(),
+    )
+    db.add(cat)
+    db.commit()
+    db.refresh(cat)
+    return {"id": cat.id, "name": cat.name, "type": cat.type, "cost_center": cat.cost_center}
+
+
+@router.delete("/categories/{cat_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_financial_category(
+    cat_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(["ADMIN"])),
+):
+    cat = db.query(FinancialCategory).filter(FinancialCategory.id == cat_id, FinancialCategory.tenant_id == current_user.tenant_id).first()
+    if not cat:
+        raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    db.delete(cat)
+    db.commit()
+    return None

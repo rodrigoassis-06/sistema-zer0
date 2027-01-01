@@ -180,3 +180,14 @@ class NpsReview(Base):
     score = Column(Integer, nullable=False, default=5)  # 1 a 5
     comment = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class FinancialCategory(Base):
+    __tablename__ = "financial_categories"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(120), nullable=False)
+    type = Column(String(20), nullable=False, default="EXPENSE")  # INCOME, EXPENSE
+    cost_center = Column(String(80), nullable=False, default="Operacional")
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

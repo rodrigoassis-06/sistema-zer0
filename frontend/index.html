@@ -1386,6 +1386,12 @@
         <button id="btn-action-transaction" onclick="openTransactionDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo lançamento
         </button>
+        <button id="btn-action-import-csv" onclick="openImportCsvDialog()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer">
+          <i data-lucide="upload" class="h-4 w-4"></i> Importar Extrato
+        </button>
+        <button id="btn-action-categories" onclick="openCategoriesDialog()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer">
+          <i data-lucide="tags" class="h-4 w-4"></i> Categorias
+        </button>
         <button id="btn-action-customer" onclick="openCustomerDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo cadastro
         </button>
@@ -1394,6 +1400,9 @@
         </button>
         <button id="btn-action-users" onclick="openUsersDialog()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2 text-white font-normal transition-all rounded-lg">
           <i data-lucide="shield-check" class="h-4 w-4"></i> Perfis & Acessos
+        </button>
+        <button id="btn-action-team-pdf" onclick="openTeamGeneralPayrollPdf()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer">
+          <i data-lucide="file-text" class="h-4 w-4"></i> Folha Geral PDF
         </button>
         <button id="btn-action-service" onclick="openServiceDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo cadastro
@@ -1913,7 +1922,10 @@
           </button>
           <div id="period-filter-bar" class="hidden flex items-center gap-1.5">
             <input type="month" id="period-month-input" onchange="handlePeriodMonthChange(this.value)" title="Filtrar por mês/ano" class="bg-black/40 border border-white/15 text-white text-xs px-2.5 py-1.5 rounded-lg outline-none focus:border-tile-blue">
-            <button type="button" onclick="clearPeriodMonthFilter()" id="btn-period-clear" class="px-2.5 py-1.5 border border-white/10 text-slate-300 hover:bg-white/10 text-xs rounded-lg transition-colors">Todos os meses</button>
+            <select id="period-category-filter" onchange="handleCategoryFilterChange(this.value)" title="Filtrar por categoria" class="bg-black/40 border border-white/15 text-white text-xs px-2.5 py-1.5 rounded-lg outline-none focus:border-tile-blue">
+              <option value="">Todas categorias</option>
+            </select>
+            <button type="button" onclick="clearPeriodMonthFilter()" id="btn-period-clear" class="px-2.5 py-1.5 border border-white/10 text-slate-300 hover:bg-white/10 text-xs rounded-lg transition-colors">Limpar</button>
           </div>
           <div id="financial-filter-tabs" class="hidden flex items-center gap-1.5">
             <button onclick="setFinancialFilter(null)" id="btn-filter-all" class="px-3 py-1.5 border border-white/10 text-slate-300 hover:bg-white/10 text-xs font-normal rounded-lg transition-colors">Todos</button>
@@ -2490,6 +2502,8 @@
     let recurringEntries = [];
     let clientPackages = [];
     let npsSummaryData = { count: 0, average: 0, reviews: [] };
+    let financialCategories = [];
+    let selectedCategoryFilter = '';
 
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
@@ -2791,14 +2805,36 @@
     }
 
     function getFinancialByPeriod() {
-      if (!selectedPeriodMonth) return financial;
-      return financial.filter(f => {
-        if (f.rawDate && f.rawDate.startsWith(selectedPeriodMonth)) return true;
-        // Fallback para datas dd/mm
-        const parts = selectedPeriodMonth.split('-');
-        if (parts.length === 2 && f.due && f.due.endsWith('/' + parts[1])) return true;
-        return false;
-      });
+      let list = financial;
+      if (selectedPeriodMonth) {
+        list = list.filter(f => {
+          if (f.rawDate && f.rawDate.startsWith(selectedPeriodMonth)) return true;
+          const parts = selectedPeriodMonth.split('-');
+          if (parts.length === 2 && f.due && f.due.endsWith('/' + parts[1])) return true;
+          return false;
+        });
+      }
+      if (selectedCategoryFilter) {
+        list = list.filter(f => (f.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase());
+      }
+      return list;
+    }
+
+    function handleCategoryFilterChange(val) {
+      selectedCategoryFilter = val || '';
+      updateSaldoCardsForPeriod();
+      if (currentApp) renderAppTable(currentApp);
+    }
+
+    function refreshCategoryFilterOptions() {
+      const sel = document.getElementById('period-category-filter');
+      if (!sel) return;
+      const set = new Set();
+      (financial || []).forEach(f => { if (f.category) set.add(f.category); });
+      (financialCategories || []).forEach(c => { if (c.name) set.add(c.name); });
+      const current = selectedCategoryFilter;
+      sel.innerHTML = '<option value="">Todas categorias</option>' + [...set].sort().map(name => `<option value="${escHtml(name)}">${escHtml(name)}</option>`).join('');
+      sel.value = current;
     }
 
     function handlePeriodMonthChange(val) {
@@ -2809,8 +2845,11 @@
 
     function clearPeriodMonthFilter() {
       selectedPeriodMonth = '';
+      selectedCategoryFilter = '';
       const inp = document.getElementById('period-month-input');
       if (inp) inp.value = '';
+      const catSel = document.getElementById('period-category-filter');
+      if (catSel) catSel.value = '';
       updateSaldoCardsForPeriod();
       if (currentApp) renderAppTable(currentApp);
     }
@@ -2907,6 +2946,8 @@
           if (data.goal) monthlyGoal = data.goal;
           if (data.cash) cashRegisterData = data.cash;
           if (Array.isArray(data.recurring)) recurringEntries = data.recurring;
+          if (Array.isArray(data.categories)) financialCategories = data.categories;
+          refreshCategoryFilterOptions();
         }
 
         updateStartTiles();
@@ -3140,10 +3181,13 @@
       const btnActionAppt = document.getElementById('btn-action-appointment');
       const btnActionBookingLink = document.getElementById('btn-action-booking-link');
       const btnActionTrx = document.getElementById('btn-action-transaction');
+      const btnActionImportCsv = document.getElementById('btn-action-import-csv');
+      const btnActionCats = document.getElementById('btn-action-categories');
       const btnActionCust = document.getElementById('btn-action-customer');
       const btnActionSrv = document.getElementById('btn-action-service');
       const btnActionTeam = document.getElementById('btn-action-team');
       const btnActionUsers = document.getElementById('btn-action-users');
+      const btnActionTeamPdf = document.getElementById('btn-action-team-pdf');
       const btnActionQueue = document.getElementById('btn-action-queue');
       const btnActionGoal = document.getElementById('btn-action-goal');
       const btnActionWa = document.getElementById('btn-action-wa');
@@ -3162,10 +3206,13 @@
       if (btnActionAppt) btnActionAppt.classList.toggle('hidden', appId !== 'dashboard' && appId !== 'appointments');
       if (btnActionBookingLink) btnActionBookingLink.classList.toggle('hidden', appId !== 'appointments');
       if (btnActionTrx) btnActionTrx.classList.toggle('hidden', appId !== 'financial' && appId !== 'saldo');
+      if (btnActionImportCsv) btnActionImportCsv.classList.toggle('hidden', (appId !== 'financial' && appId !== 'saldo') || !isAdminUser());
+      if (btnActionCats) btnActionCats.classList.toggle('hidden', (appId !== 'financial' && appId !== 'saldo') || !isAdminUser());
       if (btnActionCust) btnActionCust.classList.toggle('hidden', appId !== 'customers');
       if (btnActionSrv) btnActionSrv.classList.toggle('hidden', appId !== 'services');
       if (btnActionTeam) btnActionTeam.classList.toggle('hidden', appId !== 'team');
       if (btnActionUsers) btnActionUsers.classList.toggle('hidden', appId !== 'team' || !isAdminUser());
+      if (btnActionTeamPdf) btnActionTeamPdf.classList.toggle('hidden', appId !== 'team' || !isAdminUser());
       if (btnActionQueue) btnActionQueue.classList.toggle('hidden', appId !== 'queue');
       if (btnActionGoal) btnActionGoal.classList.toggle('hidden', appId !== 'goals');
       if (btnActionWa) btnActionWa.classList.toggle('hidden', appId !== 'whatsapp');
@@ -3664,6 +3711,8 @@
               <td class="py-3.5 pr-4 text-slate-300">${m.services_count || 0} feitos</td>
               <td class="py-3.5 pr-4 text-right font-bold text-white">${brl(m.commission_total || 0)}</td>
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
+                <button onclick="openTeamCommissionPdf(${rawId})" class="text-xs text-emerald-400 hover:underline font-medium">Folha PDF</button>
+                <button onclick="closeTeamCommissionAction(${rawId})" class="text-xs text-amber-400 hover:underline font-medium">Lançar Pago</button>
                 <button onclick="openEditTeamMemberDialog(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">Editar</button>
                 <button onclick="deleteTeamMemberConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>
               </td>
@@ -7751,6 +7800,209 @@
       closeWaitlistFit();
     }
 
+    // =========================================================================
+    // FASE 2: FECHAMENTO DE COMISSÕES PDF, IMPORTAÇÃO CSV & CATEGORIAS
+    // =========================================================================
+    function openTeamCommissionPdf(memberId) {
+      const m = teamMembers.find(x => x.id === memberId);
+      if (!m) return;
+      const comp = (currentUser && currentUser.tenant && currentUser.tenant.name) || 'Empresa Modelo Demo';
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      const w = window.open('', '_blank', 'width=820,height=640');
+      w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Folha de Comissão - ${escHtml(m.name)}</title>
+        <style>body{font-family:Inter,system-ui,sans-serif;color:#1f2937;margin:0;padding:32px;background:#f8fafc;}.sheet{max-width:720px;margin:0 auto;background:#fff;padding:36px;border-radius:12px;border:1px solid #e5e7eb;}.no-print{max-width:720px;margin:0 auto 14px;display:flex;justify-content:flex-end;gap:10px;}.btn{padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:13px;}@media print{body{background:#fff;padding:0;}.sheet{border:none;padding:12px;}.no-print{display:none;}}</style></head><body>
+        <div class="no-print"><button class="btn" style="background:#0063B1;color:#fff;" onclick="window.print()">Imprimir / Salvar PDF</button><button class="btn" style="background:#e5e7eb;color:#111;" onclick="window.close()">Fechar</button></div>
+        <div class="sheet">
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0063B1;padding-bottom:14px;margin-bottom:22px;">
+            <div><h1 style="margin:0;font-size:20px;">${escHtml(comp)}</h1><div style="font-size:12px;color:#6b7280;">Fechamento Individual de Comissões</div></div>
+            <div style="text-align:right;"><div style="font-size:12px;color:#6b7280;">Emissão: ${todayStr}</div><div style="font-size:20px;font-weight:700;color:#0063B1;">${brl(m.commission_total || 0)}</div></div>
+          </div>
+          <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><strong>Profissional:</strong> ${escHtml(m.name)}</div>
+            <div><strong>Função / Cargo:</strong> ${escHtml(m.role)}</div>
+            <div><strong>Atendimentos no período:</strong> ${m.services_count || 0}</div>
+            <div><strong>Taxa de Comissão:</strong> ${m.commission || 0}%</div>
+            <div><strong>Contato:</strong> ${escHtml(m.phone || m.email || '—')}</div>
+            <div><strong>Valor Líquido a Receber:</strong> <strong>${brl(m.commission_total || 0)}</strong></div>
+          </div>
+          <div style="margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:40px;font-size:12px;color:#6b7280;text-align:center;">
+            <div style="border-top:1px solid #94a3b8;padding-top:8px;">${escHtml(comp)}</div>
+            <div style="border-top:1px solid #94a3b8;padding-top:8px;">Recebi em ${todayStr} — ${escHtml(m.name)}</div>
+          </div>
+        </div></body></html>`);
+      w.document.close();
+    }
+
+    function openTeamGeneralPayrollPdf() {
+      const comp = (currentUser && currentUser.tenant && currentUser.tenant.name) || 'Empresa Modelo Demo';
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      const totalAll = (teamMembers || []).reduce((s, m) => s + Number(m.commission_total || 0), 0);
+      const rows = (teamMembers || []).map(m => `
+        <tr>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;">${escHtml(m.name)}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;">${escHtml(m.role)}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:center;">${m.services_count || 0}</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:center;">${m.commission || 0}%</td>
+          <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:600;">${brl(m.commission_total || 0)}</td>
+        </tr>
+      `).join('');
+      const w = window.open('', '_blank', 'width=860,height=680');
+      w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Folha Geral de Comissões</title>
+        <style>body{font-family:Inter,system-ui,sans-serif;color:#1f2937;margin:0;padding:32px;background:#f8fafc;}.sheet{max-width:760px;margin:0 auto;background:#fff;padding:36px;border-radius:12px;border:1px solid #e5e7eb;}.no-print{max-width:760px;margin:0 auto 14px;display:flex;justify-content:flex-end;gap:10px;}.btn{padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:13px;}@media print{body{background:#fff;padding:0;}.sheet{border:none;padding:12px;}.no-print{display:none;}}</style></head><body>
+        <div class="no-print"><button class="btn" style="background:#0063B1;color:#fff;" onclick="window.print()">Imprimir / Salvar PDF</button><button class="btn" style="background:#e5e7eb;color:#111;" onclick="window.close()">Fechar</button></div>
+        <div class="sheet">
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0063B1;padding-bottom:14px;margin-bottom:20px;">
+            <div><h1 style="margin:0;font-size:20px;">${escHtml(comp)}</h1><div style="font-size:12px;color:#6b7280;">Folha Consolidada de Comissões da Equipe</div></div>
+            <div style="text-align:right;"><div style="font-size:12px;color:#6b7280;">Emissão: ${todayStr}</div><div style="font-size:20px;font-weight:700;color:#0063B1;">Total: ${brl(totalAll)}</div></div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead><tr style="background:#f3f4f6;text-align:left;font-size:11px;text-transform:uppercase;color:#4b5563;">
+              <th style="padding:10px 8px;">Profissional</th><th style="padding:10px 8px;">Função</th><th style="padding:10px 8px;text-align:center;">Atend.</th><th style="padding:10px 8px;text-align:center;">%</th><th style="padding:10px 8px;text-align:right;">Comissão</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div></body></html>`);
+      w.document.close();
+    }
+
+    async function closeTeamCommissionAction(memberId) {
+      const m = teamMembers.find(x => x.id === memberId);
+      if (!m) return;
+      if (!confirm(`Lançar o pagamento de ${brl(m.commission_total || 0)} de comissão para ${m.name} como despesa paga no Financeiro?`)) return;
+      const res = await apiFetch(`/operations/team/${memberId}/close-commission`, { method: 'POST' });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.detail || 'Erro ao lançar comissão.', 'error');
+        return;
+      }
+      await syncWithBackend();
+      showToast(`Comissão de ${m.name} lançada no Financeiro!`, 'success');
+    }
+
+    let parsedCsvImportRows = [];
+    function openImportCsvDialog() {
+      parsedCsvImportRows = [];
+      const inp = document.getElementById('csv-import-file');
+      if (inp) inp.value = '';
+      const prev = document.getElementById('csv-import-preview');
+      if (prev) prev.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">Selecione um arquivo .csv com colunas: Data, Descrição, Valor (positivo=receita, negativo=despesa).</div>';
+      document.getElementById('modal-import-csv').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeImportCsvDialog() { document.getElementById('modal-import-csv').classList.add('hidden'); }
+
+    function handleCsvFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        parsedCsvImportRows = [];
+        for (let i = 0; i < lines.length; i++) {
+          const sep = lines[i].includes(';') ? ';' : ',';
+          const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 3) continue;
+          // Pula cabeçalho se a coluna de valor não for numérica
+          const rawVal = cols[2].replace(/[R$\s]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.');
+          const num = parseFloat(rawVal);
+          if (isNaN(num) || num === 0) continue;
+          let dt = cols[0];
+          const mBr = dt.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+          if (mBr) dt = `${mBr[3]}-${mBr[2]}-${mBr[1]}`;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) dt = new Date().toISOString().split('T')[0];
+          parsedCsvImportRows.push({
+            date: dt,
+            description: cols[1] || 'Extrato Bancário',
+            amount: Math.abs(num),
+            type: num < 0 ? 'EXPENSE' : 'INCOME',
+            category: cols[3] || 'Extrato Bancário',
+            payment_method: 'PIX'
+          });
+        }
+        const prev = document.getElementById('csv-import-preview');
+        if (!parsedCsvImportRows.length) {
+          prev.innerHTML = '<div class="text-xs text-rose-400 py-4 text-center">Nenhuma linha válida encontrada. Use o formato: Data;Descrição;Valor</div>';
+          return;
+        }
+        prev.innerHTML = `<div class="text-xs text-emerald-400 font-medium mb-2">${parsedCsvImportRows.length} lançamento(s) pronto(s) para importar:</div>` +
+          parsedCsvImportRows.slice(0, 8).map(r => `
+            <div class="py-1.5 flex justify-between text-xs border-b border-white/5">
+              <span class="truncate pr-2 text-slate-200">${escHtml(r.date)} · ${escHtml(r.description)}</span>
+              <span class="font-semibold ${r.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-400'} shrink-0">${r.type === 'INCOME' ? '+' : '-'} ${brl(r.amount)}</span>
+            </div>
+          `).join('');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    async function confirmImportCsvBatch() {
+      if (!parsedCsvImportRows.length) {
+        showToast('Selecione um arquivo CSV válido primeiro.', 'error');
+        return;
+      }
+      const res = await apiFetch('/operations/financial/import-csv', {
+        method: 'POST',
+        body: JSON.stringify({ rows: parsedCsvImportRows })
+      });
+      if (!res.ok) { showToast('Erro ao importar extrato.', 'error'); return; }
+      const d = await res.json();
+      closeImportCsvDialog();
+      await syncWithBackend();
+      if (currentApp === 'financial' || currentApp === 'saldo') renderAppTable(currentApp);
+      showToast(`${d.imported_count} lançamento(s) importado(s) com sucesso!`, 'success');
+    }
+
+    async function openCategoriesDialog() {
+      document.getElementById('modal-categories').classList.remove('hidden');
+      renderCategoriesList();
+      lucide.createIcons();
+    }
+    function closeCategoriesDialog() { document.getElementById('modal-categories').classList.add('hidden'); }
+
+    function renderCategoriesList() {
+      const box = document.getElementById('categories-list-box');
+      if (!box) return;
+      if (!financialCategories.length) {
+        box.innerHTML = '<div class="py-4 text-xs text-slate-400">Nenhuma categoria personalizada cadastrada ainda.</div>';
+        return;
+      }
+      box.innerHTML = financialCategories.map(c => `
+        <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-medium text-white">${escHtml(c.name)}</span>
+            <span class="text-slate-400 ml-2">(${c.type === 'INCOME' ? 'Receita' : 'Despesa'} · ${escHtml(c.cost_center)})</span>
+          </div>
+          <button type="button" onclick="deleteCategoryAction('${c.id}')" class="text-rose-400 hover:underline cursor-pointer">Excluir</button>
+        </div>
+      `).join('');
+    }
+
+    async function handleSaveCategory(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('cat-name').value.trim(),
+        type: document.getElementById('cat-type').value,
+        cost_center: document.getElementById('cat-cost-center').value.trim() || 'Operacional'
+      };
+      const res = await apiFetch('/operations/categories', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao criar categoria.', 'error'); return; }
+      financialCategories.push(await res.json());
+      document.getElementById('cat-name').value = '';
+      renderCategoriesList();
+      refreshCategoryFilterOptions();
+      showToast('Categoria cadastrada!', 'success');
+    }
+
+    async function deleteCategoryAction(id) {
+      const res = await apiFetch(`/operations/categories/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        financialCategories = financialCategories.filter(c => c.id !== id);
+        renderCategoriesList();
+        refreshCategoryFilterOptions();
+        showToast('Categoria removida.', 'info');
+      }
+    }
+
 </script>
 
   <!-- ================= TOAST NOTIFICATIONS ================= -->
@@ -8193,6 +8445,52 @@
       <div class="flex justify-end pt-4">
         <button type="button" onclick="closeWaitlistFit()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-xs cursor-pointer">Fechar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: IMPORTAR EXTRATO CSV (FASE 2) ================= -->
+  <div id="modal-import-csv" onclick="if(event.target===this) closeImportCsvDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-sky-400">Conciliação Bancária</span>
+          <h3 class="text-xl font-normal text-white mt-0.5">Importar Extrato (.csv)</h3>
+        </div>
+        <button type="button" onclick="closeImportCsvDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <div class="space-y-4">
+        <input id="csv-import-file" type="file" accept=".csv,text/csv" onchange="handleCsvFileSelect(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-tile-blue file:text-white file:cursor-pointer bg-white/5 border border-white/15 rounded-xl p-2">
+        <div id="csv-import-preview" class="max-h-56 overflow-y-auto bg-white/[0.03] border border-white/10 rounded-xl p-3 custom-scrollbar"></div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="confirmImportCsvBatch()" class="bg-white text-tile-blue font-semibold px-5 py-2 rounded-lg text-xs cursor-pointer">Importar Lançamentos</button>
+          <button type="button" onclick="closeImportCsvDialog()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-xs cursor-pointer">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CATEGORIAS & CENTROS DE CUSTO (FASE 2) ================= -->
+  <div id="modal-categories" onclick="if(event.target===this) closeCategoriesDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-semibold text-sky-400">Plano de Contas</span>
+          <h3 class="text-xl font-normal text-white mt-0.5">Categorias & Centros de Custo</h3>
+        </div>
+        <button type="button" onclick="closeCategoriesDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form onsubmit="handleSaveCategory(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pb-4 mb-4 border-b border-white/10">
+        <input id="cat-name" type="text" required placeholder="Nome da categoria" class="sm:col-span-5 bg-white text-slate-900 px-3 py-2 rounded-lg text-xs outline-none">
+        <select id="cat-type" class="sm:col-span-3 bg-white text-slate-900 px-2.5 py-2 rounded-lg text-xs outline-none">
+          <option value="EXPENSE">Despesa</option>
+          <option value="INCOME">Receita</option>
+        </select>
+        <input id="cat-cost-center" type="text" placeholder="Centro (Operacional)" class="sm:col-span-4 bg-white text-slate-900 px-3 py-2 rounded-lg text-xs outline-none">
+        <div class="sm:col-span-12 flex justify-end pt-1">
+          <button type="submit" class="bg-white text-tile-blue font-semibold px-4 py-1.5 rounded-lg text-xs cursor-pointer">+ Adicionar Categoria</button>
+        </div>
+      </form>
+      <div id="categories-list-box" class="divide-y divide-white/10"></div>
     </div>
   </div>
 

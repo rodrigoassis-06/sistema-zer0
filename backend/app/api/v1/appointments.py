@@ -190,7 +190,7 @@ def complete_appointment(
 ):
     appointment = (
         db.query(Appointment)
-        .options(joinedload(Appointment.service))
+        .options(joinedload(Appointment.service), joinedload(Appointment.customer))
         .filter(
             Appointment.id == appointment_id,
             Appointment.tenant_id == current_user.tenant_id
@@ -222,6 +222,36 @@ def complete_appointment(
                 notes=f"Recebimento referente ao agendamento #{appointment.id[:8]} - {appointment.service.name}"
             )
             db.add(trx)
+
+    # Cascata Pós-Atendimento: se a regra estiver ativa e o cliente tiver pacote ativo, dá baixa automática em 1 sessão
+    try:
+        from app.models.automation import AutomationRule, AutomationRun
+        from app.models.operations import ClientPackage
+        cascade_rule = db.query(AutomationRule).filter(
+            AutomationRule.tenant_id == current_user.tenant_id,
+            AutomationRule.rule_key == "post_service_cascade",
+        ).first()
+        if (not cascade_rule or cascade_rule.is_enabled) and appointment.customer:
+            pkg = db.query(ClientPackage).filter(
+                ClientPackage.tenant_id == current_user.tenant_id,
+                ClientPackage.customer_name.ilike(appointment.customer.name),
+                ClientPackage.status == "ativo",
+            ).first()
+            if pkg and pkg.used_sessions < pkg.total_sessions:
+                pkg.used_sessions += 1
+                if pkg.used_sessions >= pkg.total_sessions:
+                    pkg.status = "concluido"
+                db.add(AutomationRun(
+                    tenant_id=current_user.tenant_id,
+                    rule_key="post_service_cascade",
+                    rule_name="Pós-Atendimento em Cascata",
+                    trigger="cascade",
+                    items_affected=1,
+                    summary=f"Baixa automática de 1 sessão no pacote de {appointment.customer.name} ({pkg.used_sessions}/{pkg.total_sessions}).",
+                    status="ok",
+                ))
+    except Exception:
+        pass
 
     db.commit()
     db.refresh(appointment)

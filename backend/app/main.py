@@ -20,6 +20,14 @@ if os.getenv("ENABLE_DEMO_SEED", "1").strip() != "0":
     except Exception as e:
         print(f"[*] Aviso ao semear banco inicial: {e}")
 
+# Inicia o agendador leve de automações em background (fora do pytest)
+if "PYTEST_CURRENT_TEST" not in os.environ:
+    try:
+        from app.services.automation_engine import start_automation_scheduler
+        start_automation_scheduler()
+    except Exception as e:
+        print(f"[*] Aviso ao iniciar agendador de automações: {e}")
+
 is_prod = os.getenv("PRODUCTION", "0").strip() == "1"
 
 app = FastAPI(

@@ -3045,6 +3045,44 @@
       return !currentUser || !currentUser.role || currentUser.role === 'ADMIN';
     }
 
+    let enabledModules = null;
+
+    function isModuleEnabled(modId) {
+      if (!enabledModules || !Array.isArray(enabledModules) || enabledModules.length === 0) return true;
+      return enabledModules.includes(modId);
+    }
+
+    function applyModuleVisibility() {
+      const startView = document.getElementById('start-view');
+      if (!startView) return;
+      startView.querySelectorAll('button.tile').forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        let modId = null;
+        const m = oc.match(/openApp\('([^']+)'/);
+        if (m) modId = m[1];
+        else if (oc.includes('openAppointmentDialog')) modId = 'appointments';
+        if (!modId) return;
+        if (!isModuleEnabled(modId)) {
+          btn.classList.add('hidden');
+          btn.dataset.moduleHidden = '1';
+        } else if (btn.dataset.moduleHidden === '1') {
+          btn.classList.remove('hidden');
+          delete btn.dataset.moduleHidden;
+        }
+      });
+      startView.querySelectorAll('section').forEach(sec => {
+        if (sec.id === 'section-financas' && !isAdminUser()) return;
+        const visibleTiles = sec.querySelectorAll('button.tile:not(.hidden)');
+        if (visibleTiles.length === 0) {
+          sec.classList.add('hidden');
+          sec.dataset.moduleHidden = '1';
+        } else if (sec.dataset.moduleHidden === '1') {
+          sec.classList.remove('hidden');
+          delete sec.dataset.moduleHidden;
+        }
+      });
+    }
+
     function applyRolePermissions() {
       const isAdmin = isAdminUser();
       const secFin = document.getElementById('section-financas');
@@ -3055,6 +3093,7 @@
       if (tileDre) tileDre.classList.toggle('hidden', !isAdmin);
       if (tileAgent) tileAgent.classList.toggle('hidden', !isAdmin);
       if (tileCash) tileCash.classList.toggle('hidden', !isAdmin);
+      applyModuleVisibility();
     }
 
     function getFinancialByPeriod() {
@@ -3140,6 +3179,10 @@
         if (!bootRes.ok) return;
         const data = await bootRes.json();
 
+        if (Array.isArray(data.enabled_modules)) {
+          enabledModules = data.enabled_modules;
+        }
+
         if (data.me) {
           currentUser = data.me;
           const roleTag = currentUser.role === 'ADMIN' ? 'Admin' : 'Operador';
@@ -3147,6 +3190,8 @@
           document.getElementById('header-user-sub').textContent = `${currentUser.tenant?.name || 'Empresa'} · ${roleTag} · sair`;
           document.getElementById('header-user-avatar').innerHTML = '<i data-lucide="user" class="w-5 h-5 sm:w-6 sm:h-6"></i>';
           applyRolePermissions();
+        } else {
+          applyModuleVisibility();
         }
 
         if (Array.isArray(data.customers)) customers = data.customers;
@@ -3348,6 +3393,10 @@
 
     // Navegação estilo Metro (Abre App View)
     function openApp(appId, filter = null) {
+      if (!isModuleEnabled(appId)) {
+        showToast('Módulo desativado neste plano/nicho.', 'info');
+        return;
+      }
       const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent', 'fiscal', 'purchases', 'audit', 'automations'];
       if (!isAdminUser() && adminOnlyApps.includes(appId)) {
         showToast('Acesso restrito ao perfil Administrador.', 'error');
@@ -6844,7 +6893,7 @@
         ...(isAdm ? [{ id: 'agent', label: 'Agente' }] : []),
         ...(isAdm ? [{ id: 'automations', label: 'Automações' }] : []),
         ...(isAdm ? [{ id: 'audit', label: 'Auditoria' }] : []),
-      ];
+      ].filter(it => isModuleEnabled(it.id));
       nav.innerHTML = items.map(it => {
         const active = (activeAppId === it.id) || (it.id === 'financial' && activeAppId === 'saldo');
         const cls = active
@@ -7654,7 +7703,7 @@
         ...(isAdm ? [{ label: 'Ordens de Compra', sub: 'Pedidos para fornecedores e entrada no estoque', app: 'purchases' }] : []),
         ...(isAdm ? [{ label: 'Auditoria & Backup LGPD', sub: 'Histórico de ações críticas e exportação ZIP', app: 'audit' }] : []),
         ...(isAdm ? [{ label: 'Central de Automações', sub: 'Piloto automático Liga/Desliga por nicho', app: 'automations' }] : []),
-      ];
+      ].filter(m => isModuleEnabled(m.app));
 
       if (!q) {
         container.innerHTML = `

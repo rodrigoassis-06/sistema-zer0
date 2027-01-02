@@ -1247,6 +1247,7 @@ def get_system_bootstrap(
                 })
 
     payload = {
+        "enabled_modules": __import__("app.core.modules", fromlist=["get_enabled_modules"]).get_enabled_modules(),
         "me": {
             "id": current_user.id,
             "name": current_user.name,

@@ -4,6 +4,8 @@ Executa regras reais no banco por tenant, com parâmetros configuráveis por cli
 deduplicação diária e disparo opcional via Evolution API para o WhatsApp do Dono.
 """
 import os
+import threading
+import time as _time
 from datetime import datetime, date, timedelta, timezone, time as dt_time
 from typing import Dict, Any, List
 import httpx
@@ -290,3 +292,51 @@ def execute_automation_rule(db: Session, tenant_id: str, rule_key: str, trigger:
         "summary": summary,
         "status": "ok",
     }
+
+
+_SCHEDULER_STARTED = False
+
+
+def start_automation_scheduler():
+    """
+    Agendador leve em background (24h na VPS Hostinger / Render):
+    verifica a cada 15 minutos se alguma automação ligada atingiu o horário configurado
+    e ainda não rodou hoje (deduplicação por data).
+    """
+    global _SCHEDULER_STARTED
+    if _SCHEDULER_STARTED or os.getenv("ENABLE_AUTOMATION_SCHEDULER", "1").strip() == "0":
+        return
+    _SCHEDULER_STARTED = True
+
+    def _loop():
+        from app.core.database import SessionLocal
+        from app.models.tenant import Tenant
+        while True:
+            _time.sleep(900)  # 15 minutos
+            db = SessionLocal()
+            try:
+                now = datetime.now()
+                hhmm = now.strftime("%H:%M")
+                today = now.date()
+                tenants = db.query(Tenant).filter(Tenant.is_active == True).all()
+                for t in tenants:
+                    rules = ensure_default_rules(db, t.id)
+                    for r in rules:
+                        if not r.is_enabled or r.schedule_time == "auto":
+                            continue
+                        if r.last_run_at and r.last_run_at.date() == today:
+                            continue
+                        if r.rule_key == "weekly_dre" and now.weekday() != 4:
+                            continue  # Apenas sexta-feira
+                        if hhmm >= (r.schedule_time or "08:00"):
+                            try:
+                                execute_automation_rule(db, t.id, r.rule_key, trigger="scheduled")
+                            except Exception:
+                                db.rollback()
+            except Exception:
+                db.rollback()
+            finally:
+                db.close()
+
+    th = threading.Thread(target=_loop, daemon=True, name="sistema-zero-automation-scheduler")
+    th.start()

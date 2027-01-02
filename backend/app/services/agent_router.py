@@ -122,15 +122,17 @@ def _try_gemini_flash_route(db: Session, tenant_id: str, text: str) -> Optional[
         return None
     model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    niche_ctx = os.getenv("AGENT_NICHE_CONTEXT", "").strip()
+    sys_prompt = (
+        f"{niche_ctx} " if niche_ctx else
+        "Você é o assistente executivo exclusivo do dono da empresa no Sistema Zero via WhatsApp. "
+    ) + (
+        "Sempre use a ferramenta apropriada para consultar ou registrar dados reais no banco. "
+        "Responda em português do Brasil de forma objetiva, profissional e sem emojis excessivos."
+    )
     body = {
         "systemInstruction": {
-            "parts": [{
-                "text": (
-                    "Você é o assistente executivo exclusivo do dono da empresa no Sistema Zero via WhatsApp. "
-                    "Sempre use a ferramenta apropriada para consultar ou registrar dados reais no banco. "
-                    "Responda em português do Brasil de forma objetiva, profissional e sem emojis excessivos."
-                )
-            }]
+            "parts": [{"text": sys_prompt}]
         },
         "contents": [{"role": "user", "parts": [{"text": text}]}],
         "tools": [{"functionDeclarations": GEMINI_FUNCTION_DECLARATIONS}],

@@ -24,6 +24,7 @@ from app.models.operations import (
 )
 from app.models.agent import AgentAuthorizedPhone, AgentMessageLog
 from app.models.fiscal import FiscalProfile, FiscalInvoice
+from app.models.automation import AutomationRule, AutomationRun
 
 __all__ = [
     "Tenant",
@@ -52,5 +53,7 @@ __all__ = [
     "AgentMessageLog",
     "FiscalProfile",
     "FiscalInvoice",
+    "AutomationRule",
+    "AutomationRun",
 ]
 

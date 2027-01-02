@@ -441,6 +441,7 @@
     body.theme-light #app-view #team-summary-section > div,
     body.theme-light #app-view #cash-summary-section > div,
     body.theme-light #app-view #fiscal-summary-section > div,
+    body.theme-light #app-view #automations-view-section .auto-card,
     body.theme-light #app-view #agent-view-section .agent-card,
     body.theme-light #app-view #appointments-calendar-section,
     body.theme-light #app-view #dashboard-view-section .bg-\[\#1A1D24\] {
@@ -1603,6 +1604,9 @@
         <button id="btn-action-lgpd-backup" onclick="downloadLgpdBackupZip()" class="hidden flex items-center gap-2 bg-[#FCD97B] text-slate-950 font-medium hover:opacity-90 px-3.5 py-2 transition-opacity shadow-sm rounded-lg cursor-pointer">
           <i data-lucide="shield-check" class="h-4 w-4"></i> Exportar Backup LGPD (.zip)
         </button>
+        <button id="btn-action-run-all-auto" onclick="runAllAutomationsAction()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="play" class="h-4 w-4"></i> Executar Todas Agora
+        </button>
         <!-- Busca Global na tela interna -->
         <button id="btn-global-search-app" onclick="openGlobalSearch()" aria-label="Busca global" title="Busca Global (Ctrl+K)" class="relative p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/90 hover:text-white transition-all flex items-center justify-center cursor-pointer ml-1">
           <i data-lucide="search" class="w-5 h-5"></i>
@@ -1627,6 +1631,42 @@
 
     <!-- Barra de Navegação Rápida entre Módulos -->
     <nav id="app-quick-nav" class="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar"></nav>
+
+    <!-- ================= CENTRAL DE AUTOMAÇÕES 360° (PILOTO AUTOMÁTICO — ADMIN) ================= -->
+    <div id="automations-view-section" class="hidden mt-8 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="auto-card bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+          <span class="text-xs uppercase tracking-wider text-slate-400">Automações Ligadas</span>
+          <p id="auto-enabled-val" class="text-2xl font-semibold text-white mt-1">8 / 8</p>
+          <span class="text-xs text-slate-400 block mt-0.5">Configuráveis por nicho</span>
+        </div>
+        <div class="auto-card bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+          <span class="text-xs uppercase tracking-wider text-slate-400">Execuções do Robô</span>
+          <p id="auto-runs-val" class="text-2xl font-semibold text-white mt-1">0</p>
+          <span class="text-xs text-slate-400 block mt-0.5">Ações executadas no período</span>
+        </div>
+        <div class="auto-card bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+          <span class="text-xs uppercase tracking-wider text-slate-400">Itens Processados</span>
+          <p id="auto-items-val" class="text-2xl font-semibold text-white mt-1">0</p>
+          <span class="text-xs text-slate-400 block mt-0.5">Alertas, cobranças e lançamentos</span>
+        </div>
+        <div class="auto-card bg-[#1A1D24] border border-white/10 rounded-xl p-4">
+          <span class="text-xs uppercase tracking-wider text-slate-400">Canal de Disparo</span>
+          <p class="text-xl font-semibold text-emerald-400 mt-1">Piloto Automático</p>
+          <span class="text-xs text-slate-400 block mt-0.5">Pronto para Evolution API + VPS</span>
+        </div>
+      </div>
+
+      <div id="automations-rules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div class="auto-card bg-[#1A1D24] border border-white/10 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-white uppercase tracking-wider">Histórico Recente de Execuções</h3>
+          <span class="text-xs text-slate-400">Auditoria do motor de automações</span>
+        </div>
+        <div id="automations-runs-list" class="divide-y divide-white/10 text-xs"></div>
+      </div>
+    </div>
 
     <!-- ================= PAINEL DO AGENTE WHATSAPP DO DONO (ALICERCE — SOMENTE ADMIN) ================= -->
     <div id="agent-view-section" class="hidden mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -2691,6 +2731,7 @@
     let fiscalData = { profile: null, summary: {}, invoices: [] };
     let purchaseOrders = [];
     let auditLogs = [];
+    let automationsData = { summary: {}, rules: [], runs: [] };
 
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
@@ -3307,7 +3348,7 @@
 
     // Navegação estilo Metro (Abre App View)
     function openApp(appId, filter = null) {
-      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent', 'fiscal', 'purchases', 'audit'];
+      const adminOnlyApps = ['dashboard', 'financial', 'saldo', 'reports', 'goals', 'team', 'cash', 'recurring', 'agent', 'fiscal', 'purchases', 'audit', 'automations'];
       if (!isAdminUser() && adminOnlyApps.includes(appId)) {
         showToast('Acesso restrito ao perfil Administrador.', 'error');
         return;
@@ -3346,7 +3387,8 @@
         'agent': 'Agente WhatsApp do Dono',
         'fiscal': 'Módulo Fiscal & Tributário',
         'purchases': 'Ordens de Compra',
-        'audit': 'Auditoria & Governança (LGPD)'
+        'audit': 'Auditoria & Governança (LGPD)',
+        'automations': 'Central de Automações (Piloto Automático)'
       };
 
       document.getElementById('start-screen').classList.add('hidden');
@@ -3422,9 +3464,11 @@
       const btnActionFiscalConfig = document.getElementById('btn-action-fiscal-config');
       const btnActionFiscalPack = document.getElementById('btn-action-fiscal-pack');
       const btnActionLgpdBackup = document.getElementById('btn-action-lgpd-backup');
+      const btnActionRunAllAuto = document.getElementById('btn-action-run-all-auto');
       const cashSection = document.getElementById('cash-summary-section');
       const fiscalSection = document.getElementById('fiscal-summary-section');
       const agentSection = document.getElementById('agent-view-section');
+      const autoSection = document.getElementById('automations-view-section');
 
       if (btnActionAppt) btnActionAppt.classList.toggle('hidden', appId !== 'dashboard' && appId !== 'appointments');
       if (btnActionBookingLink) btnActionBookingLink.classList.toggle('hidden', appId !== 'appointments');
@@ -3456,6 +3500,7 @@
       if (btnActionFiscalConfig) btnActionFiscalConfig.classList.toggle('hidden', appId !== 'fiscal' || !isAdminUser());
       if (btnActionFiscalPack) btnActionFiscalPack.classList.toggle('hidden', appId !== 'fiscal' || !isAdminUser());
       if (btnActionLgpdBackup) btnActionLgpdBackup.classList.toggle('hidden', appId !== 'audit' || !isAdminUser());
+      if (btnActionRunAllAuto) btnActionRunAllAuto.classList.toggle('hidden', appId !== 'automations' || !isAdminUser());
       if (cashSection) {
         cashSection.classList.toggle('hidden', appId !== 'cash');
         if (appId === 'cash') updateCashSummaryCards();
@@ -3467,6 +3512,9 @@
       if (agentSection) {
         agentSection.classList.toggle('hidden', appId !== 'agent');
       }
+      if (autoSection) {
+        autoSection.classList.toggle('hidden', appId !== 'automations');
+      }
 
       // TEMA OBSIDIAN UNIFICADO PARA TODAS AS SESSÕES
       appView.className = 'min-h-screen bg-[#0A0D12] text-white px-4 sm:px-6 md:px-14 pt-6 md:pt-8 pb-28 metro-enter';
@@ -3477,7 +3525,14 @@
       if (teamSection) teamSection.classList.toggle('hidden', appId !== 'team');
       if (saldoSection) saldoSection.classList.toggle('hidden', appId !== 'saldo' && appId !== 'financial');
 
-      if (appId === 'agent') {
+      if (appId === 'automations') {
+        if (dashSection) dashSection.classList.add('hidden');
+        if (kpisBox) kpisBox.classList.add('hidden');
+        if (calendarSection) calendarSection.classList.add('hidden');
+        if (tableSection) tableSection.classList.add('hidden');
+        if (btnBackCal) btnBackCal.classList.add('hidden');
+        loadAutomationsPanel();
+      } else if (appId === 'agent') {
         if (dashSection) dashSection.classList.add('hidden');
         if (kpisBox) kpisBox.classList.add('hidden');
         if (calendarSection) calendarSection.classList.add('hidden');
@@ -6787,6 +6842,7 @@
         ...(isAdm ? [{ id: 'reports', label: 'DRE' }] : []),
         ...(isAdm ? [{ id: 'fiscal', label: 'Fiscal' }] : []),
         ...(isAdm ? [{ id: 'agent', label: 'Agente' }] : []),
+        ...(isAdm ? [{ id: 'automations', label: 'Automações' }] : []),
         ...(isAdm ? [{ id: 'audit', label: 'Auditoria' }] : []),
       ];
       nav.innerHTML = items.map(it => {
@@ -7597,6 +7653,7 @@
         ...(isAdm ? [{ label: 'Módulo Fiscal (NF-e / NFS-e)', sub: 'Emissão de notas, tributação e Pacote do Contador', app: 'fiscal' }] : []),
         ...(isAdm ? [{ label: 'Ordens de Compra', sub: 'Pedidos para fornecedores e entrada no estoque', app: 'purchases' }] : []),
         ...(isAdm ? [{ label: 'Auditoria & Backup LGPD', sub: 'Histórico de ações críticas e exportação ZIP', app: 'audit' }] : []),
+        ...(isAdm ? [{ label: 'Central de Automações', sub: 'Piloto automático Liga/Desliga por nicho', app: 'automations' }] : []),
       ];
 
       if (!q) {
@@ -8820,6 +8877,113 @@
       }
       document.getElementById('form-change-password').reset();
       showToast('Senha alterada com sucesso!', 'success');
+    }
+
+    // =========================================================================
+    // CENTRAL DE AUTOMAÇÕES 360° (PILOTO AUTOMÁTICO CONFIGURÁVEL POR NICHO)
+    // =========================================================================
+    async function loadAutomationsPanel() {
+      try {
+        const res = await apiFetch('/automations/rules');
+        if (!res.ok) return;
+        automationsData = await res.json();
+        renderAutomationsPanel();
+      } catch (e) { console.warn(e); }
+    }
+
+    function renderAutomationsPanel() {
+      const s = (automationsData && automationsData.summary) || {};
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('auto-enabled-val', `${s.enabled_count || 0} / ${s.total_rules || 0}`);
+      setTxt('auto-runs-val', String(s.total_runs || 0));
+      setTxt('auto-items-val', String(s.total_items_processed || 0));
+
+      const grid = document.getElementById('automations-rules-grid');
+      if (grid) {
+        grid.innerHTML = (automationsData.rules || []).map(r => `
+          <div class="auto-card bg-[#1A1D24] border border-white/10 rounded-2xl p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300 font-medium">${escHtml(r.category)}</span>
+                  <span class="text-[10px] font-mono text-slate-400">Horário: ${escHtml(r.schedule_time)}${r.param_days > 0 ? ' · ' + r.param_days + 'd' : ''}</span>
+                </div>
+                <h3 class="text-sm md:text-base font-semibold text-white mt-1.5">${escHtml(r.name)}</h3>
+                <p class="text-xs text-slate-400 mt-1">${escHtml(r.description)}</p>
+              </div>
+              <button type="button" onclick="toggleAutomationRule('${r.id}', ${!r.is_enabled})" class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer shrink-0 transition-colors ${r.is_enabled ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35' : 'bg-white/5 text-slate-400 border-white/10'}">
+                ${r.is_enabled ? 'Ligada' : 'Desligada'}
+              </button>
+            </div>
+            <div class="bg-black/20 border border-white/5 rounded-xl p-3 text-xs text-slate-300">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block mb-0.5">Último resultado (${escHtml(r.last_run_at)} · ${r.runs_count}x)</span>
+              ${escHtml(r.last_summary)}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-2 text-xs text-slate-400">
+                ${r.param_days > 0 ? `<span>Dias:</span><input type="number" min="1" max="365" value="${r.param_days}" onchange="updateAutomationDays('${r.id}', this.value)" class="w-16 bg-white/5 border border-white/15 rounded-lg px-2 py-1 text-xs text-white text-center outline-none">` : '<span>Disparo automático</span>'}
+              </div>
+              <button type="button" onclick="runSingleAutomationAction('${escHtml(r.rule_key)}')" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/12 border border-white/12 text-xs font-medium text-slate-200 hover:text-white cursor-pointer transition-colors">
+                Executar Agora
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const runsBox = document.getElementById('automations-runs-list');
+      if (runsBox) {
+        const runs = automationsData.runs || [];
+        if (!runs.length) {
+          runsBox.innerHTML = '<div class="py-5 text-center text-slate-400">Nenhuma execução registrada ainda. Clique em "Executar Agora" em qualquer automação acima para testar ao vivo!</div>';
+        } else {
+          runsBox.innerHTML = runs.map(x => `
+            <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="font-medium text-white">${escHtml(x.rule_name)}</span>
+                <span class="text-slate-400 ml-2">${escHtml(x.summary)}</span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-400 shrink-0">${escHtml(x.created_at)} · ${escHtml(x.trigger)}</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    async function toggleAutomationRule(ruleId, enabled) {
+      const res = await apiFetch(`/automations/rules/${ruleId}`, { method: 'PUT', body: JSON.stringify({ is_enabled: enabled }) });
+      if (res.ok) {
+        await loadAutomationsPanel();
+        showToast(`Automação ${enabled ? 'ativada' : 'desativada'}!`, 'info');
+      }
+    }
+
+    async function updateAutomationDays(ruleId, daysVal) {
+      const days = parseInt(daysVal || '1', 10);
+      if (isNaN(days) || days < 1) return;
+      const res = await apiFetch(`/automations/rules/${ruleId}`, { method: 'PUT', body: JSON.stringify({ param_days: days }) });
+      if (res.ok) {
+        await loadAutomationsPanel();
+        showToast('Parâmetro de dias atualizado!', 'success');
+      }
+    }
+
+    async function runSingleAutomationAction(ruleKey) {
+      const res = await apiFetch(`/automations/rules/${ruleKey}/run`, { method: 'POST' });
+      if (!res.ok) { showToast('Erro ao executar automação.', 'error'); return; }
+      const d = await res.json();
+      if (ruleKey === 'auto_recurring') await syncWithBackend();
+      await loadAutomationsPanel();
+      showToast(d.summary || 'Automação executada!', 'success');
+    }
+
+    async function runAllAutomationsAction() {
+      const res = await apiFetch('/automations/run-all', { method: 'POST' });
+      if (!res.ok) { showToast('Erro ao executar automações.', 'error'); return; }
+      const d = await res.json();
+      await syncWithBackend();
+      await loadAutomationsPanel();
+      showToast(`${d.executed} automação(ões) executada(s) no piloto automático!`, 'success');
     }
 
 </script>

@@ -9,6 +9,7 @@ from app.api.v1.operations import router as operations_router
 from app.api.v1.public_booking import router as public_booking_router
 from app.api.v1.agent import router as agent_router
 from app.api.v1.fiscal import router as fiscal_router
+from app.api.v1.automations import router as automations_router
 
 api_router = APIRouter()
 api_router.include_router(auth_router)
@@ -21,4 +22,5 @@ api_router.include_router(operations_router)
 api_router.include_router(public_booking_router)
 api_router.include_router(agent_router)
 api_router.include_router(fiscal_router)
+api_router.include_router(automations_router)
 

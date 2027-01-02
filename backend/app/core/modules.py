@@ -12,6 +12,7 @@ ALL_MODULES: List[str] = [
     "cash",
     "recurring",
     "quotes",
+    "service_orders",
     "packages",
     "inventory",
     "purchases",
@@ -45,13 +46,13 @@ NICHE_PRESETS = {
         "team", "reports", "fiscal", "agent", "automations", "audit",
     ],
     "construtora": [
-        "dashboard", "financial", "saldo", "goals", "recurring", "quotes",
+        "dashboard", "financial", "saldo", "goals", "recurring", "quotes", "service_orders",
         "inventory", "purchases", "suppliers", "services", "customers",
         "team", "reports", "fiscal", "agent", "automations", "audit",
     ],
     "servicos": [
         "dashboard", "financial", "saldo", "goals", "cash", "recurring",
-        "quotes", "appointments", "queue", "customers", "team", "services",
+        "quotes", "service_orders", "appointments", "queue", "customers", "team", "services",
         "whatsapp", "retention", "reports", "fiscal", "agent", "automations", "audit",
     ],
 }

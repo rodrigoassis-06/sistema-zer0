@@ -32,6 +32,8 @@ from app.models.operations import (
     FinancialCategory,
     PurchaseOrder,
     AuditLog,
+    ServiceOrder,
+    ScheduleBlock,
 )
 from app.models.fiscal import FiscalInvoice
 
@@ -1303,6 +1305,14 @@ def get_system_bootstrap(
         "inventory": [_serialize_inventory(i) for i in inv_rows],
         "retention": retention_list,
         "packages": [_serialize_package(p) for p in pkg_rows],
+        "service_orders": [
+            _serialize_service_order(so)
+            for so in db.query(ServiceOrder).filter(ServiceOrder.tenant_id == tid).order_by(ServiceOrder.created_at.desc()).all()
+        ],
+        "schedule_blocks": [
+            _serialize_schedule_block(sb)
+            for sb in db.query(ScheduleBlock).filter(ScheduleBlock.tenant_id == tid).order_by(ScheduleBlock.block_date.asc(), ScheduleBlock.start_time.asc()).all()
+        ],
     }
 
     if is_admin:
@@ -1979,3 +1989,243 @@ def export_lgpd_backup_zip(
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="backup_lgpd_{today_str}.zip"'},
     )
+
+
+# ================= ORDEM DE SERVIÇO (OS) COM ASSINATURA DIGITAL =================
+class ServiceOrderIn(BaseModel):
+    customer_name: str
+    customer_phone: Optional[str] = ""
+    equipment_subject: str
+    defect_reported: Optional[str] = ""
+    work_performed: Optional[str] = ""
+    parts_used: Optional[str] = ""
+    technician_name: Optional[str] = ""
+    total_amount: float = 0.0
+    status: str = "aberta"
+    launch_financial: Optional[bool] = False
+
+
+class ServiceOrderSignIn(BaseModel):
+    signature_data: str
+    signed_by: str
+
+
+def _serialize_service_order(so: ServiceOrder) -> dict:
+    return {
+        "id": so.id,
+        "code": so.code,
+        "customer_name": so.customer_name,
+        "customer_phone": so.customer_phone or "",
+        "equipment_subject": so.equipment_subject,
+        "defect_reported": so.defect_reported or "",
+        "work_performed": so.work_performed or "",
+        "parts_used": so.parts_used or "",
+        "technician_name": so.technician_name or "",
+        "total_amount": float(so.total_amount or 0),
+        "status": so.status,
+        "signature_data": so.signature_data or "",
+        "signed_by": so.signed_by or "",
+        "signed_at": so.signed_at.strftime("%d/%m/%Y %H:%M") if so.signed_at else "",
+        "created_at": so.created_at.strftime("%d/%m/%Y") if so.created_at else "",
+    }
+
+
+@router.get("/service-orders")
+def list_service_orders(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = (
+        db.query(ServiceOrder)
+        .filter(ServiceOrder.tenant_id == current_user.tenant_id)
+        .order_by(ServiceOrder.created_at.desc())
+        .all()
+    )
+    return [_serialize_service_order(r) for r in rows]
+
+
+@router.post("/service-orders", status_code=status.HTTP_201_CREATED)
+def create_service_order(
+    payload: ServiceOrderIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tid = current_user.tenant_id
+    count = db.query(ServiceOrder).filter(ServiceOrder.tenant_id == tid).count()
+    code = f"OS-{1001 + count}"
+    so = ServiceOrder(
+        tenant_id=tid,
+        code=code,
+        customer_name=payload.customer_name.strip(),
+        customer_phone=(payload.customer_phone or "").strip(),
+        equipment_subject=payload.equipment_subject.strip(),
+        defect_reported=(payload.defect_reported or "").strip(),
+        work_performed=(payload.work_performed or "").strip(),
+        parts_used=(payload.parts_used or "").strip(),
+        technician_name=(payload.technician_name or current_user.name).strip(),
+        total_amount=Decimal(str(payload.total_amount or 0)),
+        status=(payload.status or "aberta").strip(),
+    )
+    db.add(so)
+    db.commit()
+    db.refresh(so)
+    return _serialize_service_order(so)
+
+
+@router.put("/service-orders/{order_id}")
+def update_service_order(
+    order_id: str,
+    payload: ServiceOrderIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tid = current_user.tenant_id
+    so = db.query(ServiceOrder).filter(ServiceOrder.id == order_id, ServiceOrder.tenant_id == tid).first()
+    if not so:
+        raise HTTPException(status_code=404, detail="Ordem de Serviço não encontrada")
+    prev_status = so.status
+    so.customer_name = payload.customer_name.strip()
+    so.customer_phone = (payload.customer_phone or "").strip()
+    so.equipment_subject = payload.equipment_subject.strip()
+    so.defect_reported = (payload.defect_reported or "").strip()
+    so.work_performed = (payload.work_performed or "").strip()
+    so.parts_used = (payload.parts_used or "").strip()
+    so.technician_name = (payload.technician_name or so.technician_name or "").strip()
+    so.total_amount = Decimal(str(payload.total_amount or 0))
+    so.status = (payload.status or so.status).strip()
+    so.updated_at = datetime.now(timezone.utc)
+
+    if payload.launch_financial and so.status == "concluida" and prev_status != "concluida" and float(so.total_amount or 0) > 0:
+        today = date.today()
+        db.add(Transaction(
+            tenant_id=tid,
+            type="INCOME",
+            category=f"Ordem de Serviço · {so.code}",
+            amount=so.total_amount,
+            due_date=today,
+            payment_date=today,
+            status="PAID",
+            payment_method="PIX",
+            notes=f"{so.code} · {so.customer_name} · {so.equipment_subject}",
+        ))
+    db.commit()
+    db.refresh(so)
+    return _serialize_service_order(so)
+
+
+@router.post("/service-orders/{order_id}/sign")
+def sign_service_order(
+    order_id: str,
+    payload: ServiceOrderSignIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tid = current_user.tenant_id
+    so = db.query(ServiceOrder).filter(ServiceOrder.id == order_id, ServiceOrder.tenant_id == tid).first()
+    if not so:
+        raise HTTPException(status_code=404, detail="Ordem de Serviço não encontrada")
+    sig = (payload.signature_data or "").strip()
+    if not sig.startswith("data:image/"):
+        raise HTTPException(status_code=400, detail="Assinatura inválida.")
+    so.signature_data = sig
+    so.signed_by = (payload.signed_by or so.customer_name).strip()
+    so.signed_at = datetime.now(timezone.utc)
+    so.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(so)
+    return _serialize_service_order(so)
+
+
+@router.delete("/service-orders/{order_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_service_order(
+    order_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    so = db.query(ServiceOrder).filter(
+        ServiceOrder.id == order_id,
+        ServiceOrder.tenant_id == current_user.tenant_id,
+    ).first()
+    if not so:
+        raise HTTPException(status_code=404, detail="Ordem de Serviço não encontrada")
+    db.delete(so)
+    db.commit()
+    return None
+
+
+# ================= BLOQUEIO DE HORÁRIOS NA AGENDA =================
+class ScheduleBlockIn(BaseModel):
+    title: str
+    block_date: str  # YYYY-MM-DD
+    start_time: Optional[str] = "00:00"
+    end_time: Optional[str] = "23:59"
+    all_day: bool = False
+    professional_name: Optional[str] = ""
+
+
+def _serialize_schedule_block(sb: ScheduleBlock) -> dict:
+    return {
+        "id": sb.id,
+        "title": sb.title,
+        "block_date": sb.block_date,
+        "start_time": "00:00" if sb.all_day else (sb.start_time or "00:00"),
+        "end_time": "23:59" if sb.all_day else (sb.end_time or "23:59"),
+        "all_day": bool(sb.all_day),
+        "professional_name": sb.professional_name or "",
+    }
+
+
+@router.get("/schedule-blocks")
+def list_schedule_blocks(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    rows = (
+        db.query(ScheduleBlock)
+        .filter(ScheduleBlock.tenant_id == current_user.tenant_id)
+        .order_by(ScheduleBlock.block_date.asc(), ScheduleBlock.start_time.asc())
+        .all()
+    )
+    return [_serialize_schedule_block(r) for r in rows]
+
+
+@router.post("/schedule-blocks", status_code=status.HTTP_201_CREATED)
+def create_schedule_block(
+    payload: ScheduleBlockIn,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        date.fromisoformat(payload.block_date.strip())
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Data inválida. Use YYYY-MM-DD.")
+    sb = ScheduleBlock(
+        tenant_id=current_user.tenant_id,
+        title=payload.title.strip() or "Horário bloqueado",
+        block_date=payload.block_date.strip(),
+        start_time="00:00" if payload.all_day else (payload.start_time or "08:00").strip()[:5],
+        end_time="23:59" if payload.all_day else (payload.end_time or "18:00").strip()[:5],
+        all_day=bool(payload.all_day),
+        professional_name=(payload.professional_name or "").strip(),
+    )
+    db.add(sb)
+    db.commit()
+    db.refresh(sb)
+    return _serialize_schedule_block(sb)
+
+
+@router.delete("/schedule-blocks/{block_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_schedule_block(
+    block_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    sb = db.query(ScheduleBlock).filter(
+        ScheduleBlock.id == block_id,
+        ScheduleBlock.tenant_id == current_user.tenant_id,
+    ).first()
+    if not sb:
+        raise HTTPException(status_code=404, detail="Bloqueio não encontrado")
+    db.delete(sb)
+    db.commit()
+    return None

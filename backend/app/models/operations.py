@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Integer, Numeric, DateTime, ForeignKey, Text
+from sqlalchemy import Column, String, Integer, Numeric, Boolean, DateTime, ForeignKey, Text
 from app.core.database import Base
 
 
@@ -220,4 +220,42 @@ class AuditLog(Base):
     action = Column(String(40), nullable=False)  # CREATE, UPDATE, DELETE, CANCEL, IMPORT, BACKUP, PASSWORD_CHANGE
     entity = Column(String(80), nullable=False)  # Financeiro, Nota Fiscal, Estoque, Usuário, Backup LGPD
     details = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class ServiceOrder(Base):
+    """Ordem de Serviço (OS) com laudo técnico, peças, status e assinatura digital na tela."""
+    __tablename__ = "service_orders"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    code = Column(String(30), nullable=False, index=True)
+    customer_name = Column(String(160), nullable=False)
+    customer_phone = Column(String(40), nullable=True)
+    equipment_subject = Column(String(180), nullable=False)
+    defect_reported = Column(Text, nullable=True)
+    work_performed = Column(Text, nullable=True)
+    parts_used = Column(Text, nullable=True)
+    technician_name = Column(String(120), nullable=True)
+    total_amount = Column(Numeric(12, 2), nullable=False, default=0)
+    status = Column(String(30), nullable=False, default="aberta")  # aberta, em_andamento, aguardando_peca, concluida, cancelada
+    signature_data = Column(Text, nullable=True)  # data:image/png;base64,...
+    signed_by = Column(String(140), nullable=True)
+    signed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class ScheduleBlock(Base):
+    """Bloqueio de horários na agenda (Almoço, Feriado, Reunião, Folga, Manutenção)."""
+    __tablename__ = "schedule_blocks"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    tenant_id = Column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(140), nullable=False)
+    block_date = Column(String(12), nullable=False, index=True)  # YYYY-MM-DD
+    start_time = Column(String(8), nullable=False, default="00:00")  # HH:MM
+    end_time = Column(String(8), nullable=False, default="23:59")  # HH:MM
+    all_day = Column(Boolean, nullable=False, default=False)
+    professional_name = Column(String(120), nullable=True)  # vazio = bloqueia agenda inteira
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

@@ -12,7 +12,7 @@ from app.models.service import Service
 from app.models.customer import Customer
 from app.models.appointment import Appointment
 from app.models.user import User
-from app.models.operations import NpsReview
+from app.models.operations import NpsReview, ScheduleBlock
 
 router = APIRouter(prefix="/public/booking", tags=["Auto-Agendamento Público"])
 
@@ -114,6 +114,28 @@ def get_available_slots(
         .all()
     )
 
+    # Carrega bloqueios da data (feriados, almoço, folgas)
+    day_blocks = (
+        db.query(ScheduleBlock)
+        .filter(ScheduleBlock.tenant_id == tenant.id, ScheduleBlock.block_date == date_str)
+        .all()
+    )
+
+    def _is_blocked(slot_start: datetime, slot_end: datetime) -> bool:
+        for blk in day_blocks:
+            if blk.all_day:
+                return True
+            try:
+                bh1, bm1 = [int(x) for x in (blk.start_time or "00:00").split(":")[:2]]
+                bh2, bm2 = [int(x) for x in (blk.end_time or "23:59").split(":")[:2]]
+                b_start = datetime.combine(target_date, dt_time(bh1, bm1))
+                b_end = datetime.combine(target_date, dt_time(bh2, bm2))
+                if not (slot_end <= b_start or slot_start >= b_end):
+                    return True
+            except Exception:
+                pass
+        return False
+
     # Gera grade de horários das 08:00 às 18:00 (intervalo de 30 min)
     slots = []
     cursor = datetime.combine(target_date, dt_time(8, 0))
@@ -128,7 +150,7 @@ def get_available_slots(
             not (slot_end <= a.start_time or cursor >= a.end_time)
             for a in existing
         )
-        if not is_past and not has_conflict:
+        if not is_past and not has_conflict and not _is_blocked(cursor, slot_end):
             slots.append(cursor.strftime("%H:%M"))
         cursor += timedelta(minutes=30)
 
@@ -176,6 +198,27 @@ def create_public_booking(
     )
     if conflict:
         raise HTTPException(status_code=409, detail="Este horário acabou de ser reservado. Escolha outro horário livre.")
+
+    # Verifica bloqueios de agenda no dia selecionado
+    day_blocks = (
+        db.query(ScheduleBlock)
+        .filter(ScheduleBlock.tenant_id == tenant.id, ScheduleBlock.block_date == payload.date)
+        .all()
+    )
+    for blk in day_blocks:
+        if blk.all_day:
+            raise HTTPException(status_code=409, detail=f"Agenda indisponível nesta data ({blk.title}).")
+        try:
+            bh1, bm1 = [int(x) for x in (blk.start_time or "00:00").split(":")[:2]]
+            bh2, bm2 = [int(x) for x in (blk.end_time or "23:59").split(":")[:2]]
+            b_start = datetime.combine(target_date, dt_time(bh1, bm1))
+            b_end = datetime.combine(target_date, dt_time(bh2, bm2))
+            if not (end_dt <= b_start or start_dt >= b_end):
+                raise HTTPException(status_code=409, detail=f"Horário indisponível ({blk.title}). Escolha outro horário.")
+        except HTTPException:
+            raise
+        except Exception:
+            pass
 
     # Busca ou cria o cliente automaticamente
     clean_phone = payload.customer_phone.strip()

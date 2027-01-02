@@ -95,6 +95,34 @@ def create_appointment(
             detail="Conflito de horário: o profissional já possui agendamento neste horário."
         )
 
+    # Verifica bloqueios de horário na agenda (almoço, feriado, reunião, folga)
+    from app.models.operations import ScheduleBlock
+    req_date = appointment_in.start_time.strftime("%Y-%m-%d")
+    day_blocks = db.query(ScheduleBlock).filter(
+        ScheduleBlock.tenant_id == current_user.tenant_id,
+        ScheduleBlock.block_date == req_date,
+    ).all()
+    for blk in day_blocks:
+        if blk.all_day:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Agenda bloqueada neste dia: {blk.title}."
+            )
+        try:
+            bh1, bm1 = [int(x) for x in (blk.start_time or "00:00").split(":")[:2]]
+            bh2, bm2 = [int(x) for x in (blk.end_time or "23:59").split(":")[:2]]
+            b_start = appointment_in.start_time.replace(hour=bh1, minute=bm1, second=0, microsecond=0)
+            b_end = appointment_in.start_time.replace(hour=bh2, minute=bm2, second=0, microsecond=0)
+            if not (end_time <= b_start or appointment_in.start_time >= b_end):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Horário bloqueado ({blk.start_time}–{blk.end_time}): {blk.title}."
+                )
+        except HTTPException:
+            raise
+        except Exception:
+            pass
+
     appointment = Appointment(
         tenant_id=current_user.tenant_id,
         customer_id=customer.id,

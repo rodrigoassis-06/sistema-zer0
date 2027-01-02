@@ -635,6 +635,20 @@
       border: 1px solid #E2E8F0 !important;
       color: #94A3B8 !important;
     }
+    body.theme-light #app-view #appointments-week-grid .week-day-col {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    body.theme-light #app-view #appointments-week-grid .week-day-col .text-white {
+      color: #0F172A !important;
+    }
+    body.theme-light #app-view #btn-cal-mode-month.bg-tile-blue,
+    body.theme-light #app-view #btn-cal-mode-week.bg-tile-blue {
+      background-color: #0063B1 !important;
+      color: #FFFFFF !important;
+      border-color: #0063B1 !important;
+    }
 
     /* DASHBOARD ESPECÍFICO NO MODO CLARO */
     body.theme-light #app-view #dash-month-projection-box {
@@ -1523,6 +1537,9 @@
         <button id="btn-action-booking-link" onclick="copyPublicBookingLink()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer" title="Copiar e abrir link de auto-agendamento online">
           <i data-lucide="link" class="h-4 w-4"></i> Link de Agendamento
         </button>
+        <button id="btn-action-schedule-block" onclick="openScheduleBlockDialog()" class="hidden flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/15 px-3.5 py-2 text-white font-normal transition-all rounded-lg cursor-pointer" title="Bloquear horário, almoço, feriado ou folga na agenda">
+          <i data-lucide="ban" class="h-4 w-4"></i> Bloquear Horário
+        </button>
         <button id="btn-action-transaction" onclick="openTransactionDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo lançamento
         </button>
@@ -1564,6 +1581,9 @@
         </button>
         <button id="btn-action-quote" onclick="openQuoteDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo orçamento
+        </button>
+        <button id="btn-action-service-order" onclick="openServiceOrderDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg cursor-pointer">
+          <i data-lucide="plus" class="h-4 w-4"></i> Nova OS
         </button>
         <button id="btn-action-inventory" onclick="openInventoryDialog()" class="hidden flex items-center gap-2 bg-tile-blue hover:opacity-90 px-4 py-2 text-white font-normal transition-opacity shadow-sm rounded-lg">
           <i data-lucide="plus" class="h-4 w-4"></i> Novo item
@@ -1995,28 +2015,32 @@
 
     </div>
 
-    <!-- SEÇÃO 1: FORMATO DE AGENDA / CALENDÁRIO MENSAL -->
+    <!-- SEÇÃO 1: FORMATO DE AGENDA / CALENDÁRIO MENSAL & SEMANAL -->
     <div id="appointments-calendar-section" class="hidden mt-6 bg-[#1A1D24] border border-white/10 rounded-2xl p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <h2 id="calendar-month-title" class="text-2xl md:text-3xl font-light capitalize text-white">Outubro 2026</h2>
-          <p class="text-xs text-slate-400 mt-1">Clique em qualquer dia para abrir a agenda detalhada de atendimentos.</p>
+          <p id="calendar-mode-subtitle" class="text-xs text-slate-400 mt-1">Clique em qualquer dia para abrir a agenda detalhada de atendimentos.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="changeCalendarMonth(-1)" title="Mês anterior" class="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-white rounded-lg text-xs md:text-sm flex items-center gap-1 transition-colors">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 mr-1">
+            <button id="btn-cal-mode-month" type="button" onclick="setCalendarViewMode('month')" class="px-3 py-1.5 rounded-lg border text-xs font-medium bg-tile-blue text-white border-tile-blue cursor-pointer">Mês</button>
+            <button id="btn-cal-mode-week" type="button" onclick="setCalendarViewMode('week')" class="px-3 py-1.5 rounded-lg border text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border-white/10 cursor-pointer">Semana</button>
+          </div>
+          <button onclick="navigateCalendar(-1)" title="Período anterior" class="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-white rounded-lg text-xs md:text-sm flex items-center gap-1 transition-colors cursor-pointer">
             <i data-lucide="chevron-left" class="w-4 h-4"></i> Anterior
           </button>
-          <button onclick="resetCalendarToToday()" class="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-white rounded-lg text-xs md:text-sm font-medium transition-colors">
+          <button onclick="resetCalendarToToday()" class="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-white rounded-lg text-xs md:text-sm font-medium transition-colors cursor-pointer">
             Hoje
           </button>
-          <button onclick="changeCalendarMonth(1)" title="Próximo mês" class="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-white rounded-lg text-xs md:text-sm flex items-center gap-1 transition-colors">
+          <button onclick="navigateCalendar(1)" title="Próximo período" class="px-3 py-1.5 border border-white/10 hover:bg-white/10 text-white rounded-lg text-xs md:text-sm flex items-center gap-1 transition-colors cursor-pointer">
             Próximo <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
-      <!-- Cabeçalho dos dias da semana -->
-      <div class="grid grid-cols-7 mt-4 border-b border-white/10 text-center text-xs font-semibold uppercase text-slate-400 pb-2">
+      <!-- Cabeçalho dos dias da semana (Visão Mensal) -->
+      <div id="appointments-calendar-weekdays" class="grid grid-cols-7 mt-4 border-b border-white/10 text-center text-xs font-semibold uppercase text-slate-400 pb-2">
         <span>Dom</span>
         <span>Seg</span>
         <span>Ter</span>
@@ -2028,6 +2052,11 @@
 
       <!-- Grade dos dias do mês -->
       <div id="appointments-calendar-grid" class="grid grid-cols-7 gap-1.5 mt-2">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+      <!-- Grade da Visão Semanal (7 colunas detalhadas com bloqueios) -->
+      <div id="appointments-week-grid" class="hidden grid-cols-1 md:grid-cols-7 gap-2.5 mt-4">
         <!-- Renderizado dinamicamente via JS -->
       </div>
     </div>
@@ -2732,6 +2761,10 @@
     let purchaseOrders = [];
     let auditLogs = [];
     let automationsData = { summary: {}, rules: [], runs: [] };
+    let serviceOrders = [];
+    let scheduleBlocks = [];
+    let calendarViewMode = 'month';
+    let weekAnchorDate = new Date();
 
     let financial = [
       { id: 1, type: "receita", category: "Atendimento · Corte",           due: "29/10", method: "PIX",    status: "pago",     value: 70 },
@@ -3207,6 +3240,8 @@
         }
         if (Array.isArray(data.retention)) retentionItems = data.retention;
         if (Array.isArray(data.packages)) clientPackages = data.packages;
+        if (Array.isArray(data.service_orders)) serviceOrders = data.service_orders;
+        if (Array.isArray(data.schedule_blocks)) scheduleBlocks = data.schedule_blocks;
         if (data.nps) npsSummaryData = data.nps;
 
         if (Array.isArray(data.appointments)) {
@@ -3303,18 +3338,16 @@
 
         const isToday = (dateIso === todayStr);
         const dayAppts = appointments.filter(a => a.date === dateIso);
+        const dayBlks = scheduleBlocks.filter(b => b.block_date === dateIso);
         const count = dayAppts.length;
 
         let badges = '';
-        if (count > 0) {
+        if (count > 0 || dayBlks.length > 0) {
           badges = `
             <div class="mt-1 flex flex-col gap-1 w-full overflow-hidden">
-              <span class="inline-block bg-[#0063B1] text-white text-[11px] px-2 py-0.5 rounded font-medium truncate">
-                ${count} agendamento${count > 1 ? 's' : ''}
-              </span>
-              <span class="text-[11px] text-slate-300 truncate hidden sm:block">
-                ${dayAppts[0].time} · ${dayAppts[0].customer}
-              </span>
+              ${count > 0 ? `<span class="inline-block bg-[#0063B1] text-white text-[11px] px-2 py-0.5 rounded font-medium truncate">${count} agendamento${count > 1 ? 's' : ''}</span>` : ''}
+              ${dayBlks.length > 0 ? `<span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] px-2 py-0.5 rounded font-medium truncate">Bloq: ${escHtml(dayBlks[0].title)}</span>` : ''}
+              ${count > 0 ? `<span class="text-[11px] text-slate-300 truncate hidden sm:block">${dayAppts[0].time} · ${escHtml(dayAppts[0].customer)}</span>` : ''}
             </div>
           `;
         }
@@ -3338,6 +3371,113 @@
       lucide.createIcons();
     }
 
+    function setCalendarViewMode(mode) {
+      calendarViewMode = mode === 'week' ? 'week' : 'month';
+      const btnM = document.getElementById('btn-cal-mode-month');
+      const btnW = document.getElementById('btn-cal-mode-week');
+      const weekDays = document.getElementById('appointments-calendar-weekdays');
+      const monthGrid = document.getElementById('appointments-calendar-grid');
+      const weekGrid = document.getElementById('appointments-week-grid');
+      const sub = document.getElementById('calendar-mode-subtitle');
+
+      const activeCls = 'px-3 py-1.5 rounded-lg border text-xs font-medium bg-tile-blue text-white border-tile-blue cursor-pointer';
+      const idleCls = 'px-3 py-1.5 rounded-lg border text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border-white/10 cursor-pointer';
+      if (btnM) btnM.className = calendarViewMode === 'month' ? activeCls : idleCls;
+      if (btnW) btnW.className = calendarViewMode === 'week' ? activeCls : idleCls;
+
+      if (calendarViewMode === 'week') {
+        if (weekDays) weekDays.classList.add('hidden');
+        if (monthGrid) monthGrid.classList.add('hidden');
+        if (weekGrid) { weekGrid.classList.remove('hidden'); weekGrid.classList.add('grid'); }
+        if (sub) sub.textContent = 'Visão semanal com agendamentos e bloqueios de horário ativos.';
+        renderWeekCalendar();
+      } else {
+        if (weekDays) weekDays.classList.remove('hidden');
+        if (monthGrid) monthGrid.classList.remove('hidden');
+        if (weekGrid) { weekGrid.classList.add('hidden'); weekGrid.classList.remove('grid'); }
+        if (sub) sub.textContent = 'Clique em qualquer dia para abrir a agenda detalhada de atendimentos.';
+        renderCalendar();
+      }
+    }
+
+    function navigateCalendar(delta) {
+      if (calendarViewMode === 'week') {
+        weekAnchorDate = new Date(weekAnchorDate.getTime() + delta * 7 * 86400000);
+        renderWeekCalendar();
+      } else {
+        changeCalendarMonth(delta);
+      }
+    }
+
+    function renderWeekCalendar() {
+      const grid = document.getElementById('appointments-week-grid');
+      const title = document.getElementById('calendar-month-title');
+      if (!grid || !title) return;
+
+      const base = new Date(weekAnchorDate.getFullYear(), weekAnchorDate.getMonth(), weekAnchorDate.getDate());
+      const startOfWeek = new Date(base);
+      startOfWeek.setDate(base.getDate() - base.getDay()); // Domingo
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+      const fmtShort = (d) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+      title.textContent = `Semana · ${fmtShort(startOfWeek)} a ${fmtShort(endOfWeek)}`;
+
+      const today = new Date();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const dayLabels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(startOfWeek);
+        cur.setDate(startOfWeek.getDate() + i);
+        const dateIso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        const isToday = dateIso === todayStr;
+
+        const dayAppts = appointments.filter(a => a.date === dateIso).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        const dayBlks = scheduleBlocks.filter(b => b.block_date === dateIso);
+
+        const blocksHtml = dayBlks.map(b => `
+          <div class="p-2 rounded-lg bg-amber-500/15 border border-amber-500/35 text-xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-semibold text-amber-300 truncate">${b.all_day ? 'Dia inteiro' : `${escHtml(b.start_time)}–${escHtml(b.end_time)}`}</span>
+              <button type="button" onclick="event.stopPropagation(); deleteScheduleBlock('${b.id}')" class="text-[10px] px-1.5 py-0.5 rounded border border-amber-400/40 text-amber-200 hover:bg-amber-500/20 cursor-pointer">Remover</button>
+            </div>
+            <p class="text-[11px] text-amber-200/90 mt-0.5 truncate">${escHtml(b.title)}</p>
+          </div>
+        `).join('');
+
+        const apptsHtml = dayAppts.map(a => `
+          <div onclick="selectAppointmentDay('${dateIso}')" class="p-2 rounded-lg bg-[#0063B1]/20 border border-[#0063B1]/40 hover:bg-[#0063B1]/30 transition-colors cursor-pointer">
+            <span class="text-[11px] font-semibold text-sky-300 block">${escHtml(a.time)} · ${escHtml(a.customer)}</span>
+            <span class="text-[11px] text-slate-300 block truncate">${escHtml(a.service)}</span>
+          </div>
+        `).join('');
+
+        html += `
+          <div class="week-day-col min-h-[220px] p-3 rounded-xl border ${isToday ? 'border-2 border-tile-blue bg-tile-blue/10' : 'border-white/10 bg-black/25'} flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 block">${dayLabels[i]}</span>
+                  <span class="text-base font-semibold ${isToday ? 'text-sky-400' : 'text-white'}">${String(cur.getDate()).padStart(2, '0')}/${String(cur.getMonth() + 1).padStart(2, '0')}</span>
+                </div>
+                <button type="button" onclick="openScheduleBlockDialog('${dateIso}')" title="Bloquear horário neste dia" class="text-[10px] px-2 py-1 rounded border border-white/15 text-slate-300 hover:bg-white/10 cursor-pointer">Bloquear</button>
+              </div>
+              <div class="space-y-1.5">
+                ${blocksHtml}
+                ${apptsHtml}
+                ${(!blocksHtml && !apptsHtml) ? '<p class="text-[11px] text-slate-500 py-4 text-center">Livre</p>' : ''}
+              </div>
+            </div>
+            <button type="button" onclick="selectAppointmentDay('${dateIso}')" class="w-full py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 cursor-pointer">Ver dia</button>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+      lucide.createIcons();
+    }
+
     function changeCalendarMonth(delta) {
       calendarMonth += delta;
       if (calendarMonth > 11) {
@@ -3354,7 +3494,9 @@
       const now = new Date();
       calendarYear = now.getFullYear();
       calendarMonth = now.getMonth();
-      renderCalendar();
+      weekAnchorDate = new Date(now);
+      if (calendarViewMode === 'week') renderWeekCalendar();
+      else renderCalendar();
     }
 
     // Abertura da Tela de Detalhes do Dia Selecionado (Exatamente a tela do print do usuário)
@@ -3388,7 +3530,8 @@
       document.getElementById('app-table-section').classList.add('hidden');
       document.getElementById('btn-back-to-calendar').classList.add('hidden');
       document.getElementById('app-table-subtitle').textContent = '';
-      renderCalendar();
+      if (calendarViewMode === 'week') renderWeekCalendar();
+      else renderCalendar();
     }
 
     // Navegação estilo Metro (Abre App View)
@@ -3428,6 +3571,7 @@
         'reports': 'Relatórios & Fechamento Contábil',
         'suppliers': 'Fornecedores & Parceiros',
         'quotes': 'Orçamentos & Propostas',
+        'service_orders': 'Ordens de Serviço (OS)',
         'inventory': 'Estoque & Insumos',
         'retention': 'Pós-Venda & Retenção',
         'cash': 'Caixa Diário & Fechamento',
@@ -3486,6 +3630,7 @@
       // Configuração dos botões de ação rápida no topo
       const btnActionAppt = document.getElementById('btn-action-appointment');
       const btnActionBookingLink = document.getElementById('btn-action-booking-link');
+      const btnActionScheduleBlock = document.getElementById('btn-action-schedule-block');
       const btnActionTrx = document.getElementById('btn-action-transaction');
       const btnActionImportCsv = document.getElementById('btn-action-import-csv');
       const btnActionCats = document.getElementById('btn-action-categories');
@@ -3500,6 +3645,7 @@
       const btnActionRep = document.getElementById('btn-action-rep');
       const btnActionSup = document.getElementById('btn-action-supplier');
       const btnActionQuote = document.getElementById('btn-action-quote');
+      const btnActionServiceOrder = document.getElementById('btn-action-service-order');
       const btnActionInv = document.getElementById('btn-action-inventory');
       const btnActionInvXml = document.getElementById('btn-action-inv-xml');
       const btnActionInvAbc = document.getElementById('btn-action-inv-abc');
@@ -3521,6 +3667,7 @@
 
       if (btnActionAppt) btnActionAppt.classList.toggle('hidden', appId !== 'dashboard' && appId !== 'appointments');
       if (btnActionBookingLink) btnActionBookingLink.classList.toggle('hidden', appId !== 'appointments');
+      if (btnActionScheduleBlock) btnActionScheduleBlock.classList.toggle('hidden', appId !== 'appointments');
       if (btnActionTrx) btnActionTrx.classList.toggle('hidden', appId !== 'financial' && appId !== 'saldo');
       if (btnActionImportCsv) btnActionImportCsv.classList.toggle('hidden', (appId !== 'financial' && appId !== 'saldo') || !isAdminUser());
       if (btnActionCats) btnActionCats.classList.toggle('hidden', (appId !== 'financial' && appId !== 'saldo') || !isAdminUser());
@@ -3535,6 +3682,7 @@
       if (btnActionRep) btnActionRep.classList.toggle('hidden', appId !== 'reports');
       if (btnActionSup) btnActionSup.classList.toggle('hidden', appId !== 'suppliers');
       if (btnActionQuote) btnActionQuote.classList.toggle('hidden', appId !== 'quotes');
+      if (btnActionServiceOrder) btnActionServiceOrder.classList.toggle('hidden', appId !== 'service_orders');
       if (btnActionInv) btnActionInv.classList.toggle('hidden', appId !== 'inventory');
       if (btnActionInvXml) btnActionInvXml.classList.toggle('hidden', appId !== 'inventory' || !isAdminUser());
       if (btnActionInvAbc) btnActionInvAbc.classList.toggle('hidden', appId !== 'inventory');
@@ -3641,6 +3789,9 @@
           } else if (appId === 'quotes') {
             document.getElementById('app-table-title').textContent = 'Orçamentos & Propostas Comerciais';
             tableSubtitle.textContent = 'Emissão em PDF com dados da empresa e aprovação integrada ao Financeiro';
+          } else if (appId === 'service_orders') {
+            document.getElementById('app-table-title').textContent = 'Ordens de Serviço (OS) com Assinatura Digital';
+            tableSubtitle.textContent = 'Abertura, laudo técnico, assinatura na tela e geração de OS em PDF';
           } else if (appId === 'inventory') {
             document.getElementById('app-table-title').textContent = 'Controle de Estoque & Insumos';
             tableSubtitle.textContent = 'Saldo em tempo real com alerta automático no sino ao atingir o mínimo';
@@ -4420,6 +4571,92 @@
               <td class="py-3.5 pr-4 text-right whitespace-nowrap space-x-2">
                 <button onclick="openEditSupplierDialog(${rawId})" class="text-xs text-sky-400 hover:underline font-medium">Editar</button>
                 <button onclick="deleteSupplierConfirm(${rawId})" class="text-xs text-rose-400 hover:underline">Excluir</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+
+      // 11B. ORDENS DE SERVIÇO (OS) COM ASSINATURA DIGITAL & PDF
+      else if (appId === 'service_orders') {
+        let listToRender = serviceOrders;
+        if (tableSearchTerm) {
+          listToRender = listToRender.filter(so =>
+            (so.code && so.code.toLowerCase().includes(tableSearchTerm)) ||
+            (so.customer_name && so.customer_name.toLowerCase().includes(tableSearchTerm)) ||
+            (so.equipment_subject && so.equipment_subject.toLowerCase().includes(tableSearchTerm)) ||
+            (so.technician_name && so.technician_name.toLowerCase().includes(tableSearchTerm)) ||
+            (so.status && so.status.toLowerCase().includes(tableSearchTerm))
+          );
+        }
+        if (counterEl) counterEl.textContent = `${listToRender.length} ordem(ns) de serviço encontrada(s)`;
+
+        thead.innerHTML = `
+          <tr class="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/40 font-semibold">
+            <th class="py-3 pr-4">Código</th>
+            <th class="py-3 pr-4">Cliente</th>
+            <th class="py-3 pr-4">Equipamento / Objeto</th>
+            <th class="py-3 pr-4">Responsável</th>
+            <th class="py-3 pr-4">Assinatura</th>
+            <th class="py-3 pr-4">Status</th>
+            <th class="py-3 pr-4 text-right">Total</th>
+            <th class="py-3 pr-4 text-right">Ações</th>
+          </tr>
+        `;
+
+        if (listToRender.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="py-12 text-center text-slate-400">
+                Nenhuma Ordem de Serviço cadastrada.
+                <div class="mt-2.5">
+                  <button onclick="openServiceOrderDialog()" class="text-xs text-sky-400 hover:underline font-medium cursor-pointer">+ Abrir primeira Ordem de Serviço</button>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const soStatusLabels = {
+          aberta: 'Aberta',
+          em_andamento: 'Em andamento',
+          aguardando_peca: 'Aguard. peça',
+          concluida: 'Concluída',
+          cancelada: 'Cancelada'
+        };
+        const soStatusCls = {
+          aberta: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          em_andamento: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          aguardando_peca: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+          concluida: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          cancelada: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        };
+
+        listToRender.forEach(so => {
+          const rawId = `'${so.id}'`;
+          const isSigned = !!(so.signature_data);
+          tbody.innerHTML += `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <td class="py-3.5 pr-4 font-mono text-xs text-sky-400 font-semibold">${escHtml(so.code)}<span class="block text-[10px] text-slate-400 font-sans font-normal">${escHtml(so.created_at || '')}</span></td>
+              <td class="py-3.5 pr-4 text-sm text-white font-medium">${escHtml(so.customer_name)}<span class="block text-xs text-slate-400 font-normal">${escHtml(so.customer_phone || '')}</span></td>
+              <td class="py-3.5 pr-4 text-sm text-slate-200">${escHtml(so.equipment_subject)}<span class="block text-xs text-slate-400 truncate max-w-[220px]">${escHtml(so.defect_reported || '')}</span></td>
+              <td class="py-3.5 pr-4 text-xs text-slate-300">${escHtml(so.technician_name || '-')}</td>
+              <td class="py-3.5 pr-4 text-xs">
+                ${isSigned
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">Assinada</span>`
+                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">Pendente</span>`}
+              </td>
+              <td class="py-3.5 pr-4 text-xs">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border font-medium ${soStatusCls[so.status] || 'bg-white/5 text-slate-300 border-white/10'}">${soStatusLabels[so.status] || escHtml(so.status)}</span>
+              </td>
+              <td class="py-3.5 pr-4 text-right font-semibold text-white text-sm">${brl(so.total_amount)}</td>
+              <td class="py-3.5 pr-4 text-right whitespace-nowrap">
+                <button onclick="openOsSignatureDialog(${rawId})" class="text-xs font-medium text-sky-400 hover:underline mr-2 cursor-pointer">${isSigned ? 'Reassinar' : 'Assinar'}</button>
+                <button onclick="printServiceOrderPdf(${rawId})" class="text-xs font-medium text-slate-200 hover:underline mr-2 cursor-pointer">PDF</button>
+                ${so.status !== 'concluida' ? `<button onclick="completeServiceOrderQuick(${rawId})" class="text-xs font-medium text-emerald-400 hover:underline mr-2 cursor-pointer">Concluir</button>` : ''}
+                <button onclick="openServiceOrderDialog(${rawId})" class="text-xs font-medium text-slate-300 hover:underline mr-2 cursor-pointer">Editar</button>
+                <button onclick="deleteServiceOrder(${rawId})" class="text-xs font-medium text-rose-400 hover:underline cursor-pointer">Excluir</button>
               </td>
             </tr>
           `;
@@ -6878,6 +7115,7 @@
         ...(isAdm ? [{ id: 'cash', label: 'Caixa' }] : []),
         ...(isAdm ? [{ id: 'recurring', label: 'Recorrentes' }] : []),
         { id: 'quotes', label: 'Orçamentos' },
+        { id: 'service_orders', label: 'OS' },
         { id: 'packages', label: 'Pacotes' },
         { id: 'inventory', label: 'Estoque' },
         ...(isAdm ? [{ id: 'purchases', label: 'Compras' }] : []),
@@ -7688,6 +7926,7 @@
         { label: 'Agenda', sub: 'Calendário e atendimentos', app: 'appointments' },
         ...(isAdm ? [{ label: 'Financeiro', sub: 'Receitas, despesas e recibos', app: 'financial' }] : []),
         { label: 'Orçamentos & Propostas', sub: 'Emissão em PDF e aprovação', app: 'quotes' },
+        { label: 'Ordens de Serviço (OS)', sub: 'Laudo técnico, assinatura digital e PDF', app: 'service_orders' },
         { label: 'Estoque & Insumos', sub: 'Saldo e alerta de estoque mínimo', app: 'inventory' },
         { label: 'Fila de Atendimento', sub: 'Recepção e chamados', app: 'queue' },
         { label: 'Clientes', sub: 'Base cadastrada', app: 'customers' },
@@ -7729,6 +7968,11 @@
 
       quotes.filter(x => (x.code || '').toLowerCase().includes(q) || (x.customer_name || '').toLowerCase().includes(q) || (x.title || '').toLowerCase().includes(q))
         .slice(0, 5).forEach(x => results.push({ group: 'Orçamento', title: `${x.code} · ${x.customer_name}`, sub: `${x.title} (${brl(x.total_amount)})`, app: 'quotes', term: x.code }));
+
+      if (isModuleEnabled('service_orders')) {
+        serviceOrders.filter(x => (x.code || '').toLowerCase().includes(q) || (x.customer_name || '').toLowerCase().includes(q) || (x.equipment_subject || '').toLowerCase().includes(q))
+          .slice(0, 5).forEach(x => results.push({ group: 'OS', title: `${x.code} · ${x.customer_name}`, sub: `${x.equipment_subject} (${brl(x.total_amount)})`, app: 'service_orders', term: x.code }));
+      }
 
       inventoryItems.filter(i => (i.name || '').toLowerCase().includes(q) || (i.sku || '').toLowerCase().includes(q) || (i.category || '').toLowerCase().includes(q))
         .slice(0, 5).forEach(i => results.push({ group: 'Estoque', title: i.name, sub: `${i.quantity} ${i.unit} · ${i.category}`, app: 'inventory', term: i.name }));
@@ -9035,6 +9279,324 @@
       showToast(`${d.executed} automação(ões) executada(s) no piloto automático!`, 'success');
     }
 
+    // ================= ORDEM DE SERVIÇO (OS) COM ASSINATURA DIGITAL & PDF =================
+    let editingServiceOrderId = null;
+    let signingServiceOrderId = null;
+    let osSigDrawing = false;
+    let osSigHasStroke = false;
+
+    function openServiceOrderDialog(orderId = null) {
+      editingServiceOrderId = orderId;
+      const modal = document.getElementById('modal-service-order');
+      const titleEl = document.getElementById('so-modal-title');
+      const form = document.getElementById('form-service-order');
+      if (form) form.reset();
+
+      if (orderId) {
+        const so = serviceOrders.find(x => x.id === orderId);
+        if (!so) return;
+        if (titleEl) titleEl.textContent = `Editar ${so.code}`;
+        document.getElementById('so-customer').value = so.customer_name || '';
+        document.getElementById('so-phone').value = so.customer_phone || '';
+        document.getElementById('so-equipment').value = so.equipment_subject || '';
+        document.getElementById('so-technician').value = so.technician_name || '';
+        document.getElementById('so-defect').value = so.defect_reported || '';
+        document.getElementById('so-work').value = so.work_performed || '';
+        document.getElementById('so-parts').value = so.parts_used || '';
+        document.getElementById('so-total').value = Number(so.total_amount || 0).toFixed(2);
+        document.getElementById('so-status').value = so.status || 'aberta';
+      } else {
+        if (titleEl) titleEl.textContent = 'Nova Ordem de Serviço (OS)';
+        document.getElementById('so-technician').value = currentUser?.name || '';
+        document.getElementById('so-status').value = 'aberta';
+        document.getElementById('so-total').value = '0.00';
+      }
+      if (modal) modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeServiceOrderDialog() {
+      editingServiceOrderId = null;
+      const modal = document.getElementById('modal-service-order');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleSaveServiceOrder(e) {
+      e.preventDefault();
+      const payload = {
+        customer_name: document.getElementById('so-customer').value.trim(),
+        customer_phone: document.getElementById('so-phone').value.trim(),
+        equipment_subject: document.getElementById('so-equipment').value.trim(),
+        technician_name: document.getElementById('so-technician').value.trim(),
+        defect_reported: document.getElementById('so-defect').value.trim(),
+        work_performed: document.getElementById('so-work').value.trim(),
+        parts_used: document.getElementById('so-parts').value.trim(),
+        total_amount: parseFloat(document.getElementById('so-total').value || '0') || 0,
+        status: document.getElementById('so-status').value || 'aberta',
+        launch_financial: !!document.getElementById('so-launch-fin')?.checked,
+      };
+      const url = editingServiceOrderId ? `/operations/service-orders/${editingServiceOrderId}` : '/operations/service-orders';
+      const method = editingServiceOrderId ? 'PUT' : 'POST';
+      const res = await apiFetch(url, { method, body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao salvar Ordem de Serviço.', 'error'); return; }
+      closeServiceOrderDialog();
+      await syncWithBackend();
+      renderAppTable('service_orders');
+      showToast('Ordem de Serviço salva com sucesso!', 'success');
+    }
+
+    async function completeServiceOrderQuick(orderId) {
+      const so = serviceOrders.find(x => x.id === orderId);
+      if (!so) return;
+      const launchFin = Number(so.total_amount || 0) > 0 && confirm(`Concluir ${so.code} e lançar ${brl(so.total_amount)} como receita paga no Financeiro?`);
+      const res = await apiFetch(`/operations/service-orders/${orderId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...so, status: 'concluida', launch_financial: launchFin }),
+      });
+      if (!res.ok) { showToast('Erro ao concluir OS.', 'error'); return; }
+      await syncWithBackend();
+      renderAppTable('service_orders');
+      showToast(`${so.code} marcada como concluída!`, 'success');
+    }
+
+    async function deleteServiceOrder(orderId) {
+      const so = serviceOrders.find(x => x.id === orderId);
+      if (!confirm(`Excluir a Ordem de Serviço ${so ? so.code : ''}?`)) return;
+      const res = await apiFetch(`/operations/service-orders/${orderId}`, { method: 'DELETE' });
+      if (!res.ok) { showToast('Erro ao excluir OS.', 'error'); return; }
+      await syncWithBackend();
+      renderAppTable('service_orders');
+      showToast('Ordem de Serviço removida.', 'info');
+    }
+
+    function openOsSignatureDialog(orderId) {
+      signingServiceOrderId = orderId;
+      const so = serviceOrders.find(x => x.id === orderId);
+      if (!so) return;
+      const modal = document.getElementById('modal-os-signature');
+      document.getElementById('os-sig-subtitle').textContent = `${so.code} · ${so.customer_name} · ${so.equipment_subject}`;
+      document.getElementById('os-sig-name').value = so.signed_by || so.customer_name || '';
+      if (modal) modal.classList.remove('hidden');
+      initOsSignatureCanvas();
+      lucide.createIcons();
+    }
+
+    function closeOsSignatureDialog() {
+      signingServiceOrderId = null;
+      const modal = document.getElementById('modal-os-signature');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function initOsSignatureCanvas() {
+      const canvas = document.getElementById('os-sig-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      osSigHasStroke = false;
+
+      if (canvas.dataset.bound === '1') return;
+      canvas.dataset.bound = '1';
+
+      const getPos = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height),
+        };
+      };
+
+      const start = (ev) => {
+        ev.preventDefault();
+        osSigDrawing = true;
+        osSigHasStroke = true;
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (ev) => {
+        if (!osSigDrawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => { osSigDrawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+    }
+
+    function clearOsSignatureCanvas() {
+      const canvas = document.getElementById('os-sig-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      osSigHasStroke = false;
+    }
+
+    async function handleSaveOsSignature(e) {
+      e.preventDefault();
+      if (!signingServiceOrderId) return;
+      if (!osSigHasStroke) { showToast('Desenhe a assinatura no quadro antes de salvar.', 'error'); return; }
+      const canvas = document.getElementById('os-sig-canvas');
+      const dataUrl = canvas.toDataURL('image/png');
+      const signedBy = document.getElementById('os-sig-name').value.trim();
+      const res = await apiFetch(`/operations/service-orders/${signingServiceOrderId}/sign`, {
+        method: 'POST',
+        body: JSON.stringify({ signature_data: dataUrl, signed_by: signedBy }),
+      });
+      if (!res.ok) { showToast('Erro ao salvar assinatura.', 'error'); return; }
+      closeOsSignatureDialog();
+      await syncWithBackend();
+      renderAppTable('service_orders');
+      showToast('Assinatura digital registrada na OS!', 'success');
+    }
+
+    function printServiceOrderPdf(orderId) {
+      const so = serviceOrders.find(x => x.id === orderId);
+      if (!so) return;
+      const company = currentUser?.tenant?.name || 'Sistema Zero';
+      const statusMap = { aberta: 'Aberta', em_andamento: 'Em andamento', aguardando_peca: 'Aguardando peça', concluida: 'Concluída', cancelada: 'Cancelada' };
+      const win = window.open('', '_blank', 'width=900,height=760');
+      if (!win) { showToast('Libere pop-ups para gerar o PDF da OS.', 'error'); return; }
+      win.document.write(`
+        <!doctype html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>${escHtml(so.code)} - ${escHtml(so.customer_name)}</title>
+          <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 32px; line-height: 1.5; }
+            .hdr { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0063B1; padding-bottom: 14px; margin-bottom: 20px; }
+            .hdr h1 { margin: 0; font-size: 22px; color: #0063B1; }
+            .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 600; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+            .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+            .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+            .val { font-size: 14px; color: #0f172a; white-space: pre-wrap; }
+            .total { text-align: right; font-size: 20px; font-weight: 700; color: #0f172a; margin: 16px 0; }
+            .sig-box { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; }
+            .sig-line { border-top: 1px solid #475569; padding-top: 6px; text-align: center; font-size: 12px; color: #475569; }
+            .sig-img { max-height: 90px; display: block; margin: 0 auto 6px; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="hdr">
+            <div>
+              <h1>${escHtml(company)}</h1>
+              <div style="font-size:13px;color:#475569;">Ordem de Serviço Técnica · Emitida em ${escHtml(so.created_at || new Date().toLocaleDateString('pt-BR'))}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:20px;font-weight:700;">${escHtml(so.code)}</div>
+              <span class="badge">${escHtml(statusMap[so.status] || so.status)}</span>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="box"><div class="lbl">Cliente</div><div class="val"><strong>${escHtml(so.customer_name)}</strong>${so.customer_phone ? '<br>' + escHtml(so.customer_phone) : ''}</div></div>
+            <div class="box"><div class="lbl">Equipamento / Local / Objeto</div><div class="val"><strong>${escHtml(so.equipment_subject)}</strong><br>Responsável: ${escHtml(so.technician_name || '-')}</div></div>
+          </div>
+
+          <div class="box"><div class="lbl">Problema / Demanda Relatada</div><div class="val">${escHtml(so.defect_reported || 'Não informado.')}</div></div>
+          <div class="box"><div class="lbl">Serviço Executado / Laudo Técnico</div><div class="val">${escHtml(so.work_performed || 'Em execução.')}</div></div>
+          ${so.parts_used ? `<div class="box"><div class="lbl">Peças / Materiais Utilizados</div><div class="val">${escHtml(so.parts_used)}</div></div>` : ''}
+
+          <div class="total">Valor Total: ${brl(so.total_amount)}</div>
+
+          <div class="sig-box">
+            <div>
+              ${so.signature_data ? `<img class="sig-img" src="${so.signature_data}" alt="Assinatura">` : '<div style="height:70px;"></div>'}
+              <div class="sig-line">
+                Assinatura do Cliente: <strong>${escHtml(so.signed_by || so.customer_name)}</strong>
+                ${so.signed_at ? `<br><span style="font-size:11px;">Assinado digitalmente em ${escHtml(so.signed_at)}</span>` : ''}
+              </div>
+            </div>
+            <div>
+              <div style="height:70px;"></div>
+              <div class="sig-line">Responsável Técnico: <strong>${escHtml(so.technician_name || company)}</strong></div>
+            </div>
+          </div>
+
+          <div class="no-print" style="margin-top:24px;text-align:center;">
+            <button onclick="window.print()" style="background:#0063B1;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:14px;cursor:pointer;">Imprimir / Salvar PDF</button>
+          </div>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
+    }
+
+    // ================= BLOQUEIO DE HORÁRIOS NA AGENDA =================
+    function openScheduleBlockDialog(prefillDate = null) {
+      const modal = document.getElementById('modal-schedule-block');
+      const form = document.getElementById('form-schedule-block');
+      if (form) form.reset();
+      const today = new Date();
+      const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      document.getElementById('blk-date').value = prefillDate || selectedDayDate || todayIso;
+      document.getElementById('blk-start').value = '12:00';
+      document.getElementById('blk-end').value = '13:30';
+      document.getElementById('blk-all-day').checked = false;
+      toggleBlockAllDayFields();
+      if (modal) modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeScheduleBlockDialog() {
+      const modal = document.getElementById('modal-schedule-block');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleBlockAllDayFields() {
+      const allDay = !!document.getElementById('blk-all-day')?.checked;
+      const box = document.getElementById('blk-time-range');
+      if (box) box.classList.toggle('hidden', allDay);
+    }
+
+    async function handleSaveScheduleBlock(e) {
+      e.preventDefault();
+      const allDay = !!document.getElementById('blk-all-day').checked;
+      const payload = {
+        title: document.getElementById('blk-title').value.trim() || 'Horário bloqueado',
+        block_date: document.getElementById('blk-date').value,
+        all_day: allDay,
+        start_time: allDay ? '00:00' : document.getElementById('blk-start').value,
+        end_time: allDay ? '23:59' : document.getElementById('blk-end').value,
+        professional_name: document.getElementById('blk-prof').value.trim(),
+      };
+      const res = await apiFetch('/operations/schedule-blocks', { method: 'POST', body: JSON.stringify(payload) });
+      if (!res.ok) { showToast('Erro ao salvar bloqueio de horário.', 'error'); return; }
+      closeScheduleBlockDialog();
+      await syncWithBackend();
+      if (calendarViewMode === 'week') renderWeekCalendar();
+      else renderCalendar();
+      showToast('Horário bloqueado na agenda e no auto-agendamento!', 'success');
+    }
+
+    async function deleteScheduleBlock(blockId) {
+      if (!confirm('Remover este bloqueio de horário da agenda?')) return;
+      const res = await apiFetch(`/operations/schedule-blocks/${blockId}`, { method: 'DELETE' });
+      if (!res.ok) { showToast('Erro ao remover bloqueio.', 'error'); return; }
+      await syncWithBackend();
+      if (calendarViewMode === 'week') renderWeekCalendar();
+      else renderCalendar();
+      showToast('Bloqueio removido.', 'info');
+    }
+
 </script>
 
   <!-- ================= TOAST NOTIFICATIONS ================= -->
@@ -9797,6 +10359,149 @@
       <button type="button" onclick="closeAccountSecurityDialog(); logout();" class="w-full py-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium cursor-pointer">
         Sair do Sistema
       </button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ORDEM DE SERVIÇO (OS) ================= -->
+  <div id="modal-service-order" onclick="if(event.target===this) closeServiceOrderDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4 overflow-y-auto py-6">
+    <div class="w-full max-w-2xl bg-[#0A0D12] text-white p-6 md:p-8 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+        <h3 id="so-modal-title" class="text-xl font-semibold text-white">Nova Ordem de Serviço (OS)</h3>
+        <button type="button" onclick="closeServiceOrderDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form id="form-service-order" onsubmit="handleSaveServiceOrder(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">CLIENTE *</label>
+            <input id="so-customer" type="text" required placeholder="Nome do cliente" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">TELEFONE / WHATSAPP</label>
+            <input id="so-phone" type="tel" placeholder="(11) 99999-9999" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">EQUIPAMENTO / LOCAL / OBJETO *</label>
+            <input id="so-equipment" type="text" required placeholder="Ex: Ar-condicionado 12000 BTU / Veículo / Obra" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">RESPONSÁVEL TÉCNICO</label>
+            <input id="so-technician" type="text" placeholder="Técnico ou profissional" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">PROBLEMA / DEMANDA RELATADA</label>
+          <textarea id="so-defect" rows="2" placeholder="Descreva o problema informado pelo cliente..." class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">SERVIÇO EXECUTADO / LAUDO TÉCNICO</label>
+          <textarea id="so-work" rows="2" placeholder="Detalhe o diagnóstico e o serviço realizado..." class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">PEÇAS / MATERIAIS UTILIZADOS</label>
+          <input id="so-parts" type="text" placeholder="Ex: 1x Capacitor 35uF, 2m cabo PP" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">VALOR TOTAL (R$)</label>
+            <input id="so-total" type="number" step="0.01" min="0" value="0.00" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">STATUS</label>
+            <select id="so-status" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+              <option value="aberta">Aberta</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="aguardando_peca">Aguardando peça</option>
+              <option value="concluida">Concluída</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="so-launch-fin" type="checkbox" class="rounded">
+          Ao marcar como Concluída, lançar automaticamente o valor como receita paga no Financeiro
+        </label>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="submit" class="bg-tile-blue hover:opacity-90 text-white font-semibold px-6 py-2 rounded-lg text-sm cursor-pointer">Salvar OS</button>
+          <button type="button" onclick="closeServiceOrderDialog()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ASSINATURA DIGITAL DA OS ================= -->
+  <div id="modal-os-signature" onclick="if(event.target===this) closeOsSignatureDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-lg bg-[#0A0D12] text-white p-6 md:p-7 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-semibold text-white">Assinatura Digital na Tela</h3>
+          <p id="os-sig-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeOsSignatureDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form onsubmit="handleSaveOsSignature(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">NOME DE QUEM ESTÁ ASSINANDO *</label>
+          <input id="os-sig-name" type="text" required class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs uppercase font-semibold text-slate-300">ASSINE COM O DEDO OU MOUSE ABAIXO</label>
+            <button type="button" onclick="clearOsSignatureCanvas()" class="text-xs text-sky-400 hover:underline cursor-pointer">Limpar quadro</button>
+          </div>
+          <canvas id="os-sig-canvas" width="520" height="190" class="w-full h-[180px] bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
+        </div>
+        <div class="flex justify-end gap-3 pt-1">
+          <button type="submit" class="bg-tile-blue hover:opacity-90 text-white font-semibold px-6 py-2 rounded-lg text-sm cursor-pointer">Salvar Assinatura</button>
+          <button type="button" onclick="closeOsSignatureDialog()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BLOQUEAR HORÁRIO NA AGENDA ================= -->
+  <div id="modal-schedule-block" onclick="if(event.target===this) closeScheduleBlockDialog()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm px-4">
+    <div class="w-full max-w-md bg-[#0A0D12] text-white p-6 md:p-7 rounded-2xl shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+        <div>
+          <h3 class="text-lg font-semibold text-white">Bloquear Horário na Agenda</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Bloqueia também automaticamente o link público /agendar.</p>
+        </div>
+        <button type="button" onclick="closeScheduleBlockDialog()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="h-6 w-6"></i></button>
+      </div>
+      <form id="form-schedule-block" onsubmit="handleSaveScheduleBlock(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">MOTIVO DO BLOQUEIO *</label>
+          <input id="blk-title" type="text" required placeholder="Ex: Almoço, Feriado, Reunião, Folga" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">DATA *</label>
+          <input id="blk-date" type="date" required class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="blk-all-day" type="checkbox" onchange="toggleBlockAllDayFields()" class="rounded">
+          Bloquear o dia inteiro (feriado / folga)
+        </label>
+        <div id="blk-time-range" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">INÍCIO</label>
+            <input id="blk-start" type="time" value="12:00" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">FIM</label>
+            <input id="blk-end" type="time" value="13:30" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-300 mb-1">PROFISSIONAL (OPCIONAL)</label>
+          <input id="blk-prof" type="text" placeholder="Vazio = bloqueia agenda inteira" class="w-full bg-white text-slate-900 px-3 py-2 rounded-lg text-sm outline-none">
+        </div>
+        <div class="flex justify-end gap-3 pt-1">
+          <button type="submit" class="bg-tile-blue hover:opacity-90 text-white font-semibold px-6 py-2 rounded-lg text-sm cursor-pointer">Salvar Bloqueio</button>
+          <button type="button" onclick="closeScheduleBlockDialog()" class="border border-white/25 text-white px-4 py-2 rounded-lg text-sm cursor-pointer">Cancelar</button>
+        </div>
+      </form>
     </div>
   </div>
 

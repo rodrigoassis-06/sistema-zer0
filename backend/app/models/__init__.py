@@ -21,6 +21,8 @@ from app.models.operations import (
     FinancialCategory,
     PurchaseOrder,
     AuditLog,
+    ServiceOrder,
+    ScheduleBlock,
 )
 from app.models.agent import AgentAuthorizedPhone, AgentMessageLog
 from app.models.fiscal import FiscalProfile, FiscalInvoice
